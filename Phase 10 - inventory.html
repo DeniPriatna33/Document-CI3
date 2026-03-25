@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 10 — Inventory Lanjutan (FULL)</title>
+
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg:#080c10;
+  --surface:#0d1117;
+  --surface2:#161b22;
+  --border:#21262d;
+  --accent:#58a6ff;
+  --accent2:#3fb950;
+  --accent3:#f78166;
+  --text:#c9d1d9;
+  --muted:#484f58;
+}
+body {background:var(--bg);color:var(--text);font-family:'Outfit';margin:0;}
+nav {background:#0d1117;padding:10px;border-bottom:1px solid var(--border);}
+nav a {color:var(--muted);margin-right:15px;font-family:'JetBrains Mono';font-size:12px;text-decoration:none;}
+nav a:hover{color:var(--accent);}
+.hero {padding:60px 20px;max-width:1000px;margin:auto;}
+.hero h1{font-size:40px;font-weight:900;}
+.container{max-width:1000px;margin:auto;padding:20px;}
+.section{background:var(--surface);border:1px solid var(--border);border-radius:8px;margin-bottom:25px;}
+.section-top{padding:12px;background:var(--surface2);border-bottom:1px solid var(--border);}
+.section-body{padding:15px;}
+pre{background:#040608;padding:15px;border-radius:6px;overflow:auto;font-family:'JetBrains Mono';font-size:12px;}
+.badge{font-size:10px;border:1px solid var(--border);padding:2px 6px;margin-left:10px;}
+</style>
+</head>
+
+<body>
+
+<nav>
+<a href="#sql">SQL</a>
+<a href="#model">Model</a>
+<a href="#controller">Controller</a>
+<a href="#view">View</a>
+<a href="#ajax">AJAX</a>
+</nav>
+
+<div class="hero">
+<h1>📦 Phase 10 — Inventory Lanjutan</h1>
+<p>FIFO, stok, batch, mutasi, multi gudang (production ready)</p>
+</div>
+
+<div class="container">
+
+<!-- ================= SQL ================= -->
+<div class="section" id="sql">
+<div class="section-top">10.1 🗄️ Database <span class="badge">MySQL</span></div>
+<div class="section-body">
+<pre>
+CREATE TABLE gudang (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ nama VARCHAR(100)
+);
+
+CREATE TABLE stok (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ produk_id INT,
+ gudang_id INT,
+ batch_no VARCHAR(50),
+ qty INT,
+ tanggal_masuk DATE,
+ expired DATE
+);
+
+CREATE TABLE stok_log (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ produk_id INT,
+ qty INT,
+ type ENUM('IN','OUT'),
+ ref VARCHAR(100),
+ created_at DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+</pre>
+</div>
+</div>
+
+<!-- ================= MODEL ================= -->
+<div class="section" id="model">
+<div class="section-top">10.2 Model FIFO <span class="badge">CI3</span></div>
+<div class="section-body">
+<pre>
+class Stok_model extends CI_Model {
+
+ function get_fifo($produk_id){
+   return $this->db->where('produk_id',$produk_id)
+   ->where('qty >',0)
+   ->order_by('tanggal_masuk','ASC')
+   ->get('stok')->result();
+ }
+
+ function reduce_fifo($produk_id,$qty){
+   $data = $this->get_fifo($produk_id);
+
+   foreach($data as $d){
+     if($qty <= 0) break;
+
+     $ambil = min($qty,$d->qty);
+
+     $this->db->update('stok',[
+       'qty'=>$d->qty - $ambil
+     ],['id'=>$d->id]);
+
+     $this->log($produk_id,$ambil,'OUT');
+     $qty -= $ambil;
+   }
+ }
+
+ function add_stok($data){
+   $this->db->insert('stok',$data);
+   $this->log($data['produk_id'],$data['qty'],'IN');
+ }
+
+ function log($produk,$qty,$type){
+   $this->db->insert('stok_log',[
+     'produk_id'=>$produk,
+     'qty'=>$qty,
+     'type'=>$type
+   ]);
+ }
+
+}
+</pre>
+</div>
+</div>
+
+<!-- ================= CONTROLLER ================= -->
+<div class="section" id="controller">
+<div class="section-top">10.3 Controller <span class="badge">CI3</span></div>
+<div class="section-body">
+<pre>
+class Stok extends CI_Controller {
+
+ function index(){
+   $this->load->view('stok/index');
+ }
+
+ function datatable(){
+   $data = $this->db->get('stok')->result();
+   echo json_encode(['data'=>$data]);
+ }
+
+ function masuk(){
+   $this->Stok_model->add_stok($this->input->post());
+   echo json_encode(['status'=>true]);
+ }
+
+ function keluar(){
+   $this->Stok_model->reduce_fifo(
+     $this->input->post('produk_id'),
+     $this->input->post('qty')
+   );
+   echo json_encode(['status'=>true]);
+ }
+
+}
+</pre>
+</div>
+</div>
+
+<!-- ================= VIEW ================= -->
+<div class="section" id="view">
+<div class="section-top">10.4 View Table <span class="badge">AdminLTE</span></div>
+<div class="section-body">
+<pre>
+&lt;table id="tblStok" class="table"&gt;
+ &lt;thead&gt;
+  &lt;tr&gt;
+   &lt;th&gt;Produk&lt;/th&gt;
+   &lt;th&gt;Batch&lt;/th&gt;
+   &lt;th&gt;Qty&lt;/th&gt;
+   &lt;th&gt;Expired&lt;/th&gt;
+  &lt;/tr&gt;
+ &lt;/thead&gt;
+&lt;/table&gt;
+
+&lt;button onclick="tambah()"&gt;Stok Masuk&lt;/button&gt;
+&lt;button onclick="keluar()"&gt;Stok Keluar&lt;/button&gt;
+</pre>
+</div>
+</div>
+
+<!-- ================= AJAX ================= -->
+<div class="section" id="ajax">
+<div class="section-top">10.5 AJAX <span class="badge">jQuery</span></div>
+<div class="section-body">
+<pre>
+var table = $('#tblStok').DataTable({
+ ajax:'stok/datatable'
+});
+
+function tambah(){
+ $.post('stok/masuk',{
+   produk_id:1,
+   qty:10
+ },function(){
+   table.ajax.reload();
+ });
+}
+
+function keluar(){
+ $.post('stok/keluar',{
+   produk_id:1,
+   qty:5
+ },function(){
+   table.ajax.reload();
+ });
+}
+</pre>
+</div>
+</div>
+
+</div>
+
+</body>
+</html>

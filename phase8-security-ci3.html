@@ -1,0 +1,1239 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 8 — Permission · Audit Trail · 2FA</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #06070b;
+  --surface: #0b0d14;
+  --surface2: #11141f;
+  --border: #1a1e2e;
+  --accent: #818cf8;
+  --accent-dim: rgba(129,140,248,0.1);
+  --accent2: #34d399;
+  --accent3: #fb923c;
+  --accent4: #f472b6;
+  --accent5: #facc15;
+  --text: #c8d0e8;
+  --muted: #445070;
+  --code-bg: #030408;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Bricolage Grotesque',sans-serif;line-height:1.65;}
+
+nav{position:sticky;top:0;z-index:100;background:rgba(6,7,11,0.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:.6rem 2rem;display:flex;align-items:center;gap:1rem;overflow-x:auto;}
+nav .logo{font-family:'JetBrains Mono',monospace;font-size:.66rem;font-weight:700;color:var(--accent);letter-spacing:2px;text-transform:uppercase;white-space:nowrap;border:1px solid rgba(129,140,248,.3);padding:.24rem .6rem;border-radius:3px;}
+nav a{font-family:'JetBrains Mono',monospace;font-size:.63rem;color:var(--muted);text-decoration:none;white-space:nowrap;transition:color .2s;}
+nav a:hover{color:var(--accent);}
+
+.hero{padding:4.5rem 2rem 3rem;max-width:1020px;margin:0 auto;position:relative;overflow:hidden;}
+.hero::after{content:'08';position:absolute;right:0;top:2rem;font-size:11rem;font-weight:800;color:rgba(129,140,248,0.04);line-height:1;pointer-events:none;user-select:none;}
+.phase-tag{display:inline-flex;align-items:center;gap:.5rem;font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent);border:1px solid rgba(129,140,248,.3);background:var(--accent-dim);padding:.28rem .75rem;border-radius:2px;margin-bottom:1.2rem;}
+h1{font-size:clamp(2rem,5vw,3rem);font-weight:800;line-height:1.1;margin-bottom:.8rem;}
+h1 em{font-style:normal;color:var(--accent);}
+.hero p{color:var(--muted);font-size:.95rem;max-width:600px;}
+
+.pb{display:flex;gap:.35rem;padding:0 2rem 2rem;max-width:1020px;margin:0 auto;}
+.pb-s{flex:1;height:4px;border-radius:2px;background:var(--border);}
+.pb-s.done{background:var(--accent2);}
+.pb-s.cur{background:linear-gradient(90deg,var(--accent) 70%,var(--border));}
+
+.container{max-width:1020px;margin:0 auto;padding:0 2rem 5rem;}
+
+/* Feature pills */
+.feat-row{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:2rem;}
+.feat-pill{font-family:'JetBrains Mono',monospace;font-size:.68rem;padding:.3rem .8rem;border-radius:999px;border:1px solid;font-weight:600;}
+.fp-v{background:rgba(129,140,248,.1);color:var(--accent);border-color:rgba(129,140,248,.3);}
+.fp-g{background:rgba(52,211,153,.1);color:var(--accent2);border-color:rgba(52,211,153,.3);}
+.fp-o{background:rgba(251,146,60,.1);color:var(--accent3);border-color:rgba(251,146,60,.3);}
+.fp-p{background:rgba(244,114,182,.1);color:var(--accent4);border-color:rgba(244,114,182,.3);}
+.fp-y{background:rgba(250,204,21,.1);color:var(--accent5);border-color:rgba(250,204,21,.3);}
+
+/* Sub-phase banners */
+.sub-phase{display:flex;align-items:center;gap:.8rem;margin:2.5rem 0 1rem;padding:.75rem 1.1rem;background:var(--surface2);border:1px solid var(--border);border-radius:8px;}
+.sub-phase.sp-a{border-left:3px solid var(--accent);}
+.sub-phase.sp-b{border-left:3px solid var(--accent2);}
+.sub-phase.sp-c{border-left:3px solid var(--accent4);}
+.sp-badge{font-family:'JetBrains Mono',monospace;font-size:.65rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:.2rem .55rem;border-radius:3px;}
+.sp-a .sp-badge{background:rgba(129,140,248,.12);color:var(--accent);border:1px solid rgba(129,140,248,.25);}
+.sp-b .sp-badge{background:rgba(52,211,153,.1);color:var(--accent2);border:1px solid rgba(52,211,153,.25);}
+.sp-c .sp-badge{background:rgba(244,114,182,.1);color:var(--accent4);border:1px solid rgba(244,114,182,.25);}
+.sub-phase h2{font-size:1rem;font-weight:700;flex:1;}
+.sub-phase .sp-desc{font-size:.8rem;color:var(--muted);}
+
+/* Sections */
+.section{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:2rem;overflow:hidden;}
+.sec-top{display:flex;align-items:center;gap:.8rem;padding:1rem 1.4rem;background:var(--surface2);border-bottom:1px solid var(--border);}
+.sec-n{font-family:'JetBrains Mono',monospace;font-size:.6rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);background:var(--accent-dim);border:1px solid rgba(129,140,248,.2);padding:.16rem .48rem;border-radius:3px;}
+.sec-top h2{font-size:.95rem;font-weight:700;flex:1;}
+.sec-top .badge{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted);border:1px solid var(--border);padding:.16rem .42rem;border-radius:3px;}
+.sec-body{padding:1.4rem;}
+
+/* File blocks */
+.file-block{margin-bottom:1.6rem;}
+.file-block:last-child{margin-bottom:0;}
+.file-lbl{display:flex;align-items:center;gap:.5rem;font-family:'JetBrains Mono',monospace;font-size:.73rem;color:var(--accent3);margin-bottom:.4rem;}
+.file-lbl::before{content:'📄';font-size:.8rem;}
+.file-lbl.php::before{content:'🐘';}
+.file-lbl.js::before{content:'⚡';}
+.file-lbl.html::before{content:'🌐';}
+.file-lbl.sql::before{content:'🗄️';}
+.file-lbl.cmd::before{content:'💻';}
+
+/* Code blocks */
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:7px;padding:1.1rem 1.3rem;font-family:'JetBrains Mono',monospace;font-size:.77rem;overflow-x:auto;line-height:1.85;}
+.kw{color:#c4b5fd;}.fn{color:#67e8f9;}.str{color:#86efac;}.cm{color:#252d42;font-style:italic;}.var{color:#fcd34d;}.num{color:#a78bfa;}.cls{color:#fde68a;}.tag{color:#86efac;}.val{color:#86efac;}
+
+code{font-family:'JetBrains Mono',monospace;font-size:.8em;background:var(--surface2);border:1px solid var(--border);padding:.07rem .33rem;border-radius:3px;color:var(--accent);}
+
+/* Info boxes */
+.info-box{border-radius:6px;padding:.82rem 1rem;font-size:.84rem;margin:.75rem 0;display:flex;gap:.68rem;align-items:flex-start;}
+.info-box .icon{font-size:.92rem;flex-shrink:0;margin-top:1px;}
+.info-box.tip{background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.2);color:#6ee7b7;}
+.info-box.warn{background:rgba(250,204,21,.07);border:1px solid rgba(250,204,21,.25);color:#fef08a;}
+.info-box.info{background:rgba(129,140,248,.07);border:1px solid rgba(129,140,248,.2);color:#c7d2fe;}
+.info-box.danger{background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.2);color:#fca5a5;}
+
+.divider{border:none;border-top:1px solid var(--border);margin:1.2rem 0;}
+
+.b-v{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.1rem .38rem;border-radius:3px;background:rgba(129,140,248,.1);color:var(--accent);border:1px solid rgba(129,140,248,.25);margin-left:.4rem;}
+.b-g{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.1rem .38rem;border-radius:3px;background:rgba(52,211,153,.1);color:var(--accent2);border:1px solid rgba(52,211,153,.25);margin-left:.4rem;}
+.b-o{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.1rem .38rem;border-radius:3px;background:rgba(251,146,60,.1);color:var(--accent3);border:1px solid rgba(251,146,60,.25);margin-left:.4rem;}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;}
+@media(max-width:700px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+.mini-card{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:1rem 1.1rem;}
+.mini-card .mc-icon{font-size:1.4rem;margin-bottom:.4rem;}
+.mini-card h4{font-size:.88rem;font-weight:700;margin-bottom:.3rem;}
+.mini-card p{font-size:.78rem;color:var(--muted);line-height:1.5;}
+
+/* Permission matrix table */
+.perm-tbl{width:100%;border-collapse:collapse;font-size:.8rem;margin-top:.5rem;}
+.perm-tbl th{font-family:'JetBrains Mono',monospace;font-size:.62rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);padding:.42rem .7rem;border-bottom:1px solid var(--border);text-align:left;}
+.perm-tbl th.c{text-align:center;}
+.perm-tbl td{padding:.48rem .7rem;border-bottom:1px solid rgba(26,30,46,.8);}
+.perm-tbl tr:last-child td{border-bottom:none;}
+.perm-tbl td:first-child{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--accent3);}
+.perm-tbl td.c{text-align:center;}
+.ck-y{color:var(--accent2);font-size:1rem;}
+.ck-n{color:var(--muted);font-size:1rem;}
+
+/* Checklist table */
+.tbl{width:100%;border-collapse:collapse;font-size:.82rem;}
+.tbl th{font-family:'JetBrains Mono',monospace;font-size:.62rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left;padding:.42rem .7rem;border-bottom:1px solid var(--border);}
+.tbl td{padding:.52rem .7rem;border-bottom:1px solid rgba(26,30,46,.8);vertical-align:top;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl td:first-child{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--accent3);}
+
+/* Done banner */
+.done-banner{text-align:center;padding:2.5rem 2rem;border:1px solid rgba(129,140,248,.2);border-radius:10px;background:rgba(129,140,248,.04);margin-top:2rem;}
+.done-banner h3{font-size:1.35rem;font-weight:800;color:var(--accent);margin-bottom:.4rem;}
+.done-banner p{color:var(--muted);font-size:.88rem;line-height:1.8;}
+.next-btn{display:inline-block;margin-top:1.2rem;font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:1px;text-transform:uppercase;background:var(--accent);color:var(--bg);padding:.68rem 1.7rem;border-radius:4px;font-weight:700;}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">CI3 · Phase 8</span>
+  <a href="#overview">Overview</a>
+  <a href="#sql">SQL</a>
+  <a href="#perm-model">Permission Model</a>
+  <a href="#middleware">MY_Controller</a>
+  <a href="#helper">Helper can()</a>
+  <a href="#role-ui">Role Manager UI</a>
+  <a href="#audit-model">Audit Model</a>
+  <a href="#audit-ui">Audit Trail UI</a>
+  <a href="#2fa-setup">2FA Setup</a>
+  <a href="#2fa-login">2FA Login</a>
+  <a href="#otp-wa">OTP WA Backup</a>
+  <a href="#checklist">Checklist</a>
+</nav>
+
+<div class="hero">
+  <div class="phase-tag">▶ Phase 08 · Security</div>
+  <h1><em>Permission, Audit Trail</em><br>&amp; Two-Factor Auth</h1>
+  <p>Sistem permission granular per-aksi berbasis database, audit trail otomatis dengan before/after diff, dan 2FA via Google Authenticator + OTP WhatsApp sebagai backup.</p>
+</div>
+
+<div class="pb">
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s cur"></div>
+  <div class="pb-s"></div><div class="pb-s"></div>
+  <div class="pb-s"></div><div class="pb-s"></div>
+  <div class="pb-s"></div><div class="pb-s"></div>
+  <div class="pb-s"></div>
+</div>
+
+<div class="container">
+
+<!-- OVERVIEW -->
+<div class="section" id="overview">
+  <div class="sec-top">
+    <span class="sec-n">8.1</span>
+    <h2>🗺️ Overview — 3 Fitur Sekaligus</h2>
+    <span class="badge">Security</span>
+  </div>
+  <div class="sec-body">
+    <div class="grid3">
+      <div class="mini-card">
+        <div class="mc-icon">🔐</div>
+        <h4>Permission Granular</h4>
+        <p>Role berbasis DB bukan hardcode. Permission per modul/aksi (produk.delete, laporan.export). Kelola via UI centang. Helper <code>can()</code> di view & controller.</p>
+      </div>
+      <div class="mini-card">
+        <div class="mc-icon">📝</div>
+        <h4>Audit Trail</h4>
+        <p>Log otomatis setiap CREATE, UPDATE, DELETE. Simpan data before & after. Halaman viewer dengan filter dan diff side-by-side. Wajib untuk compliance.</p>
+      </div>
+      <div class="mini-card">
+        <div class="mc-icon">🔑</div>
+        <h4>Two-Factor Auth</h4>
+        <p>Login 2 langkah via Google Authenticator (TOTP). OTP WhatsApp sebagai backup jika HP hilang. Aktifkan/nonaktifkan dari halaman profil.</p>
+      </div>
+    </div>
+
+    <div class="info-box info" style="margin-top:1rem">
+      <span class="icon">💡</span>
+      <div><strong>Urutan pengerjaan yang benar:</strong> SQL dulu → Permission Model → MY_Controller → Helper → Role Manager UI → Audit Model → Audit Controller → 2FA Setup → 2FA Login flow → OTP WA</div>
+    </div>
+  </div>
+</div>
+
+<!-- SQL -->
+<div class="section" id="sql">
+  <div class="sec-top">
+    <span class="sec-n">8.2</span>
+    <h2>🗄️ SQL — Semua Tabel Phase 8</h2>
+    <span class="badge">MySQL</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl sql">Tambahkan ke db_myapp.sql</div>
+<pre><span class="cm">-- ════════════════════════════════════════════
+   8A: PERMISSION GRANULAR
+   ════════════════════════════════════════════</span>
+<span class="kw">CREATE TABLE</span> <span class="fn">permissions</span> (
+  <span class="var">id</span>     INT AUTO_INCREMENT PRIMARY KEY,
+  <span class="var">module</span> VARCHAR(<span class="num">50</span>)  NOT NULL,   <span class="cm">-- 'produk', 'laporan', 'user'</span>
+  <span class="var">action</span> VARCHAR(<span class="num">50</span>)  NOT NULL,   <span class="cm">-- 'view', 'create', 'edit', 'delete', 'export'</span>
+  <span class="var">label</span>  VARCHAR(<span class="num">100</span>) NOT NULL,   <span class="cm">-- 'Hapus Produk'</span>
+  UNIQUE KEY (<span class="var">module</span>, <span class="var">action</span>)
+);
+
+<span class="kw">CREATE TABLE</span> <span class="fn">roles</span> (
+  <span class="var">id</span>        INT AUTO_INCREMENT PRIMARY KEY,
+  <span class="var">name</span>      VARCHAR(<span class="num">50</span>)  NOT NULL UNIQUE,
+  <span class="var">label</span>     VARCHAR(<span class="num">100</span>) NOT NULL,
+  <span class="var">is_system</span> TINYINT(<span class="num">1</span>) DEFAULT <span class="num">0</span>   <span class="cm">-- 1 = tidak bisa dihapus</span>
+);
+
+<span class="kw">CREATE TABLE</span> <span class="fn">role_permissions</span> (
+  <span class="var">role_id</span>       INT NOT NULL,
+  <span class="var">permission_id</span> INT NOT NULL,
+  PRIMARY KEY (<span class="var">role_id</span>, <span class="var">permission_id</span>),
+  FOREIGN KEY (<span class="var">role_id</span>)       REFERENCES <span class="fn">roles</span>(<span class="var">id</span>) ON DELETE CASCADE,
+  FOREIGN KEY (<span class="var">permission_id</span>) REFERENCES <span class="fn">permissions</span>(<span class="var">id</span>) ON DELETE CASCADE
+);
+
+<span class="cm">-- Tambah kolom ke tabel users (yang sudah ada dari Phase 1)</span>
+<span class="kw">ALTER TABLE</span> <span class="fn">users</span>
+  <span class="kw">ADD COLUMN</span> <span class="var">role_id</span>        INT         DEFAULT NULL <span class="kw">AFTER</span> <span class="var">role</span>,
+  <span class="kw">ADD COLUMN</span> <span class="var">totp_secret</span>    VARCHAR(<span class="num">64</span>) DEFAULT NULL,
+  <span class="kw">ADD COLUMN</span> <span class="var">two_fa_enabled</span> TINYINT(<span class="num">1</span>) DEFAULT <span class="num">0</span>,
+  <span class="kw">ADD COLUMN</span> <span class="var">no_hp</span>          VARCHAR(<span class="num">20</span>) DEFAULT NULL,
+  <span class="kw">ADD FOREIGN KEY</span> (<span class="var">role_id</span>) REFERENCES <span class="fn">roles</span>(<span class="var">id</span>);
+
+<span class="cm">-- Seed: roles</span>
+<span class="kw">INSERT INTO</span> <span class="fn">roles</span> (name, label, is_system) <span class="kw">VALUES</span>
+(<span class="str">'admin'</span>,   <span class="str">'Administrator'</span>,  <span class="num">1</span>),
+(<span class="str">'manager'</span>, <span class="str">'Manager'</span>,        <span class="num">1</span>),
+(<span class="str">'kasir'</span>,   <span class="str">'Kasir'</span>,          <span class="num">0</span>),
+(<span class="str">'gudang'</span>,  <span class="str">'Petugas Gudang'</span>, <span class="num">0</span>);
+
+<span class="cm">-- Seed: permissions</span>
+<span class="kw">INSERT INTO</span> <span class="fn">permissions</span> (module, action, label) <span class="kw">VALUES</span>
+(<span class="str">'produk'</span>,    <span class="str">'view'</span>,   <span class="str">'Lihat Produk'</span>),
+(<span class="str">'produk'</span>,    <span class="str">'create'</span>, <span class="str">'Tambah Produk'</span>),
+(<span class="str">'produk'</span>,    <span class="str">'edit'</span>,   <span class="str">'Edit Produk'</span>),
+(<span class="str">'produk'</span>,    <span class="str">'delete'</span>, <span class="str">'Hapus Produk'</span>),
+(<span class="str">'produk'</span>,    <span class="str">'export'</span>, <span class="str">'Export Produk'</span>),
+(<span class="str">'laporan'</span>,   <span class="str">'view'</span>,   <span class="str">'Lihat Laporan'</span>),
+(<span class="str">'laporan'</span>,   <span class="str">'export'</span>, <span class="str">'Export Laporan'</span>),
+(<span class="str">'user'</span>,      <span class="str">'view'</span>,   <span class="str">'Lihat User'</span>),
+(<span class="str">'user'</span>,      <span class="str">'create'</span>, <span class="str">'Tambah User'</span>),
+(<span class="str">'user'</span>,      <span class="str">'edit'</span>,   <span class="str">'Edit User'</span>),
+(<span class="str">'user'</span>,      <span class="str">'delete'</span>, <span class="str">'Hapus User'</span>),
+(<span class="str">'penjualan'</span>, <span class="str">'view'</span>,   <span class="str">'Lihat Penjualan'</span>),
+(<span class="str">'penjualan'</span>, <span class="str">'create'</span>, <span class="str">'Buat Transaksi'</span>),
+(<span class="str">'penjualan'</span>, <span class="str">'delete'</span>, <span class="str">'Batalkan Transaksi'</span>),
+(<span class="str">'setting'</span>,   <span class="str">'manage'</span>, <span class="str">'Kelola Pengaturan'</span>);
+
+<span class="cm">-- Admin dapat semua permission otomatis</span>
+<span class="kw">INSERT INTO</span> <span class="fn">role_permissions</span> (role_id, permission_id)
+<span class="kw">SELECT</span> <span class="num">1</span>, id <span class="kw">FROM</span> <span class="fn">permissions</span>;
+
+<span class="cm">-- ════════════════════════════════════════════
+   8B: AUDIT TRAIL
+   ════════════════════════════════════════════</span>
+<span class="kw">CREATE TABLE</span> <span class="fn">activity_logs</span> (
+  <span class="var">id</span>          BIGINT AUTO_INCREMENT PRIMARY KEY,
+  <span class="var">user_id</span>     INT,
+  <span class="var">user_name</span>   VARCHAR(<span class="num">100</span>),
+  <span class="var">ip_address</span>  VARCHAR(<span class="num">45</span>),
+  <span class="var">module</span>      VARCHAR(<span class="num">60</span>),
+  <span class="var">action</span>      VARCHAR(<span class="num">20</span>),    <span class="cm">-- 'create' | 'update' | 'delete' | 'login' | 'export'</span>
+  <span class="var">record_id</span>   INT,
+  <span class="var">description</span> VARCHAR(<span class="num">300</span>),
+  <span class="var">before_data</span> JSON,          <span class="cm">-- data SEBELUM diubah</span>
+  <span class="var">after_data</span>  JSON,          <span class="cm">-- data SESUDAH diubah</span>
+  <span class="var">url</span>         VARCHAR(<span class="num">300</span>),
+  <span class="var">created_at</span>  DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX (<span class="var">user_id</span>), INDEX (<span class="var">module</span>), INDEX (<span class="var">created_at</span>)
+);
+
+<span class="cm">-- ════════════════════════════════════════════
+   8C: OTP BACKUP 2FA
+   ════════════════════════════════════════════</span>
+<span class="kw">CREATE TABLE</span> <span class="fn">otp_codes</span> (
+  <span class="var">id</span>         INT AUTO_INCREMENT PRIMARY KEY,
+  <span class="var">user_id</span>    INT NOT NULL,
+  <span class="var">code</span>       VARCHAR(<span class="num">10</span>) NOT NULL,
+  <span class="var">type</span>       ENUM(<span class="str">'wa'</span>,<span class="str">'email'</span>) DEFAULT <span class="str">'wa'</span>,
+  <span class="var">expired_at</span> DATETIME NOT NULL,
+  <span class="var">used</span>       TINYINT(<span class="num">1</span>) DEFAULT <span class="num">0</span>,
+  <span class="var">created_at</span> DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX (<span class="var">user_id</span>), INDEX (<span class="var">expired_at</span>)
+);</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ 8A: PERMISSION ════════ -->
+<div class="sub-phase sp-a" id="perm-model">
+  <span class="sp-badge">8A</span>
+  <div>
+    <h2>🔐 Permission Granular</h2>
+    <span class="sp-desc">Role berbasis DB · Permission per modul/aksi · Kelola via UI centang</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-top">
+    <span class="sec-n">8.3</span>
+    <h2>🗃️ Permission_model.php</h2>
+    <span class="badge">application/models/</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl php">application/models/Permission_model.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">Permission_model</span> <span class="kw">extends</span> CI_Model {
+
+  <span class="cm">/** Ambil semua permission milik role — return array "module.action" */</span>
+  <span class="kw">public function</span> <span class="fn">get_by_role</span>(<span class="var">$role_id</span>) {
+    <span class="var">$rows</span> = <span class="var">$this</span>->db->query(<span class="str">"
+      SELECT p.module, p.action
+      FROM role_permissions rp
+      JOIN permissions p ON p.id = rp.permission_id
+      WHERE rp.role_id = ?
+    "</span>, [<span class="var">$role_id</span>])->result();
+    <span class="kw">return</span> array_map(<span class="kw">fn</span>(<span class="var">$r</span>) => <span class="var">$r</span>->module.<span class="str">'.'</span>.<span class="var">$r</span>->action, <span class="var">$rows</span>);
+  }
+
+  <span class="cm">/** Semua permission dikelompokkan per modul (untuk UI centang) */</span>
+  <span class="kw">public function</span> <span class="fn">get_all_grouped</span>() {
+    <span class="var">$rows</span>   = <span class="var">$this</span>->db->order_by(<span class="str">'module,action'</span>)->get(<span class="str">'permissions'</span>)->result();
+    <span class="var">$result</span> = [];
+    <span class="kw">foreach</span> (<span class="var">$rows</span> <span class="kw">as</span> <span class="var">$r</span>) { <span class="var">$result</span>[<span class="var">$r</span>->module][] = <span class="var">$r</span>; }
+    <span class="kw">return</span> <span class="var">$result</span>;
+  }
+
+  <span class="cm">/** Simpan permission untuk satu role (replace all) */</span>
+  <span class="kw">public function</span> <span class="fn">save_role_permissions</span>(<span class="var">$role_id</span>, <span class="var">$pids</span> = []) {
+    <span class="var">$this</span>->db->where(<span class="str">'role_id'</span>, <span class="var">$role_id</span>)->delete(<span class="str">'role_permissions'</span>);
+    <span class="kw">if</span> (<span class="kw">empty</span>(<span class="var">$pids</span>)) <span class="kw">return</span>;
+    <span class="var">$this</span>->db->insert_batch(<span class="str">'role_permissions'</span>,
+      array_map(<span class="kw">fn</span>(<span class="var">$p</span>) => [<span class="str">'role_id'</span>=>(int)<span class="var">$role_id</span>, <span class="str">'permission_id'</span>=>(int)<span class="var">$p</span>], <span class="var">$pids</span>)
+    );
+  }
+
+  <span class="cm">/** Semua roles */</span>
+  <span class="kw">public function</span> <span class="fn">get_roles</span>() {
+    <span class="kw">return</span> <span class="var">$this</span>->db->order_by(<span class="str">'id'</span>)->get(<span class="str">'roles'</span>)->result();
+  }
+
+  <span class="cm">/** Permission IDs yang dimiliki role */</span>
+  <span class="kw">public function</span> <span class="fn">get_role_perm_ids</span>(<span class="var">$role_id</span>) {
+    <span class="var">$rows</span> = <span class="var">$this</span>->db->where(<span class="str">'role_id'</span>, <span class="var">$role_id</span>)->get(<span class="str">'role_permissions'</span>)->result();
+    <span class="kw">return</span> array_column((array)<span class="var">$rows</span>, <span class="str">'permission_id'</span>);
+  }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="middleware">
+  <div class="sec-top">
+    <span class="sec-n">8.4</span>
+    <h2>🛡️ MY_Controller — Upgrade dengan Permission Cache</h2>
+    <span class="badge">application/core/ · UPDATE</span>
+  </div>
+  <div class="sec-body">
+    <div class="info-box info">
+      <span class="icon">💡</span>
+      <div>Permission di-cache ke session saat pertama kali request. Tidak query DB tiap halaman. Cache otomatis invalid jika admin mengubah permission role.</div>
+    </div>
+    <div class="file-block" style="margin-top:.8rem">
+      <div class="file-lbl php">application/core/MY_Controller.php <span class="b-o">UPDATE</span></div>
+<pre><span class="kw">class</span> <span class="cls">MY_Controller</span> <span class="kw">extends</span> CI_Controller {
+
+  <span class="kw">protected</span> <span class="var">$data</span>       = [];
+  <span class="kw">protected</span> <span class="var">$user</span>       = <span class="kw">null</span>;
+  <span class="kw">protected</span> <span class="var">$user_id</span>    = <span class="kw">null</span>;
+  <span class="kw">protected</span> <span class="var">$user_role</span>  = <span class="kw">null</span>;
+  <span class="kw">protected</span> <span class="var">$user_perms</span> = []; <span class="cm">// ← BARU: array "module.action"</span>
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="kw">parent</span>::__construct();
+    <span class="var">$this</span>->user = <span class="var">$this</span>->session->userdata(<span class="str">'user'</span>);
+    <span class="kw">if</span> (!<span class="var">$this</span>->user) redirect(<span class="str">'auth/login'</span>);
+
+    <span class="var">$this</span>->user_id    = <span class="var">$this</span>->user[<span class="str">'id'</span>];
+    <span class="var">$this</span>->user_role  = <span class="var">$this</span>->user[<span class="str">'role'</span>];
+    <span class="var">$this</span>->user_perms = <span class="var">$this</span>->session->userdata(<span class="str">'permissions'</span>) ?? [];
+
+    <span class="cm">// Load permission ke session jika belum ada</span>
+    <span class="kw">if</span> (<span class="kw">empty</span>(<span class="var">$this</span>->user_perms) && !<span class="kw">empty</span>(<span class="var">$this</span>->user[<span class="str">'role_id'</span>])) {
+      <span class="var">$this</span>->load->model(<span class="str">'Permission_model'</span>);
+      <span class="var">$perms</span> = <span class="var">$this</span>->Permission_model->get_by_role(<span class="var">$this</span>->user[<span class="str">'role_id'</span>]);
+      <span class="var">$this</span>->session->set_userdata(<span class="str">'permissions'</span>, <span class="var">$perms</span>);
+      <span class="var">$this</span>->user_perms = <span class="var">$perms</span>;
+    }
+
+    require_once APPPATH.<span class="str">'../vendor/autoload.php'</span>;
+    <span class="var">$this</span>->data = [
+      <span class="str">'user'</span>       => <span class="var">$this</span>->user,
+      <span class="str">'user_perms'</span> => <span class="var">$this</span>->user_perms,
+    ];
+  }
+
+  <span class="cm">/** Cek permission — 403 jika tidak punya */</span>
+  <span class="kw">protected function</span> <span class="fn">require_permission</span>(<span class="var">$module</span>, <span class="var">$action</span>) {
+    <span class="kw">if</span> (<span class="var">$this</span>-><span class="fn">can</span>(<span class="var">$module</span>, <span class="var">$action</span>)) <span class="kw">return</span>;
+    <span class="kw">if</span> (<span class="var">$this</span>->input->is_ajax_request())
+      <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([<span class="str">'status'</span>=><span class="kw">false</span>, <span class="str">'msg'</span>=><span class="str">'Akses ditolak!'</span>], <span class="num">403</span>);
+    show_error(<span class="str">'Anda tidak memiliki izin untuk aksi ini.'</span>, <span class="num">403</span>);
+  }
+
+  <span class="cm">/** Cek permission tanpa stop — untuk if/else di view & controller */</span>
+  <span class="kw">protected function</span> <span class="fn">can</span>(<span class="var">$module</span>, <span class="var">$action</span>) {
+    <span class="kw">if</span> (<span class="var">$this</span>->user_role === <span class="str">'admin'</span>) <span class="kw">return true</span>; <span class="cm">// admin bypass semua</span>
+    <span class="kw">return</span> in_array(<span class="var">$module</span>.<span class="str">'.'</span>.<span class="var">$action</span>, <span class="var">$this</span>->user_perms);
+  }
+
+  <span class="kw">protected function</span> <span class="fn">render</span>(<span class="var">$view</span>, <span class="var">$data</span> = []) {
+    <span class="var">$data</span> = array_merge(<span class="var">$this</span>->data, <span class="var">$data</span>);
+    <span class="var">$this</span>->load->view(<span class="str">'layouts/header'</span>, <span class="var">$data</span>);
+    <span class="var">$this</span>->load->view(<span class="var">$view</span>, <span class="var">$data</span>);
+    <span class="var">$this</span>->load->view(<span class="str">'layouts/footer'</span>, <span class="var">$data</span>);
+  }
+
+  <span class="kw">protected function</span> <span class="fn">json</span>(<span class="var">$data</span>, <span class="var">$code</span> = <span class="num">200</span>) {
+    http_response_code(<span class="var">$code</span>);
+    <span class="var">$this</span>->output->set_content_type(<span class="str">'application/json'</span>)
+                  ->set_output(json_encode(<span class="var">$data</span>, JSON_UNESCAPED_UNICODE));
+  }
+
+  <span class="kw">protected function</span> <span class="fn">flash</span>(<span class="var">$type</span>, <span class="var">$msg</span>) {
+    <span class="var">$this</span>->session->set_flashdata(<span class="var">$type</span>, <span class="var">$msg</span>);
+  }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="helper">
+  <div class="sec-top">
+    <span class="sec-n">8.5</span>
+    <h2>🔧 Helper can() — Pakai di View &amp; Controller</h2>
+    <span class="badge">application/helpers/app_helper.php · UPDATE</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl php">Tambahkan ke application/helpers/app_helper.php</div>
+<pre><span class="cm">/** Cek permission dari mana saja — view, controller, helper */</span>
+<span class="kw">if</span> (!function_exists(<span class="str">'can'</span>)) {
+  <span class="kw">function</span> <span class="fn">can</span>(<span class="var">$module</span>, <span class="var">$action</span>) {
+    <span class="var">$CI</span>   =& get_instance();
+    <span class="var">$role</span> = <span class="var">$CI</span>->session->userdata(<span class="str">'user'</span>)[<span class="str">'role'</span>] ?? <span class="str">''</span>;
+    <span class="kw">if</span> (<span class="var">$role</span> === <span class="str">'admin'</span>) <span class="kw">return true</span>;
+    <span class="kw">return</span> in_array(<span class="var">$module</span>.<span class="str">'.'</span>.<span class="var">$action</span>, <span class="var">$CI</span>->session->userdata(<span class="str">'permissions'</span>) ?? []);
+  }
+}</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl html">Penggunaan di View — Tampilkan tombol sesuai permission</div>
+<pre><span class="cm">&lt;!-- Tombol Tambah — hanya tampil jika punya produk.create --&gt;</span>
+<span class="cm">&lt;?php if (can('produk','create')): ?&gt;</span>
+  <span class="tag">&lt;button id="btnTambah" class="btn btn-primary btn-sm"&gt;
+    &lt;i class="fas fa-plus"&gt;&lt;/i&gt; Tambah
+  &lt;/button&gt;</span>
+<span class="cm">&lt;?php endif; ?&gt;</span>
+
+<span class="cm">&lt;!-- Kolom aksi DataTable — hanya tombol yang berhak --&gt;</span>
+<span class="tag">&lt;td&gt;</span>
+  <span class="cm">&lt;?php if (can('produk','edit')): ?&gt;</span>
+  <span class="tag">  &lt;button class="btn btn-warning btn-xs btn-edit" data-id="</span><span class="cm">&lt;?= $r-&gt;id ?&gt;</span><span class="tag">"&gt;
+      &lt;i class="fas fa-edit"&gt;&lt;/i&gt;&lt;/button&gt;</span>
+  <span class="cm">&lt;?php endif; ?&gt;</span>
+  <span class="cm">&lt;?php if (can('produk','delete')): ?&gt;</span>
+  <span class="tag">  &lt;button class="btn btn-danger btn-xs btn-del" data-id="</span><span class="cm">&lt;?= $r-&gt;id ?&gt;</span><span class="tag">"&gt;
+      &lt;i class="fas fa-trash"&gt;&lt;/i&gt;&lt;/button&gt;</span>
+  <span class="cm">&lt;?php endif; ?&gt;</span>
+<span class="tag">&lt;/td&gt;</span>
+
+<span class="cm">// Di controller — cek SEBELUM eksekusi aksi berbahaya:</span>
+<span class="kw">public function</span> <span class="fn">delete_ajax</span>(<span class="var">$id</span>) {
+  <span class="var">$this</span>-><span class="fn">require_permission</span>(<span class="str">'produk'</span>, <span class="str">'delete'</span>); <span class="cm">// 403 otomatis jika tidak punya</span>
+  <span class="var">$this</span>->Produk_model->delete(<span class="var">$id</span>);
+  <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([<span class="str">'status'</span>=><span class="kw">true</span>]);
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="role-ui">
+  <div class="sec-top">
+    <span class="sec-n">8.6</span>
+    <h2>⚙️ RoleManager — UI Kelola Permission</h2>
+    <span class="badge">application/controllers/RoleManager.php</span>
+  </div>
+  <div class="sec-body">
+
+    <div class="info-box tip">
+      <span class="icon">✅</span>
+      <div>Halaman ini hanya bisa diakses oleh user dengan permission <code>setting.manage</code>. Admin bisa centang/uncentang permission untuk tiap role dari UI tanpa ubah kode.</div>
+    </div>
+
+    <div class="file-block" style="margin-top:.8rem">
+      <div class="file-lbl php">application/controllers/RoleManager.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">RoleManager</span> <span class="kw">extends</span> MY_Controller {
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="kw">parent</span>::__construct();
+    <span class="var">$this</span>-><span class="fn">require_permission</span>(<span class="str">'setting'</span>, <span class="str">'manage'</span>);
+    <span class="var">$this</span>->load->model(<span class="str">'Permission_model'</span>);
+  }
+
+  <span class="kw">public function</span> <span class="fn">index</span>() {
+    <span class="var">$this</span>-><span class="fn">render</span>(<span class="str">'role_manager/index'</span>, [
+      <span class="str">'page_title'</span>  => <span class="str">'Manajemen Role & Permission'</span>,
+      <span class="str">'roles'</span>       => <span class="var">$this</span>->Permission_model->get_roles(),
+      <span class="str">'permissions'</span> => <span class="var">$this</span>->Permission_model->get_all_grouped(),
+    ]);
+  }
+
+  <span class="kw">public function</span> <span class="fn">edit</span>(<span class="var">$role_id</span>) {
+    <span class="var">$role</span> = <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$role_id</span>)->get(<span class="str">'roles'</span>)->row();
+    <span class="kw">if</span> (!<span class="var">$role</span>) show_404();
+    <span class="var">$this</span>-><span class="fn">render</span>(<span class="str">'role_manager/edit'</span>, [
+      <span class="str">'page_title'</span>     => <span class="str">'Edit Permission: '</span>.<span class="var">$role</span>->label,
+      <span class="str">'role'</span>           => <span class="var">$role</span>,
+      <span class="str">'all_permissions'</span>=> <span class="var">$this</span>->Permission_model->get_all_grouped(),
+      <span class="str">'role_perms'</span>     => <span class="var">$this</span>->Permission_model->get_role_perm_ids(<span class="var">$role_id</span>),
+    ]);
+  }
+
+  <span class="kw">public function</span> <span class="fn">save</span>(<span class="var">$role_id</span>) {
+    <span class="var">$role</span> = <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$role_id</span>)->get(<span class="str">'roles'</span>)->row();
+    <span class="kw">if</span> (<span class="var">$role</span>->name === <span class="str">'admin'</span>) {
+      <span class="var">$this</span>-><span class="fn">flash</span>(<span class="str">'error'</span>, <span class="str">'Role admin tidak bisa diubah!'</span>);
+      redirect(<span class="str">'rolemanager'</span>); <span class="kw">return</span>;
+    }
+    <span class="var">$this</span>->Permission_model->save_role_permissions(
+      <span class="var">$role_id</span>,
+      <span class="var">$this</span>->input->post(<span class="str">'permission_ids'</span>) ?? []
+    );
+    <span class="cm">// Invalidate session semua user dengan role ini</span>
+    <span class="var">$this</span>->db->query(
+      <span class="str">"DELETE FROM ci_sessions WHERE data LIKE CONCAT('%\"role_id\";i:',?,'%')"</span>,
+      [<span class="var">$role_id</span>]
+    );
+    <span class="var">$this</span>-><span class="fn">flash</span>(<span class="str">'success'</span>, <span class="str">'Permission berhasil disimpan!'</span>);
+    redirect(<span class="str">'rolemanager'</span>);
+  }
+}</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl html">views/role_manager/edit.php — Form centang permission</div>
+<pre><span class="tag">&lt;form method="POST" action="</span><span class="cm">&lt;?= site_url('rolemanager/save/'.$role->id) ?&gt;</span><span class="tag">"&gt;</span><span class="cm">&lt;?= form_open('') ?&gt;</span>
+
+<span class="cm">&lt;?php foreach ($all_permissions as $module =&gt; $perms): ?&gt;</span>
+<span class="tag">&lt;div class="card mb-2"&gt;
+  &lt;div class="card-header py-2 d-flex justify-content-between"&gt;
+    &lt;strong class="text-uppercase"&gt;&lt;i class="fas fa-puzzle-piece mr-2"&gt;&lt;/i&gt;</span><span class="cm">&lt;?= $module ?&gt;</span><span class="tag">&lt;/strong&gt;
+    &lt;button type="button" class="btn btn-xs btn-outline-secondary toggle-module"
+            data-module="</span><span class="cm">&lt;?= $module ?&gt;</span><span class="tag">"&gt;Centang Semua&lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div class="card-body py-2"&gt;
+    &lt;div class="row"&gt;</span>
+      <span class="cm">&lt;?php foreach ($perms as $p): ?&gt;</span>
+      <span class="tag">&lt;div class="col-md-3 col-sm-4 mb-2"&gt;
+        &lt;div class="custom-control custom-checkbox"&gt;
+          &lt;input type="checkbox"
+                 class="custom-control-input perm-check perm-module-</span><span class="cm">&lt;?= $p-&gt;module ?&gt;</span><span class="tag">"
+                 id="perm</span><span class="cm">&lt;?= $p-&gt;id ?&gt;</span><span class="tag">" name="permission_ids[]"
+                 value="</span><span class="cm">&lt;?= $p-&gt;id ?&gt;</span><span class="tag">"
+                 </span><span class="cm">&lt;?= in_array($p->id,$role_perms)?'checked':'' ?&gt;</span><span class="tag">&gt;
+          &lt;label class="custom-control-label" for="perm</span><span class="cm">&lt;?= $p-&gt;id ?&gt;</span><span class="tag">"&gt;
+            </span><span class="cm">&lt;?= $p-&gt;label ?&gt;</span>
+          <span class="tag">&lt;/label&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;</span>
+      <span class="cm">&lt;?php endforeach; ?&gt;</span>
+    <span class="tag">&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</span>
+<span class="cm">&lt;?php endforeach; ?&gt;</span>
+
+<span class="tag">&lt;button type="submit" class="btn btn-primary"&gt;
+  &lt;i class="fas fa-save"&gt;&lt;/i&gt; Simpan Permission
+&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;script&gt;
+$('.toggle-module').on('click', function() {
+  const boxes = $('.perm-module-' + $(this).data('module'));
+  const allChecked = boxes.filter(':checked').length === boxes.length;
+  boxes.prop('checked', !allChecked);
+  $(this).text(allChecked ? 'Centang Semua' : 'Hapus Semua');
+});
+&lt;/script&gt;</span></pre>
+    </div>
+
+    <div class="info-box tip" style="margin-top:1rem">
+      <span class="icon">📋</span>
+      <div><strong>Contoh matriks permission per role:</strong></div>
+    </div>
+    <table class="perm-tbl" style="margin-top:.5rem">
+      <tr>
+        <th>Permission</th>
+        <th class="c">Admin</th>
+        <th class="c">Manager</th>
+        <th class="c">Kasir</th>
+        <th class="c">Gudang</th>
+      </tr>
+      <tr><td>produk.view</td><td class="c"><span class="ck-y">✓</span></td><td class="c"><span class="ck-y">✓</span></td><td class="c"><span class="ck-y">✓</span></td><td class="c"><span class="ck-y">✓</span></td></tr>
+      <tr><td>produk.create</td><td class="c"><span class="ck-y">✓</span></td><td class="c"><span class="ck-y">✓</span></td><td class="c"><span class="ck-n">—</span></td><td class="c"><span class="ck-y">✓</span></td></tr>
+      <tr><td>produk.delete</td><td class="c"><span class="ck-y">✓</span></td><td class="c"><span class="ck-n">—</span></td><td class="c"><span class="ck-n">—</span></td><td class="c"><span class="ck-n">—</span></td></tr>
+      <tr><td>laporan.view</td><td class="c"><span class="ck-y">✓</span></td><td class="c"><span class="ck-y">✓</span></td><td class="c"><span class="ck-n">—</span></td><td class="c"><span class="ck-n">—</span></td></tr>
+      <tr><td>penjualan.create</td><td class="c"><span class="ck-y">✓</span></td><td class="c"><span class="ck-y">✓</span></td><td class="c"><span class="ck-y">✓</span></td><td class="c"><span class="ck-n">—</span></td></tr>
+      <tr><td>setting.manage</td><td class="c"><span class="ck-y">✓</span></td><td class="c"><span class="ck-n">—</span></td><td class="c"><span class="ck-n">—</span></td><td class="c"><span class="ck-n">—</span></td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- ════════ 8B: AUDIT TRAIL ════════ -->
+<div class="sub-phase sp-b" id="audit-model">
+  <span class="sp-badge">8B</span>
+  <div>
+    <h2>📝 Audit Trail — Activity Log</h2>
+    <span class="sp-desc">Auto-capture CREATE/UPDATE/DELETE · Before &amp; After data · Diff viewer</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-top">
+    <span class="sec-n">8.7</span>
+    <h2>📚 Audit_model.php + Cara Pakai</h2>
+    <span class="badge">application/models/</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl php">application/models/Audit_model.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">Audit_model</span> <span class="kw">extends</span> CI_Model {
+
+  <span class="cm">/**
+   * Catat aktivitas ke activity_logs
+   * @param string $module      'produk', 'penjualan', 'user'
+   * @param string $action      'create'|'update'|'delete'|'export'|'login'
+   * @param int    $record_id   id record yang dioperasikan
+   * @param string $description ringkasan singkat
+   * @param array  $before      data sebelum (update/delete)
+   * @param array  $after       data sesudah (create/update)
+   */</span>
+  <span class="kw">public function</span> <span class="fn">log</span>(<span class="var">$module</span>, <span class="var">$action</span>, <span class="var">$record_id</span> = <span class="kw">null</span>,
+                      <span class="var">$description</span> = <span class="str">''</span>, <span class="var">$before</span> = [], <span class="var">$after</span> = []) {
+    <span class="var">$CI</span>   =& get_instance();
+    <span class="var">$user</span> = <span class="var">$CI</span>->session->userdata(<span class="str">'user'</span>);
+    <span class="var">$this</span>->db->insert(<span class="str">'activity_logs'</span>, [
+      <span class="str">'user_id'</span>     => <span class="var">$user</span>[<span class="str">'id'</span>]   ?? <span class="kw">null</span>,
+      <span class="str">'user_name'</span>   => <span class="var">$user</span>[<span class="str">'name'</span>] ?? <span class="str">'System'</span>,
+      <span class="str">'ip_address'</span>  => <span class="var">$CI</span>->input->ip_address(),
+      <span class="str">'module'</span>      => <span class="var">$module</span>,
+      <span class="str">'action'</span>      => <span class="var">$action</span>,
+      <span class="str">'record_id'</span>   => <span class="var">$record_id</span>,
+      <span class="str">'description'</span> => <span class="var">$description</span>,
+      <span class="str">'before_data'</span> => !<span class="kw">empty</span>(<span class="var">$before</span>) ? json_encode(<span class="var">$before</span>) : <span class="kw">null</span>,
+      <span class="str">'after_data'</span>  => !<span class="kw">empty</span>(<span class="var">$after</span>)  ? json_encode(<span class="var">$after</span>)  : <span class="kw">null</span>,
+      <span class="str">'url'</span>         => <span class="var">$CI</span>->uri->uri_string(),
+      <span class="str">'created_at'</span>  => date(<span class="str">'Y-m-d H:i:s'</span>),
+    ]);
+  }
+
+  <span class="cm">/** Ambil log dengan filter */</span>
+  <span class="kw">public function</span> <span class="fn">get_logs</span>(<span class="var">$filter</span> = [], <span class="var">$limit</span> = <span class="num">50</span>, <span class="var">$offset</span> = <span class="num">0</span>) {
+    <span class="var">$this</span>->db->from(<span class="str">'activity_logs'</span>);
+    <span class="kw">if</span> (!<span class="kw">empty</span>(<span class="var">$filter</span>[<span class="str">'user_id'</span>]))  <span class="var">$this</span>->db->where(<span class="str">'user_id'</span>,  <span class="var">$filter</span>[<span class="str">'user_id'</span>]);
+    <span class="kw">if</span> (!<span class="kw">empty</span>(<span class="var">$filter</span>[<span class="str">'module'</span>]))   <span class="var">$this</span>->db->where(<span class="str">'module'</span>,   <span class="var">$filter</span>[<span class="str">'module'</span>]);
+    <span class="kw">if</span> (!<span class="kw">empty</span>(<span class="var">$filter</span>[<span class="str">'action'</span>]))   <span class="var">$this</span>->db->where(<span class="str">'action'</span>,   <span class="var">$filter</span>[<span class="str">'action'</span>]);
+    <span class="kw">if</span> (!<span class="kw">empty</span>(<span class="var">$filter</span>[<span class="str">'dari'</span>]))    <span class="var">$this</span>->db->where(<span class="str">'DATE(created_at) >='</span>, <span class="var">$filter</span>[<span class="str">'dari'</span>]);
+    <span class="kw">if</span> (!<span class="kw">empty</span>(<span class="var">$filter</span>[<span class="str">'sampai'</span>]))  <span class="var">$this</span>->db->where(<span class="str">'DATE(created_at) <='</span>, <span class="var">$filter</span>[<span class="str">'sampai'</span>]);
+    <span class="kw">return</span> <span class="var">$this</span>->db->order_by(<span class="str">'id'</span>, <span class="str">'DESC'</span>)->limit(<span class="var">$limit</span>, <span class="var">$offset</span>)->get()->result();
+  }
+}
+
+<span class="cm">/* ── CARA PAKAI DI CONTROLLER ─────────────────────────</span>
+
+<span class="cm">// CREATE: log data yang baru dibuat</span>
+<span class="var">$id</span> = <span class="var">$this</span>->Produk_model->insert(<span class="var">$data</span>);
+<span class="var">$this</span>->Audit_model->log(<span class="str">'produk'</span>, <span class="str">'create'</span>, <span class="var">$id</span>, <span class="str">'Tambah: '</span>.<span class="var">$data</span>[<span class="str">'nama'</span>], [], <span class="var">$data</span>);
+
+<span class="cm">// UPDATE: ambil data sebelum dan sesudah</span>
+<span class="var">$before</span> = (array) <span class="var">$this</span>->Produk_model->find(<span class="var">$id</span>);
+<span class="var">$this</span>->Produk_model->update(<span class="var">$id</span>, <span class="var">$data</span>);
+<span class="var">$after</span>  = (array) <span class="var">$this</span>->Produk_model->find(<span class="var">$id</span>);
+<span class="var">$this</span>->Audit_model->log(<span class="str">'produk'</span>, <span class="str">'update'</span>, <span class="var">$id</span>, <span class="str">'Edit: '</span>.<span class="var">$before</span>[<span class="str">'nama'</span>], <span class="var">$before</span>, <span class="var">$after</span>);
+
+<span class="cm">// DELETE: log data sebelum dihapus</span>
+<span class="var">$before</span> = (array) <span class="var">$this</span>->Produk_model->find(<span class="var">$id</span>);
+<span class="var">$this</span>->Produk_model->delete(<span class="var">$id</span>);
+<span class="var">$this</span>->Audit_model->log(<span class="str">'produk'</span>, <span class="str">'delete'</span>, <span class="var">$id</span>, <span class="str">'Hapus: '</span>.<span class="var">$before</span>[<span class="str">'nama'</span>], <span class="var">$before</span>);
+
+<span class="cm">// ─────────────────────────────────────────────────── */</span></pre>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="audit-ui">
+  <div class="sec-top">
+    <span class="sec-n">8.8</span>
+    <h2>🖥️ AuditTrail Controller + View Diff</h2>
+    <span class="badge">application/controllers/AuditTrail.php</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl php">application/controllers/AuditTrail.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">AuditTrail</span> <span class="kw">extends</span> MY_Controller {
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="kw">parent</span>::__construct();
+    <span class="var">$this</span>-><span class="fn">require_permission</span>(<span class="str">'setting'</span>, <span class="str">'manage'</span>);
+    <span class="var">$this</span>->load->model(<span class="str">'Audit_model'</span>);
+  }
+
+  <span class="kw">public function</span> <span class="fn">index</span>() {
+    <span class="var">$filter</span> = [
+      <span class="str">'user_id'</span> => <span class="var">$this</span>->input->get(<span class="str">'user_id'</span>),
+      <span class="str">'module'</span>  => <span class="var">$this</span>->input->get(<span class="str">'module'</span>),
+      <span class="str">'action'</span>  => <span class="var">$this</span>->input->get(<span class="str">'action'</span>),
+      <span class="str">'dari'</span>    => <span class="var">$this</span>->input->get(<span class="str">'dari'</span>),
+      <span class="str">'sampai'</span>  => <span class="var">$this</span>->input->get(<span class="str">'sampai'</span>),
+    ];
+    <span class="var">$this</span>-><span class="fn">render</span>(<span class="str">'audit_trail/index'</span>, [
+      <span class="str">'page_title'</span> => <span class="str">'Audit Trail'</span>,
+      <span class="str">'logs'</span>       => <span class="var">$this</span>->Audit_model->get_logs(<span class="var">$filter</span>),
+      <span class="str">'filter'</span>     => <span class="var">$filter</span>,
+      <span class="str">'users'</span>      => <span class="var">$this</span>->db->select(<span class="str">'id,name'</span>)->get(<span class="str">'users'</span>)->result(),
+    ]);
+  }
+
+  <span class="cm">/** AJAX: tampilkan diff before vs after */</span>
+  <span class="kw">public function</span> <span class="fn">detail</span>(<span class="var">$id</span>) {
+    <span class="var">$log</span>    = <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$id</span>)->get(<span class="str">'activity_logs'</span>)->row();
+    <span class="var">$before</span> = json_decode(<span class="var">$log</span>->before_data, <span class="kw">true</span>) ?? [];
+    <span class="var">$after</span>  = json_decode(<span class="var">$log</span>->after_data,  <span class="kw">true</span>) ?? [];
+    <span class="var">$keys</span>   = array_unique(array_merge(array_keys(<span class="var">$before</span>), array_keys(<span class="var">$after</span>)));
+    <span class="var">$diff</span>   = array_map(<span class="kw">fn</span>(<span class="var">$k</span>) => [
+      <span class="str">'field'</span>   => <span class="var">$k</span>,
+      <span class="str">'before'</span>  => <span class="var">$before</span>[<span class="var">$k</span>] ?? <span class="str">'—'</span>,
+      <span class="str">'after'</span>   => <span class="var">$after</span>[<span class="var">$k</span>]  ?? <span class="str">'—'</span>,
+      <span class="str">'changed'</span> => (<span class="var">$before</span>[<span class="var">$k</span>] ?? <span class="str">''</span>) !== (<span class="var">$after</span>[<span class="var">$k</span>] ?? <span class="str">''</span>),
+    ], <span class="var">$keys</span>);
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([<span class="str">'log'</span>=><span class="var">$log</span>, <span class="str">'diff'</span>=><span class="var">$diff</span>]);
+  }
+}</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl html">views/audit_trail/index.php</div>
+<pre><span class="cm">&lt;!-- Filter bar --&gt;</span>
+<span class="tag">&lt;form method="GET" class="form-inline mb-3"&gt;
+  &lt;select name="module" class="form-control form-control-sm mr-2"&gt;
+    &lt;option value=""&gt;Semua Modul&lt;/option&gt;
+    </span><span class="cm">&lt;?php foreach (['produk','penjualan','laporan','user','setting','auth'] as $m): ?&gt;</span>
+    <span class="tag">&lt;option value="</span><span class="cm">&lt;?= $m ?&gt;</span><span class="tag">" </span><span class="cm">&lt;?= $filter['module']==$m?'selected':'' ?&gt;</span><span class="tag">&gt;</span><span class="cm">&lt;?= $m ?&gt;</span><span class="tag">&lt;/option&gt;
+    </span><span class="cm">&lt;?php endforeach; ?&gt;</span>
+  <span class="tag">&lt;/select&gt;
+  &lt;select name="action" class="form-control form-control-sm mr-2"&gt;
+    &lt;option value=""&gt;Semua Aksi&lt;/option&gt;
+    </span><span class="cm">&lt;?php foreach (['create','update','delete','export','login'] as $a): ?&gt;</span>
+    <span class="tag">&lt;option value="</span><span class="cm">&lt;?= $a ?&gt;</span><span class="tag">" </span><span class="cm">&lt;?= $filter['action']==$a?'selected':'' ?&gt;</span><span class="tag">&gt;</span><span class="cm">&lt;?= $a ?&gt;</span><span class="tag">&lt;/option&gt;
+    </span><span class="cm">&lt;?php endforeach; ?&gt;</span>
+  <span class="tag">&lt;/select&gt;
+  &lt;input type="date" name="dari"   class="form-control form-control-sm mr-1" value="</span><span class="cm">&lt;?= $filter['dari'] ?&gt;</span><span class="tag">"&gt;
+  &lt;input type="date" name="sampai" class="form-control form-control-sm mr-2" value="</span><span class="cm">&lt;?= $filter['sampai'] ?&gt;</span><span class="tag">"&gt;
+  &lt;button type="submit" class="btn btn-primary btn-sm"&gt;&lt;i class="fas fa-search"&gt;&lt;/i&gt; Filter&lt;/button&gt;
+&lt;/form&gt;
+
+&lt;!-- Tabel log --&gt;
+&lt;table class="table table-sm table-hover"&gt;
+  &lt;thead&gt;&lt;tr&gt;
+    &lt;th&gt;Waktu&lt;/th&gt;&lt;th&gt;User&lt;/th&gt;&lt;th&gt;Modul&lt;/th&gt;
+    &lt;th&gt;Aksi&lt;/th&gt;&lt;th&gt;Deskripsi&lt;/th&gt;&lt;th&gt;IP&lt;/th&gt;&lt;th&gt;&lt;/th&gt;
+  &lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;</span>
+<span class="cm">&lt;?php
+  $badge = ['create'=>'success','update'=>'warning','delete'=>'danger','login'=>'info','export'=>'primary'];
+  foreach ($logs as $log):
+?&gt;</span>
+  <span class="tag">&lt;tr&gt;
+    &lt;td&gt;&lt;small&gt;</span><span class="cm">&lt;?= date('d/m H:i', strtotime($log->created_at)) ?&gt;</span><span class="tag">&lt;/small&gt;&lt;/td&gt;
+    &lt;td&gt;</span><span class="cm">&lt;?= $log-&gt;user_name ?&gt;</span><span class="tag">&lt;/td&gt;
+    &lt;td&gt;&lt;span class="badge badge-secondary"&gt;</span><span class="cm">&lt;?= $log-&gt;module ?&gt;</span><span class="tag">&lt;/span&gt;&lt;/td&gt;
+    &lt;td&gt;&lt;span class="badge badge-</span><span class="cm">&lt;?= $badge[$log->action]??'secondary' ?&gt;</span><span class="tag">"&gt;</span><span class="cm">&lt;?= $log-&gt;action ?&gt;</span><span class="tag">&lt;/span&gt;&lt;/td&gt;
+    &lt;td&gt;&lt;small&gt;</span><span class="cm">&lt;?= $log-&gt;description ?&gt;</span><span class="tag">&lt;/small&gt;&lt;/td&gt;
+    &lt;td&gt;&lt;small class="text-muted"&gt;</span><span class="cm">&lt;?= $log-&gt;ip_address ?&gt;</span><span class="tag">&lt;/small&gt;&lt;/td&gt;
+    &lt;td&gt;</span>
+      <span class="cm">&lt;?php if ($log->before_data || $log->after_data): ?&gt;</span>
+      <span class="tag">  &lt;button class="btn btn-xs btn-outline-info btn-diff" data-id="</span><span class="cm">&lt;?= $log-&gt;id ?&gt;</span><span class="tag">"&gt;
+          &lt;i class="fas fa-exchange-alt"&gt;&lt;/i&gt; Diff&lt;/button&gt;</span>
+      <span class="cm">&lt;?php endif; ?&gt;</span>
+    <span class="tag">&lt;/td&gt;
+  &lt;/tr&gt;</span>
+<span class="cm">&lt;?php endforeach; ?&gt;</span>
+<span class="tag">&lt;/tbody&gt;&lt;/table&gt;
+
+&lt;!-- Modal Diff --&gt;
+&lt;div class="modal fade" id="modalDiff"&gt;&lt;div class="modal-dialog modal-lg"&gt;&lt;div class="modal-content"&gt;
+  &lt;div class="modal-header"&gt;&lt;h5 class="modal-title"&gt;Perbandingan Perubahan Data&lt;/h5&gt;
+    &lt;button type="button" class="close" data-dismiss="modal"&gt;&amp;times;&lt;/button&gt;&lt;/div&gt;
+  &lt;div class="modal-body" id="diffBody"&gt;&lt;/div&gt;
+&lt;/div&gt;&lt;/div&gt;&lt;/div&gt;
+
+&lt;script&gt;
+$(document).on('click', '.btn-diff', function() {
+  $.getJSON(BASE_URL + 'audittrail/detail/' + $(this).data('id'), function(res) {
+    var h = '&lt;table class="table table-sm"&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Field&lt;/th&gt;&lt;th&gt;Sebelum&lt;/th&gt;&lt;th&gt;Sesudah&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;';
+    res.diff.forEach(function(d) {
+      h += '&lt;tr class="' + (d.changed ? 'table-warning' : '') + '"&gt;'
+         + '&lt;td&gt;&lt;code&gt;' + d.field + '&lt;/code&gt;&lt;/td&gt;&lt;td&gt;' + d.before + '&lt;/td&gt;'
+         + '&lt;td&gt;&lt;strong&gt;' + d.after + '&lt;/strong&gt;&lt;/td&gt;&lt;/tr&gt;';
+    });
+    $('#diffBody').html(h + '&lt;/tbody&gt;&lt;/table&gt;');
+    $('#modalDiff').modal('show');
+  });
+});
+&lt;/script&gt;</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ 8C: 2FA ════════ -->
+<div class="sub-phase sp-c" id="2fa-setup">
+  <span class="sp-badge">8C</span>
+  <div>
+    <h2>🔑 Two-Factor Authentication (2FA)</h2>
+    <span class="sp-desc">Google Authenticator TOTP + OTP WhatsApp sebagai backup</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-top">
+    <span class="sec-n">8.9</span>
+    <h2>📲 Setup &amp; Aktivasi 2FA</h2>
+    <span class="badge">pragmarx/google2fa · bacon/bacon-qr-code</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl cmd">Install via Composer</div>
+<pre>composer require pragmarx/google2fa
+composer require bacon/bacon-qr-code  <span class="cm"># generate QR Code SVG untuk di-scan</span></pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl php">application/controllers/TwoFactor.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">use</span> PragmaRX\Google2FA\Google2FA;
+<span class="kw">use</span> BaconQrCode\Renderer\ImageRenderer;
+<span class="kw">use</span> BaconQrCode\Renderer\Image\SvgImageBackEnd;
+<span class="kw">use</span> BaconQrCode\Renderer\RendererStyle\RendererStyle;
+<span class="kw">use</span> BaconQrCode\Writer;
+
+<span class="kw">class</span> <span class="cls">TwoFactor</span> <span class="kw">extends</span> MY_Controller {
+
+  <span class="kw">private</span> <span class="var">$g2fa</span>;
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="kw">parent</span>::__construct();
+    <span class="var">$this</span>->g2fa = <span class="kw">new</span> Google2FA();
+  }
+
+  <span class="cm">/* ══ Halaman Setup: tampil QR Code ══ */</span>
+  <span class="kw">public function</span> <span class="fn">setup</span>() {
+    <span class="kw">if</span> (<span class="var">$this</span>->user[<span class="str">'two_fa_enabled'</span>]) {
+      <span class="var">$this</span>-><span class="fn">flash</span>(<span class="str">'info'</span>, <span class="str">'2FA sudah aktif. Nonaktifkan dulu untuk setup ulang.'</span>);
+      redirect(<span class="str">'profile'</span>); <span class="kw">return</span>;
+    }
+    <span class="var">$secret</span> = <span class="var">$this</span>->g2fa->generateSecretKey();
+    <span class="var">$qrUrl</span>  = <span class="var">$this</span>->g2fa->getQRCodeUrl(
+      config_item(<span class="str">'notif_app_name'</span>) ?: <span class="str">'MyApp'</span>,
+      <span class="var">$this</span>->user[<span class="str">'email'</span>],
+      <span class="var">$secret</span>
+    );
+    <span class="var">$qrSvg</span> = (<span class="kw">new</span> Writer(<span class="kw">new</span> ImageRenderer(<span class="kw">new</span> RendererStyle(<span class="num">200</span>), <span class="kw">new</span> SvgImageBackEnd())))
+               ->writeString(<span class="var">$qrUrl</span>);
+
+    <span class="var">$this</span>->session->set_userdata(<span class="str">'2fa_pending_secret'</span>, <span class="var">$secret</span>);
+    <span class="var">$this</span>-><span class="fn">render</span>(<span class="str">'two_factor/setup'</span>, [
+      <span class="str">'page_title'</span> => <span class="str">'Aktifkan Two-Factor Auth'</span>,
+      <span class="str">'secret'</span>     => <span class="var">$secret</span>,
+      <span class="str">'qr_svg'</span>     => <span class="var">$qrSvg</span>,
+    ]);
+  }
+
+  <span class="cm">/* ══ Verifikasi kode → simpan secret ke DB ══ */</span>
+  <span class="kw">public function</span> <span class="fn">activate</span>() {
+    <span class="var">$secret</span> = <span class="var">$this</span>->session->userdata(<span class="str">'2fa_pending_secret'</span>);
+    <span class="kw">if</span> (!<span class="var">$secret</span>) {
+      <span class="var">$this</span>-><span class="fn">flash</span>(<span class="str">'error'</span>, <span class="str">'Session habis. Mulai ulang setup.'</span>);
+      redirect(<span class="str">'twofactor/setup'</span>); <span class="kw">return</span>;
+    }
+    <span class="kw">if</span> (!<span class="var">$this</span>->g2fa->verifyKey(<span class="var">$secret</span>, <span class="var">$this</span>->input->post(<span class="str">'code'</span>))) {
+      <span class="var">$this</span>-><span class="fn">flash</span>(<span class="str">'error'</span>, <span class="str">'Kode tidak valid! Periksa waktu di HP Anda.'</span>);
+      redirect(<span class="str">'twofactor/setup'</span>); <span class="kw">return</span>;
+    }
+    <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$this</span>->user_id)->update(<span class="str">'users'</span>, [
+      <span class="str">'totp_secret'</span>    => <span class="var">$secret</span>,
+      <span class="str">'two_fa_enabled'</span> => <span class="num">1</span>,
+    ]);
+    <span class="var">$this</span>->session->unset_userdata(<span class="str">'2fa_pending_secret'</span>);
+    <span class="var">$sess</span> = <span class="var">$this</span>->user; <span class="var">$sess</span>[<span class="str">'two_fa_enabled'</span>] = <span class="num">1</span>;
+    <span class="var">$this</span>->session->set_userdata(<span class="str">'user'</span>, <span class="var">$sess</span>);
+    <span class="var">$this</span>-><span class="fn">flash</span>(<span class="str">'success'</span>, <span class="str">'🔐 Two-Factor Authentication berhasil diaktifkan!'</span>);
+    redirect(<span class="str">'profile'</span>);
+  }
+
+  <span class="cm">/* ══ Nonaktifkan 2FA (butuh konfirmasi password) ══ */</span>
+  <span class="kw">public function</span> <span class="fn">disable</span>() {
+    <span class="var">$u</span> = <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$this</span>->user_id)->get(<span class="str">'users'</span>)->row();
+    <span class="kw">if</span> (!password_verify(<span class="var">$this</span>->input->post(<span class="str">'password'</span>), <span class="var">$u</span>->password)) {
+      <span class="var">$this</span>-><span class="fn">flash</span>(<span class="str">'error'</span>, <span class="str">'Password salah!'</span>); redirect(<span class="str">'profile'</span>); <span class="kw">return</span>;
+    }
+    <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$this</span>->user_id)->update(<span class="str">'users'</span>, [
+      <span class="str">'totp_secret'</span>    => <span class="kw">null</span>,
+      <span class="str">'two_fa_enabled'</span> => <span class="num">0</span>,
+    ]);
+    <span class="var">$this</span>-><span class="fn">flash</span>(<span class="str">'success'</span>, <span class="str">'2FA berhasil dinonaktifkan.'</span>);
+    redirect(<span class="str">'profile'</span>);
+  }
+}</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl html">views/two_factor/setup.php</div>
+<pre><span class="tag">&lt;div class="row justify-content-center"&gt;
+  &lt;div class="col-md-5"&gt;
+    &lt;div class="card"&gt;
+      &lt;div class="card-header bg-primary text-white"&gt;
+        &lt;h4&gt;&lt;i class="fas fa-shield-alt mr-2"&gt;&lt;/i&gt;Setup Two-Factor Authentication&lt;/h4&gt;
+      &lt;/div&gt;
+      &lt;div class="card-body"&gt;
+        &lt;div class="alert alert-info"&gt;
+          &lt;ol class="mb-0 pl-3"&gt;
+            &lt;li&gt;Install &lt;strong&gt;Google Authenticator&lt;/strong&gt; atau &lt;strong&gt;Authy&lt;/strong&gt; di HP&lt;/li&gt;
+            &lt;li&gt;Scan QR Code di bawah&lt;/li&gt;
+            &lt;li&gt;Masukkan 6 digit kode yang muncul&lt;/li&gt;
+          &lt;/ol&gt;
+        &lt;/div&gt;
+        &lt;div class="text-center my-3"&gt;
+          </span><span class="cm">&lt;?= $qr_svg ?&gt;</span><span class="tag">
+          &lt;p class="text-muted mt-2"&gt;Tidak bisa scan? Masukkan kode manual:&lt;/p&gt;
+          &lt;code class="d-block font-weight-bold"&gt;</span><span class="cm">&lt;?= $secret ?&gt;</span><span class="tag">&lt;/code&gt;
+        &lt;/div&gt;
+        &lt;form method="POST" action="</span><span class="cm">&lt;?= site_url('twofactor/activate') ?&gt;</span><span class="tag">"&gt;
+          </span><span class="cm">&lt;?= form_open('') ?&gt;</span>
+          <span class="tag">&lt;div class="form-group"&gt;
+            &lt;label&gt;Kode dari Authenticator:&lt;/label&gt;
+            &lt;input type="text" name="code" class="form-control form-control-lg text-center"
+                   maxlength="6" pattern="[0-9]{6}" placeholder="000000"
+                   autocomplete="off" autofocus required
+                   style="font-size:2rem;letter-spacing:8px;font-weight:bold"&gt;
+          &lt;/div&gt;
+          &lt;button type="submit" class="btn btn-success btn-block"&gt;
+            &lt;i class="fas fa-check"&gt;&lt;/i&gt; Verifikasi &amp; Aktifkan
+          &lt;/button&gt;
+        &lt;/form&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</span></pre>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="2fa-login">
+  <div class="sec-top">
+    <span class="sec-n">8.10</span>
+    <h2>🔐 2FA Login Flow — Update Auth.php</h2>
+    <span class="badge">application/controllers/Auth.php · UPDATE</span>
+  </div>
+  <div class="sec-body">
+    <div class="info-box warn">
+      <span class="icon">⚠️</span>
+      <div>Flow login 2FA: password benar → cek apakah 2FA aktif → jika ya, simpan <code>2fa_pending_user_id</code> ke session → redirect ke halaman verify → masukkan kode TOTP → baru masuk dashboard.</div>
+    </div>
+    <div class="file-block" style="margin-top:.8rem">
+      <div class="file-lbl php">Update do_login() + tambah method verify di Auth.php</div>
+<pre><span class="kw">use</span> PragmaRX\Google2FA\Google2FA;
+
+<span class="kw">public function</span> <span class="fn">do_login</span>() {
+  <span class="cm">// ... validasi form (sama seperti sebelumnya) ...</span>
+  <span class="var">$user</span> = <span class="var">$this</span>->Auth_model->login(<span class="var">$email</span>, <span class="var">$password</span>);
+  <span class="kw">if</span> (!<span class="var">$user</span>) {
+    <span class="var">$this</span>->load->view(<span class="str">'auth/login'</span>, [<span class="str">'error_login'</span> => <span class="str">'Email atau password salah!'</span>]);
+    <span class="kw">return</span>;
+  }
+  <span class="cm">// ── Cek 2FA ──────────────────────────────────────</span>
+  <span class="kw">if</span> (<span class="var">$user</span>->two_fa_enabled) {
+    <span class="var">$this</span>->session->set_userdata(<span class="str">'2fa_pending_user_id'</span>, <span class="var">$user</span>->id);
+    redirect(<span class="str">'auth/verify2fa'</span>); <span class="kw">return</span>;
+  }
+  <span class="var">$this</span>-><span class="fn">_complete_login</span>(<span class="var">$user</span>);
+  redirect(<span class="str">'dashboard'</span>);
+}
+
+<span class="kw">public function</span> <span class="fn">verify2fa</span>() {
+  <span class="kw">if</span> (!<span class="var">$this</span>->session->userdata(<span class="str">'2fa_pending_user_id'</span>)) redirect(<span class="str">'auth/login'</span>);
+  <span class="var">$this</span>->load->view(<span class="str">'auth/verify2fa'</span>);
+}
+
+<span class="kw">public function</span> <span class="fn">do_verify2fa</span>() {
+  <span class="var">$uid</span>  = <span class="var">$this</span>->session->userdata(<span class="str">'2fa_pending_user_id'</span>);
+  <span class="kw">if</span> (!<span class="var">$uid</span>) { redirect(<span class="str">'auth/login'</span>); <span class="kw">return</span>; }
+
+  <span class="var">$user</span>  = <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$uid</span>)->get(<span class="str">'users'</span>)->row();
+  <span class="var">$valid</span> = (<span class="kw">new</span> Google2FA())->verifyKey(<span class="var">$user</span>->totp_secret, <span class="var">$this</span>->input->post(<span class="str">'code'</span>));
+
+  <span class="kw">if</span> (!<span class="var">$valid</span>) {
+    <span class="var">$this</span>->load->view(<span class="str">'auth/verify2fa'</span>, [<span class="str">'error'</span> => <span class="str">'Kode tidak valid atau sudah kadaluarsa!'</span>]);
+    <span class="kw">return</span>;
+  }
+  <span class="var">$this</span>->session->unset_userdata(<span class="str">'2fa_pending_user_id'</span>);
+  <span class="var">$this</span>-><span class="fn">_complete_login</span>(<span class="var">$user</span>);
+  redirect(<span class="str">'dashboard'</span>);
+}
+
+<span class="kw">private function</span> <span class="fn">_complete_login</span>(<span class="var">$user</span>) {
+  <span class="var">$this</span>->session->set_userdata(<span class="str">'user'</span>, [
+    <span class="str">'id'</span>             => <span class="var">$user</span>->id,
+    <span class="str">'name'</span>           => <span class="var">$user</span>->name,
+    <span class="str">'email'</span>          => <span class="var">$user</span>->email,
+    <span class="str">'role'</span>           => <span class="var">$user</span>->role,
+    <span class="str">'role_id'</span>        => <span class="var">$user</span>->role_id,
+    <span class="str">'avatar'</span>         => <span class="var">$user</span>->avatar ?? <span class="str">'default.png'</span>,
+    <span class="str">'two_fa_enabled'</span> => <span class="var">$user</span>->two_fa_enabled,
+    <span class="str">'no_hp'</span>          => <span class="var">$user</span>->no_hp,
+  ]);
+  <span class="var">$this</span>->load->model(<span class="str">'Audit_model'</span>);
+  <span class="var">$this</span>->Audit_model->log(<span class="str">'auth'</span>, <span class="str">'login'</span>, <span class="var">$user</span>->id, <span class="str">'Login berhasil'</span>);
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="otp-wa">
+  <div class="sec-top">
+    <span class="sec-n">8.11</span>
+    <h2>📱 OTP WhatsApp — Backup 2FA + Halaman Verify</h2>
+    <span class="badge">Auth.php · otp_codes · views/auth/verify2fa.php</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl php">Method send_otp_wa() + verify_otp_wa() di Auth.php</div>
+<pre><span class="kw">public function</span> <span class="fn">send_otp_wa</span>() {
+  <span class="var">$uid</span>  = <span class="var">$this</span>->session->userdata(<span class="str">'2fa_pending_user_id'</span>);
+  <span class="kw">if</span> (!<span class="var">$uid</span>) <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">_json</span>([<span class="str">'status'</span>=><span class="kw">false</span>]);
+  <span class="var">$user</span> = <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$uid</span>)->get(<span class="str">'users'</span>)->row();
+  <span class="kw">if</span> (<span class="kw">empty</span>(<span class="var">$user</span>->no_hp))
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">_json</span>([<span class="str">'status'</span>=><span class="kw">false</span>, <span class="str">'msg'</span>=><span class="str">'No HP tidak terdaftar!'</span>]);
+
+  <span class="var">$otp</span>    = str_pad(random_int(<span class="num">0</span>, <span class="num">999999</span>), <span class="num">6</span>, <span class="str">'0'</span>, STR_PAD_LEFT);
+  <span class="var">$expiry</span> = date(<span class="str">'Y-m-d H:i:s'</span>, strtotime(<span class="str">'+5 minutes'</span>));
+
+  <span class="var">$this</span>->db->where([<span class="str">'user_id'</span>=><span class="var">$uid</span>, <span class="str">'type'</span>=><span class="str">'wa'</span>])->delete(<span class="str">'otp_codes'</span>);
+  <span class="var">$this</span>->db->insert(<span class="str">'otp_codes'</span>, [
+    <span class="str">'user_id'</span>=><span class="var">$uid</span>, <span class="str">'code'</span>=><span class="var">$otp</span>, <span class="str">'type'</span>=><span class="str">'wa'</span>, <span class="str">'expired_at'</span>=><span class="var">$expiry</span>
+  ]);
+
+  <span class="var">$this</span>->load->library(<span class="str">'Whatsapp'</span>);
+  <span class="var">$this</span>->whatsapp->send(<span class="var">$user</span>->no_hp,
+    <span class="str">"🔐 *Kode OTP Login MyApp*\n\nKode: *"</span>.<span class="var">$otp</span>.<span class="str">"*\n\n⏱️ Berlaku 5 menit.\nJangan bagikan ke siapapun!"</span>
+  );
+  <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">_json</span>([<span class="str">'status'</span>=><span class="kw">true</span>, <span class="str">'msg'</span>=><span class="str">'OTP dikirim ke WhatsApp: '</span>.substr(<span class="var">$user</span>->no_hp,<span class="num">0</span>,<span class="num">5</span>).<span class="str">'xxxxx'</span>]);
+}
+
+<span class="kw">public function</span> <span class="fn">verify_otp_wa</span>() {
+  <span class="var">$uid</span>  = <span class="var">$this</span>->session->userdata(<span class="str">'2fa_pending_user_id'</span>);
+  <span class="var">$code</span> = <span class="var">$this</span>->input->post(<span class="str">'otp_code'</span>);
+  <span class="var">$otp</span>  = <span class="var">$this</span>->db->query(<span class="str">"
+    SELECT * FROM otp_codes
+    WHERE user_id=? AND code=? AND type='wa' AND used=0 AND expired_at>NOW() LIMIT 1
+  "</span>, [<span class="var">$uid</span>, <span class="var">$code</span>])->row();
+
+  <span class="kw">if</span> (!<span class="var">$otp</span>) <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">_json</span>([<span class="str">'status'</span>=><span class="kw">false</span>, <span class="str">'msg'</span>=><span class="str">'OTP tidak valid atau sudah kadaluarsa!'</span>]);
+
+  <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$otp</span>->id)->update(<span class="str">'otp_codes'</span>, [<span class="str">'used'</span>=><span class="num">1</span>]);
+  <span class="var">$user</span> = <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$uid</span>)->get(<span class="str">'users'</span>)->row();
+  <span class="var">$this</span>->session->unset_userdata(<span class="str">'2fa_pending_user_id'</span>);
+  <span class="var">$this</span>-><span class="fn">_complete_login</span>(<span class="var">$user</span>);
+  <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">_json</span>([<span class="str">'status'</span>=><span class="kw">true</span>, <span class="str">'redirect'</span>=>site_url(<span class="str">'dashboard'</span>)]);
+}
+
+<span class="kw">private function</span> <span class="fn">_json</span>(<span class="var">$d</span>, <span class="var">$c</span>=<span class="num">200</span>) {
+  http_response_code(<span class="var">$c</span>);
+  <span class="var">$this</span>->output->set_content_type(<span class="str">'application/json'</span>)->set_output(json_encode(<span class="var">$d</span>));
+}</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl html">views/auth/verify2fa.php</div>
+<pre><span class="tag">&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;
+&lt;title&gt;Verifikasi 2FA — MyApp&lt;/title&gt;
+&lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2.0/dist/css/adminlte.min.css"&gt;
+&lt;link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"&gt;
+&lt;/head&gt;
+&lt;body class="hold-transition login-page"&gt;
+&lt;div class="login-box"&gt;
+  &lt;div class="login-logo"&gt;
+    &lt;i class="fas fa-shield-alt text-primary"&gt;&lt;/i&gt; &lt;b&gt;2FA&lt;/b&gt; Verifikasi
+  &lt;/div&gt;
+  &lt;div class="card"&gt;&lt;div class="card-body login-card-body"&gt;
+    &lt;p class="login-box-msg"&gt;Masukkan kode 6 digit dari &lt;strong&gt;Authenticator App&lt;/strong&gt;&lt;/p&gt;
+    </span><span class="cm">&lt;?php if (isset($error)): ?&gt;</span>
+    <span class="tag">  &lt;div class="alert alert-danger"&gt;</span><span class="cm">&lt;?= $error ?&gt;</span><span class="tag">&lt;/div&gt;</span>
+    <span class="cm">&lt;?php endif; ?&gt;</span>
+    <span class="tag">&lt;form method="POST" action="</span><span class="cm">&lt;?= site_url('auth/do_verify2fa') ?&gt;</span><span class="tag">" id="formTotp"&gt;
+      &lt;input type="text" name="code" id="totpCode"
+             class="form-control form-control-lg text-center mb-3"
+             maxlength="6" pattern="[0-9]{6}" placeholder="000000"
+             autocomplete="off" autofocus required
+             style="font-size:2rem;letter-spacing:10px;font-weight:bold"&gt;
+      &lt;button type="submit" class="btn btn-primary btn-block"&gt;
+        &lt;i class="fas fa-check"&gt;&lt;/i&gt; Verifikasi
+      &lt;/button&gt;
+    &lt;/form&gt;
+    &lt;hr&gt;
+    &lt;p class="text-center text-muted mb-2"&gt;&lt;small&gt;Tidak ada akses ke Authenticator?&lt;/small&gt;&lt;/p&gt;
+    &lt;button class="btn btn-outline-success btn-block btn-sm" id="btnSendOtp"&gt;
+      &lt;i class="fab fa-whatsapp"&gt;&lt;/i&gt; Kirim OTP via WhatsApp (Backup)
+    &lt;/button&gt;
+    &lt;div id="otpWaForm" class="mt-3 d-none"&gt;
+      &lt;div class="input-group"&gt;
+        &lt;input type="text" id="otpCode" class="form-control" maxlength="6" placeholder="Kode OTP WA"&gt;
+        &lt;div class="input-group-append"&gt;
+          &lt;button class="btn btn-success" id="btnVerifyOtp"&gt;OK&lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;small id="otpMsg" class="text-muted"&gt;&lt;/small&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"&gt;&lt;/script&gt;
+&lt;script&gt;
+var BASE_URL = '</span><span class="cm">&lt;?= base_url() ?&gt;</span><span class="tag">';
+// Auto-submit saat 6 digit terisi
+$('#totpCode').on('input', function() {
+  var v = $(this).val().replace(/\D/g,'').slice(0,6);
+  $(this).val(v);
+  if (v.length === 6) $('#formTotp').submit();
+});
+// Kirim OTP WA
+$('#btnSendOtp').on('click', function() {
+  $(this).prop('disabled', true).text('Mengirim...');
+  $.post(BASE_URL + 'auth/send_otp_wa', function(r) {
+    if (r.status) { $('#otpWaForm').removeClass('d-none'); $('#otpMsg').text(r.msg); }
+    else alert(r.msg);
+    $('#btnSendOtp').prop('disabled', false).html('&lt;i class="fab fa-whatsapp"&gt;&lt;/i&gt; Kirim OTP via WhatsApp (Backup)');
+  }, 'json');
+});
+// Verifikasi OTP WA
+$('#btnVerifyOtp').on('click', function() {
+  $.post(BASE_URL + 'auth/verify_otp_wa', { otp_code: $('#otpCode').val() }, function(r) {
+    if (r.status) window.location.href = r.redirect;
+    else $('#otpMsg').text(r.msg).addClass('text-danger');
+  }, 'json');
+});
+&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKLIST -->
+<div class="section" id="checklist">
+  <div class="sec-top">
+    <span class="sec-n">✅</span>
+    <h2>Checklist Phase 8</h2>
+    <span class="badge">20 item</span>
+  </div>
+  <div class="sec-body">
+    <table class="tbl">
+      <tr><th>#</th><th>Task</th></tr>
+      <tr><td>01</td><td>SQL: 5 tabel baru (permissions, roles, role_permissions, activity_logs, otp_codes) berhasil dibuat</td></tr>
+      <tr><td>02</td><td>Seed: 4 role + 15 permission ter-insert, admin dapat semua permission otomatis</td></tr>
+      <tr><td>03</td><td><code>Permission_model::get_by_role()</code> return array format "module.action"</td></tr>
+      <tr><td>04</td><td>MY_Controller: permission di-load ke session saat pertama request, tidak query DB ulang</td></tr>
+      <tr><td>05</td><td>Helper <code>can('produk','delete')</code> return false untuk role kasir</td></tr>
+      <tr><td>06</td><td>Tombol Hapus tidak tampil di view untuk user yang tidak punya produk.delete</td></tr>
+      <tr><td>07</td><td>AJAX delete_ajax return 403 JSON jika akses tanpa permission (test via Postman)</td></tr>
+      <tr><td>08</td><td>Halaman RoleManager: daftar role tampil, bisa klik Edit per role</td></tr>
+      <tr><td>09</td><td>Edit permission kasir: uncheck produk.delete → simpan → kasir tidak bisa hapus produk</td></tr>
+      <tr><td>10</td><td>Toggle "Centang Semua" per modul di halaman edit permission berfungsi</td></tr>
+      <tr><td>11</td><td>Audit Trail: create/update/delete produk tercatat di tabel activity_logs dengan before/after</td></tr>
+      <tr><td>12</td><td>Halaman Audit Trail: filter modul, aksi, dan tanggal memfilter log dengan benar</td></tr>
+      <tr><td>13</td><td>Tombol Diff: modal muncul, baris yang berubah ter-highlight kuning</td></tr>
+      <tr><td>14</td><td>Login berhasil tercatat di audit trail beserta IP address</td></tr>
+      <tr><td>15</td><td><code>composer require pragmarx/google2fa bacon/bacon-qr-code</code> berhasil</td></tr>
+      <tr><td>16</td><td>Halaman setup 2FA: QR Code SVG tampil, Google Authenticator berhasil scan</td></tr>
+      <tr><td>17</td><td>Aktivasi 2FA: kode 6 digit valid → <code>totp_secret</code> tersimpan di DB, session ter-update</td></tr>
+      <tr><td>18</td><td>Login user 2FA aktif → diarahkan ke halaman verify2fa, bukan langsung dashboard</td></tr>
+      <tr><td>19</td><td>Auto-submit saat 6 digit terisi di halaman TOTP berfungsi</td></tr>
+      <tr><td>20</td><td>OTP WA backup: kode terkirim ke nomor HP, verifikasi benar → login masuk dashboard</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="done-banner">
+  <div style="font-size:2.5rem;margin-bottom:.75rem">🛡️</div>
+  <h3>Phase 8 Selesai!</h3>
+  <p>
+    ✅ Permission granular per modul/aksi dengan UI centang<br>
+    ✅ Audit trail otomatis dengan before/after diff viewer<br>
+    ✅ 2FA Google Authenticator + OTP WhatsApp backup
+  </p>
+  <p style="margin-top:.5rem">Selanjutnya: <strong>Phase 9 — Invoice PDF · Payment Gateway · Document Management</strong></p>
+  <div class="next-btn">→ Phase 9: Invoice · Payment · Dokumen</div>
+</div>
+
+</div>
+</body>
+</html>

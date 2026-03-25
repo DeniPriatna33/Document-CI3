@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Blueprint Aplikasi CI3 + MySQL</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Syne:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2235;
+    --border: #1f2d45;
+    --accent: #00d4ff;
+    --accent2: #ff6b35;
+    --accent3: #7c3aed;
+    --accent4: #10b981;
+    --accent5: #f59e0b;
+    --text: #e2e8f0;
+    --muted: #64748b;
+    --code-bg: #0d1117;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    line-height: 1.6;
+    padding: 2rem 1rem;
+  }
+
+  .hero {
+    text-align: center;
+    padding: 3rem 1rem 4rem;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .hero::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 50%;
+    transform: translateX(-50%);
+    width: 600px; height: 300px;
+    background: radial-gradient(ellipse, rgba(0,212,255,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .hero .tag {
+    display: inline-block;
+    background: rgba(0,212,255,0.1);
+    border: 1px solid rgba(0,212,255,0.3);
+    color: var(--accent);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.75rem;
+    padding: 0.3rem 1rem;
+    border-radius: 2px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 1.5rem;
+  }
+
+  .hero h1 {
+    font-size: clamp(2rem, 5vw, 3.5rem);
+    font-weight: 800;
+    line-height: 1.1;
+    margin-bottom: 1rem;
+  }
+
+  .hero h1 span { color: var(--accent); }
+  .hero p { color: var(--muted); font-size: 1.1rem; max-width: 600px; margin: 0 auto; }
+
+  .container { max-width: 1100px; margin: 0 auto; }
+
+  /* Phase cards */
+  .phase {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    margin-bottom: 2rem;
+    overflow: hidden;
+  }
+
+  .phase-header {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+
+  .phase-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 0.25rem 0.6rem;
+    border-radius: 3px;
+    white-space: nowrap;
+  }
+
+  .phase-title { font-size: 1.15rem; font-weight: 700; flex: 1; }
+  .phase-badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    border: 1px solid var(--border);
+    padding: 0.2rem 0.5rem;
+    border-radius: 3px;
+  }
+
+  .phase-body { padding: 1.5rem; }
+
+  /* Colors per phase */
+  .p1 .phase-num { background: rgba(0,212,255,0.1); color: var(--accent); border: 1px solid rgba(0,212,255,0.3); }
+  .p1 { border-left: 3px solid var(--accent); }
+  .p2 .phase-num { background: rgba(255,107,53,0.1); color: var(--accent2); border: 1px solid rgba(255,107,53,0.3); }
+  .p2 { border-left: 3px solid var(--accent2); }
+  .p3 .phase-num { background: rgba(124,58,237,0.1); color: var(--accent3); border: 1px solid rgba(124,58,237,0.3); }
+  .p3 { border-left: 3px solid var(--accent3); }
+  .p4 .phase-num { background: rgba(16,185,129,0.1); color: var(--accent4); border: 1px solid rgba(16,185,129,0.3); }
+  .p4 { border-left: 3px solid var(--accent4); }
+  .p5 .phase-num { background: rgba(245,158,11,0.1); color: var(--accent5); border: 1px solid rgba(245,158,11,0.3); }
+  .p5 { border-left: 3px solid var(--accent5); }
+  .p6 .phase-num { background: rgba(239,68,68,0.1); color: #ef4444; border: 1px solid rgba(239,68,68,0.3); }
+  .p6 { border-left: 3px solid #ef4444; }
+  .p7 .phase-num { background: rgba(236,72,153,0.1); color: #ec4899; border: 1px solid rgba(236,72,153,0.3); }
+  .p7 { border-left: 3px solid #ec4899; }
+
+  /* Sub sections */
+  .sub { margin-bottom: 1.5rem; }
+  .sub:last-child { margin-bottom: 0; }
+  .sub-title {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-bottom: 0.8rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px solid var(--border);
+  }
+
+  /* Code blocks */
+  pre {
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    overflow-x: auto;
+    line-height: 1.7;
+    margin: 0.5rem 0 1rem;
+  }
+
+  .kw { color: #ff7b72; }
+  .fn { color: #79c0ff; }
+  .str { color: #a5d6ff; }
+  .cm { color: #8b949e; }
+  .var { color: #ffa657; }
+  .num { color: #79c0ff; }
+
+  /* Feature grid */
+  .feat-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+    margin-top: 0.5rem;
+  }
+
+  .feat-card {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.1rem;
+  }
+
+  .feat-card .icon { font-size: 1.4rem; margin-bottom: 0.5rem; }
+  .feat-card h4 { font-size: 0.9rem; font-weight: 700; margin-bottom: 0.4rem; }
+  .feat-card p { font-size: 0.82rem; color: var(--muted); line-height: 1.5; }
+
+  /* Step list */
+  .steps { list-style: none; }
+  .steps li {
+    display: flex;
+    gap: 0.9rem;
+    padding: 0.6rem 0;
+    border-bottom: 1px solid rgba(31,45,69,0.5);
+    font-size: 0.9rem;
+    align-items: flex-start;
+  }
+  .steps li:last-child { border-bottom: none; }
+  .step-num {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.68rem;
+    font-weight: 700;
+    color: var(--accent);
+    background: rgba(0,212,255,0.08);
+    border: 1px solid rgba(0,212,255,0.2);
+    padding: 0.15rem 0.4rem;
+    border-radius: 3px;
+    white-space: nowrap;
+    margin-top: 2px;
+  }
+
+  /* Library table */
+  .lib-table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+  .lib-table th {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    color: var(--muted);
+    text-align: left;
+    padding: 0.5rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .lib-table td {
+    padding: 0.6rem 0.75rem;
+    border-bottom: 1px solid rgba(31,45,69,0.4);
+    vertical-align: top;
+  }
+  .lib-table tr:last-child td { border-bottom: none; }
+  .lib-table td:first-child {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--accent);
+    white-space: nowrap;
+  }
+  .lib-table td:nth-child(2) { color: var(--muted); font-size: 0.82rem; }
+  .lib-badge {
+    display: inline-block;
+    font-size: 0.65rem;
+    padding: 0.15rem 0.4rem;
+    border-radius: 3px;
+    font-family: 'JetBrains Mono', monospace;
+    margin-left: 4px;
+  }
+  .badge-cdn { background: rgba(16,185,129,0.15); color: var(--accent4); border: 1px solid rgba(16,185,129,0.3); }
+  .badge-npm { background: rgba(255,107,53,0.1); color: var(--accent2); border: 1px solid rgba(255,107,53,0.3); }
+
+  /* Structure tree */
+  .tree {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.82rem;
+    background: var(--code-bg);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 1rem 1.25rem;
+    line-height: 2;
+  }
+  .tree .dir { color: var(--accent); font-weight: 700; }
+  .tree .file { color: #e2e8f0; }
+  .tree .note { color: var(--muted); font-size: 0.75rem; }
+
+  /* Roadmap timeline */
+  .timeline { position: relative; padding-left: 2rem; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 0.45rem; top: 0; bottom: 0;
+    width: 2px;
+    background: linear-gradient(to bottom, var(--accent), var(--accent3), #ec4899);
+  }
+  .tl-item { position: relative; padding: 0 0 1.5rem 1.5rem; }
+  .tl-dot {
+    position: absolute;
+    left: -1.575rem;
+    top: 0.3rem;
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: var(--accent);
+    border: 2px solid var(--bg);
+  }
+  .tl-item:nth-child(2) .tl-dot { background: var(--accent2); }
+  .tl-item:nth-child(3) .tl-dot { background: var(--accent3); }
+  .tl-item:nth-child(4) .tl-dot { background: var(--accent4); }
+  .tl-item:nth-child(5) .tl-dot { background: var(--accent5); }
+  .tl-item:nth-child(6) .tl-dot { background: #ef4444; }
+  .tl-item:nth-child(7) .tl-dot { background: #ec4899; }
+  .tl-week {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-bottom: 0.3rem;
+    letter-spacing: 1px;
+  }
+  .tl-item h4 { font-size: 0.95rem; font-weight: 700; margin-bottom: 0.3rem; }
+  .tl-item p { font-size: 0.83rem; color: var(--muted); }
+
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 0.5rem 0 1.5rem;
+  }
+
+  .tip {
+    background: rgba(0,212,255,0.05);
+    border: 1px solid rgba(0,212,255,0.15);
+    border-radius: 6px;
+    padding: 0.9rem 1.1rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-top: 1rem;
+  }
+  .tip strong { color: var(--accent); }
+
+  @media (max-width: 600px) {
+    .feat-grid { grid-template-columns: 1fr; }
+    .phase-header { flex-wrap: wrap; }
+  }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="tag">Blueprint · Arsitektur Sistem</div>
+  <h1>Aplikasi Full-Featured<br><span>CodeIgniter 3 + MySQL</span></h1>
+  <p>Panduan komprehensif membangun aplikasi web enterprise dengan CI3, dari setup hingga integrasi notifikasi & barcode.</p>
+</div>
+
+<div class="container">
+
+  <!-- ====== PHASE 1: SETUP ====== -->
+  <div class="phase p1">
+    <div class="phase-header">
+      <span class="phase-num">Phase 01</span>
+      <span class="phase-title">⚙️ Setup & Konfigurasi CI3</span>
+      <span class="phase-badge">Foundation</span>
+    </div>
+    <div class="phase-body">
+
+      <div class="sub">
+        <div class="sub-title">Struktur Folder Project</div>
+        <div class="tree">
+<span class="dir">myapp/</span><br>
+├── <span class="dir">application/</span><br>
+│   ├── <span class="dir">config/</span>         <span class="note">← database, routes, autoload</span><br>
+│   ├── <span class="dir">controllers/</span>    <span class="note">← logic utama</span><br>
+│   ├── <span class="dir">models/</span>         <span class="note">← query database</span><br>
+│   ├── <span class="dir">views/</span>          <span class="note">← template HTML</span><br>
+│   │   ├── <span class="dir">layouts/</span>    <span class="note">← header, footer, sidebar</span><br>
+│   │   ├── <span class="dir">partials/</span>   <span class="note">← navbar, alert, modal</span><br>
+│   │   └── <span class="dir">[modul]/</span>    <span class="note">← per fitur</span><br>
+│   ├── <span class="dir">helpers/</span>        <span class="note">← custom helper</span><br>
+│   ├── <span class="dir">libraries/</span>      <span class="note">← custom library</span><br>
+│   └── <span class="dir">third_party/</span>    <span class="note">← library eksternal</span><br>
+├── <span class="dir">assets/</span><br>
+│   ├── <span class="dir">css/</span>  <span class="dir">js/</span>  <span class="dir">img/</span>  <span class="dir">fonts/</span><br>
+│   └── <span class="dir">plugins/</span>        <span class="note">← select2, datatables, dll</span><br>
+├── <span class="dir">uploads/</span>            <span class="note">← file upload user</span><br>
+└── <span class="file">index.php</span>
+        </div>
+      </div>
+
+      <div class="sub">
+        <div class="sub-title">config/database.php</div>
+        <pre><span class="var">$db</span>[<span class="str">'default'</span>] = <span class="kw">array</span>(
+  <span class="str">'dsn'</span>      => <span class="str">''</span>,
+  <span class="str">'hostname'</span> => <span class="str">'localhost'</span>,
+  <span class="str">'username'</span> => <span class="str">'root'</span>,
+  <span class="str">'password'</span> => <span class="str">''</span>,
+  <span class="str">'database'</span> => <span class="str">'db_myapp'</span>,
+  <span class="str">'dbdriver'</span> => <span class="str">'mysqli'</span>,
+  <span class="str">'dbprefix'</span> => <span class="str">''</span>,
+  <span class="str">'pconnect'</span> => <span class="kw">FALSE</span>,
+  <span class="str">'db_debug'</span> => (<span class="str">ENVIRONMENT</span> !== <span class="str">'production'</span>),
+  <span class="str">'char_set'</span> => <span class="str">'utf8'</span>,
+  <span class="str">'dbcollat'</span> => <span class="str">'utf8_general_ci'</span>,
+);</pre>
+      </div>
+
+      <div class="sub">
+        <div class="sub-title">config/autoload.php — Hal yang Wajib Diload</div>
+        <pre><span class="var">$autoload</span>[<span class="str">'libraries'</span>] = [<span class="str">'database'</span>, <span class="str">'session'</span>, <span class="str">'form_validation'</span>];
+<span class="var">$autoload</span>[<span class="str">'helper'</span>]    = [<span class="str">'url'</span>, <span class="str">'form'</span>, <span class="str">'html'</span>, <span class="str">'file'</span>, <span class="str">'string'</span>];
+<span class="var">$autoload</span>[<span class="str">'model'</span>]     = []; <span class="cm">// load per controller saja</span></pre>
+      </div>
+
+      <div class="sub">
+        <div class="sub-title">config/routes.php</div>
+        <pre><span class="var">$route</span>[<span class="str">'default_controller'</span>] = <span class="str">'Auth/login'</span>;
+<span class="var">$route</span>[<span class="str">'404_override'</span>]       = <span class="str">'Errors/page_404'</span>;
+
+<span class="cm">// API Routes</span>
+<span class="var">$route</span>[<span class="str">'api/(:any)'</span>]         = <span class="str">'Api/$1'</span>;
+
+<span class="cm">// CRUD Routes per Modul</span>
+<span class="var">$route</span>[<span class="str">'produk/(:num)/edit'</span>] = <span class="str">'Produk/edit/$1'</span>;</pre>
+      </div>
+
+      <div class="sub">
+        <div class="sub-title">Base Controller — MY_Controller.php</div>
+        <pre><span class="kw">class</span> <span class="fn">MY_Controller</span> <span class="kw">extends</span> CI_Controller {
+  <span class="kw">protected</span> <span class="var">$data</span> = [];
+  <span class="kw">protected</span> <span class="var">$user</span>;
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="kw">parent</span>::__construct();
+    <span class="var">$this</span>->user = <span class="var">$this</span>->session->userdata(<span class="str">'user'</span>);
+    <span class="kw">if</span> (!<span class="var">$this</span>->user) redirect(<span class="str">'auth/login'</span>);
+  }
+
+  <span class="kw">protected function</span> <span class="fn">render</span>(<span class="var">$view</span>, <span class="var">$data</span> = []) {
+    <span class="var">$this</span>->load->view(<span class="str">'layouts/header'</span>, <span class="var">$data</span>);
+    <span class="var">$this</span>->load->view(<span class="var">$view</span>, <span class="var">$data</span>);
+    <span class="var">$this</span>->load->view(<span class="str">'layouts/footer'</span>);
+  }
+
+  <span class="kw">protected function</span> <span class="fn">json</span>(<span class="var">$data</span>, <span class="var">$code</span> = <span class="num">200</span>) {
+    http_response_code(<span class="var">$code</span>);
+    <span class="var">$this</span>->output->set_content_type(<span class="str">'application/json'</span>)
+                  ->set_output(json_encode(<span class="var">$data</span>));
+  }
+}</pre>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ====== PHASE 2: TEMPLATE ====== -->
+  <div class="phase p2">
+    <div class="phase-header">
+      <span class="phase-num">Phase 02</span>
+      <span class="phase-title">🎨 Template & Layout System</span>
+      <span class="phase-badge">UI/UX</span>
+    </div>
+    <div class="phase-body">
+
+      <div class="sub">
+        <div class="sub-title">Stack Library UI (CDN)</div>
+        <table class="lib-table">
+          <tr><th>Library</th><th>Fungsi</th><th>Versi</th></tr>
+          <tr><td>AdminLTE 3</td><td>Admin template siap pakai, responsif, berbasis Bootstrap 4</td><td><span class="lib-badge badge-cdn">CDN</span></td></tr>
+          <tr><td>Bootstrap 4</td><td>CSS framework grid & komponen</td><td><span class="lib-badge badge-cdn">CDN</span></td></tr>
+          <tr><td>Font Awesome 6</td><td>Icon set lengkap</td><td><span class="lib-badge badge-cdn">CDN</span></td></tr>
+          <tr><td>jQuery 3</td><td>Wajib untuk AJAX & plugin</td><td><span class="lib-badge badge-cdn">CDN</span></td></tr>
+          <tr><td>Select2</td><td>Dropdown cantik dengan search & ajax</td><td><span class="lib-badge badge-cdn">CDN</span></td></tr>
+          <tr><td>SweetAlert2</td><td>Alert/dialog box modern pengganti native alert</td><td><span class="lib-badge badge-cdn">CDN</span></td></tr>
+          <tr><td>DataTables</td><td>Table dengan sort, search, pagination, server-side</td><td><span class="lib-badge badge-cdn">CDN</span></td></tr>
+          <tr><td>Toastr</td><td>Notifikasi toast di pojok layar</td><td><span class="lib-badge badge-cdn">CDN</span></td></tr>
+          <tr><td>Moment.js</td><td>Formatting tanggal & waktu</td><td><span class="lib-badge badge-cdn">CDN</span></td></tr>
+          <tr><td>Chart.js</td><td>Grafik & chart untuk dashboard</td><td><span class="lib-badge badge-cdn">CDN</span></td></tr>
+          <tr><td>Date Range Picker</td><td>Picker tanggal dengan range</td><td><span class="lib-badge badge-cdn">CDN</span></td></tr>
+        </table>
+      </div>
+
+      <div class="sub">
+        <div class="sub-title">views/layouts/header.php (struktur)</div>
+        <pre><span class="cm">&lt;!-- Sertakan: meta, CSS AdminLTE, CSS plugin --&gt;</span>
+<span class="cm">&lt;!-- Sidebar dengan menu dinamis dari session --&gt;</span>
+<span class="cm">&lt;!-- Navbar dengan: notif lonceng, user dropdown --&gt;</span>
+<span class="cm">&lt;!-- Flash message dari session: success/error/warning --&gt;</span>
+&lt;<span class="kw">div</span> class=<span class="str">"content-wrapper"</span>&gt; <span class="cm">&lt;!-- buka wrapper --&gt;</span></pre>
+      </div>
+
+      <div class="sub">
+        <div class="sub-title">Alert Lonceng (Notification Bell)</div>
+        <pre><span class="cm">// Model: Notification_model.php</span>
+<span class="kw">public function</span> <span class="fn">get_unread</span>(<span class="var">$user_id</span>) {
+  <span class="kw">return</span> <span class="var">$this</span>->db->where([<span class="str">'user_id'</span> => <span class="var">$user_id</span>, <span class="str">'is_read'</span> => <span class="num">0</span>])
+                  ->order_by(<span class="str">'created_at'</span>, <span class="str">'DESC'</span>)
+                  ->get(<span class="str">'notifications'</span>)->result();
+}
+
+<span class="cm">// AJAX polling tiap 30 detik di layout</span>
+setInterval(<span class="kw">function</span>() {
+  $.get(<span class="str">'<?= base_url("notification/get_count") ?>'</span>, <span class="kw">function</span>(res) {
+    $(<span class="str">'.notif-badge'</span>).text(res.count).toggle(res.count > <span class="num">0</span>);
+  });
+}, <span class="num">30000</span>);</pre>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ====== PHASE 3: CRUD ====== -->
+  <div class="phase p3">
+    <div class="phase-header">
+      <span class="phase-num">Phase 03</span>
+      <span class="phase-title">🗄️ CRUD — 4 Jenis Implementasi</span>
+      <span class="phase-badge">Core Feature</span>
+    </div>
+    <div class="phase-body">
+
+      <div class="feat-grid">
+        <div class="feat-card">
+          <div class="icon">📄</div>
+          <h4>CRUD Biasa (Full Page Reload)</h4>
+          <p>Controller → Model → View. Form submit biasa, redirect setelah simpan. Cocok untuk form kompleks dengan validasi banyak field.</p>
+        </div>
+        <div class="feat-card">
+          <div class="icon">⚡</div>
+          <h4>CRUD AJAX</h4>
+          <p>Form di dalam modal Bootstrap. Submit via jQuery AJAX, response JSON. Tidak reload halaman, UX lebih smooth.</p>
+        </div>
+        <div class="feat-card">
+          <div class="icon">🖥️</div>
+          <h4>CRUD Server-Side DataTables</h4>
+          <p>Table dirender via server. Pagination, sort, search di-handle PHP. Ideal untuk jutaan baris data tanpa lag browser.</p>
+        </div>
+        <div class="feat-card">
+          <div class="icon">🔌</div>
+          <h4>CRUD API (REST)</h4>
+          <p>Endpoint JSON murni. Bisa dikonsumsi mobile app, React, Vue. Gunakan library REST_Controller atau buat sendiri.</p>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="sub">
+        <div class="sub-title">Pattern CRUD AJAX (Paling Umum Dipakai)</div>
+        <pre><span class="cm">// Controller: Produk.php</span>
+<span class="kw">public function</span> <span class="fn">store</span>() {
+  <span class="var">$this</span>->form_validation->set_rules(<span class="str">'nama'</span>, <span class="str">'Nama'</span>, <span class="str">'required|trim'</span>);
+  <span class="kw">if</span> (!<span class="var">$this</span>->form_validation->run()) {
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([<span class="str">'status'</span>=><span class="kw">false</span>, <span class="str">'msg'</span>=>validation_errors()], <span class="num">422</span>);
+  }
+  <span class="var">$data</span> = [<span class="str">'nama'</span>=><span class="var">$this</span>->input->post(<span class="str">'nama'</span>,<span class="kw">TRUE</span>), ...];
+  <span class="var">$this</span>->Produk_model->insert(<span class="var">$data</span>);
+  <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([<span class="str">'status'</span>=><span class="kw">true</span>, <span class="str">'msg'</span>=><span class="str">'Data berhasil disimpan'</span>]);
+}
+
+<span class="cm">// JS: assets/js/produk.js</span>
+$(<span class="str">'#formProduk'</span>).on(<span class="str">'submit'</span>, <span class="kw">function</span>(e) {
+  e.preventDefault();
+  $.ajax({ url: BASE_URL+<span class="str">'produk/store'</span>, method: <span class="str">'POST'</span>,
+    data: <span class="kw">new</span> FormData(<span class="kw">this</span>), processData: <span class="kw">false</span>, contentType: <span class="kw">false</span>,
+    success: <span class="kw">function</span>(res) {
+      <span class="kw">if</span>(res.status) { Swal.fire(<span class="str">'Sukses!'</span>,res.msg,<span class="str">'success'</span>); table.ajax.reload(); }
+    }
+  });
+});</pre>
+      </div>
+
+      <div class="sub">
+        <div class="sub-title">Server-Side DataTables</div>
+        <pre><span class="cm">// Controller: method datatable()</span>
+<span class="kw">public function</span> <span class="fn">datatable</span>() {
+  <span class="var">$draw</span>   = <span class="var">$this</span>->input->post(<span class="str">'draw'</span>);
+  <span class="var">$start</span>  = <span class="var">$this</span>->input->post(<span class="str">'start'</span>);
+  <span class="var">$length</span> = <span class="var">$this</span>->input->post(<span class="str">'length'</span>);
+  <span class="var">$search</span> = <span class="var">$this</span>->input->post(<span class="str">'search'</span>)[<span class="str">'value'</span>];
+  <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([
+    <span class="str">'draw'</span>            => <span class="var">$draw</span>,
+    <span class="str">'recordsTotal'</span>    => <span class="var">$this</span>->Produk_model->count_all(),
+    <span class="str">'recordsFiltered'</span> => <span class="var">$this</span>->Produk_model->count_filtered(<span class="var">$search</span>),
+    <span class="str">'data'</span>            => <span class="var">$this</span>->Produk_model->get_dt(<span class="var">$start</span>,<span class="var">$length</span>,<span class="var">$search</span>),
+  ]);
+}
+
+<span class="cm">// JS inisialisasi</span>
+<span class="kw">var</span> table = $(<span class="str">'#tblProduk'</span>).DataTable({
+  processing: <span class="kw">true</span>, serverSide: <span class="kw">true</span>,
+  ajax: { url: BASE_URL+<span class="str">'produk/datatable'</span>, type:<span class="str">'POST'</span> },
+  columns: [{data:<span class="str">'nama'</span>}, {data:<span class="str">'harga'</span>}, {data:<span class="str">'aksi'</span>, orderable:<span class="kw">false</span>}]
+});</pre>
+      </div>
+
+      <div class="sub">
+        <div class="sub-title">REST API Endpoint</div>
+        <pre><span class="cm">// controllers/Api.php — tanpa auth session, pakai API key/JWT</span>
+<span class="kw">class</span> <span class="fn">Api</span> <span class="kw">extends</span> CI_Controller {
+  <span class="kw">public function</span> <span class="fn">produk_get</span>() { <span class="cm">/* GET /api/produk */</span>
+    <span class="var">$data</span> = <span class="var">$this</span>->Produk_model->get_all();
+    <span class="var">$this</span>->output->set_content_type(<span class="str">'application/json'</span>)
+                  ->set_output(json_encode([<span class="str">'status'</span>=><span class="kw">true</span>, <span class="str">'data'</span>=><span class="var">$data</span>]));
+  }
+  <span class="kw">public function</span> <span class="fn">produk_post</span>() { <span class="cm">/* POST /api/produk */</span>
+    <span class="var">$body</span> = json_decode(file_get_contents(<span class="str">'php://input'</span>), <span class="kw">true</span>);
+    <span class="cm">// validasi + insert...</span>
+  }
+}</pre>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ====== PHASE 4: FITUR LENGKAP ====== -->
+  <div class="phase p4">
+    <div class="phase-header">
+      <span class="phase-num">Phase 04</span>
+      <span class="phase-title">🛠️ Fitur Lengkap — Filter, Export, Select2 dll</span>
+      <span class="phase-badge">Features</span>
+    </div>
+    <div class="phase-body">
+
+      <div class="feat-grid">
+        <div class="feat-card">
+          <div class="icon">🔍</div>
+          <h4>Pencarian Global + Filter</h4>
+          <p>Search bar global di navbar (cari lintas modul). Filter per kolom: dropdown, date range, status. Pass parameter via GET ke DataTables ajax.</p>
+        </div>
+        <div class="feat-card">
+          <div class="icon">📤</div>
+          <h4>Export Data</h4>
+          <p>Export ke Excel (PhpSpreadsheet), PDF (DOMPDF/TCPDF), CSV native PHP. Tombol export di atas tabel dengan filter aktif ikut ter-export.</p>
+        </div>
+        <div class="feat-card">
+          <div class="icon">🔽</div>
+          <h4>Select2</h4>
+          <p>Dropdown cantik dengan fitur search. AJAX Select2 untuk dropdown relasi dengan ribuan data (lazy load dari server).</p>
+        </div>
+        <div class="feat-card">
+          <div class="icon">🍬</div>
+          <h4>SweetAlert2</h4>
+          <p>Semua confirm delete, alert sukses/error pakai SweetAlert2. Ganti native confirm() & alert() sepenuhnya.</p>
+        </div>
+        <div class="feat-card">
+          <div class="icon">🔔</div>
+          <h4>Alert Lonceng</h4>
+          <p>Notifikasi real-time di navbar. Badge counter, dropdown list notif terbaru, mark as read, polling atau SSE.</p>
+        </div>
+        <div class="feat-card">
+          <div class="icon">🗓️</div>
+          <h4>Date Range Picker</h4>
+          <p>Filter berdasarkan rentang tanggal. Integrasi dengan DataTables server-side untuk query database.</p>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="sub">
+        <div class="sub-title">Export Excel dengan PhpSpreadsheet</div>
+        <pre><span class="cm">// composer require phpoffice/phpspreadsheet</span>
+<span class="kw">use</span> PhpOffice\PhpSpreadsheet\Spreadsheet;
+<span class="kw">use</span> PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+
+<span class="kw">public function</span> <span class="fn">export_excel</span>() {
+  <span class="var">$data</span> = <span class="var">$this</span>->Produk_model->get_all(); <span class="cm">// dengan filter aktif</span>
+  <span class="var">$ss</span>   = <span class="kw">new</span> Spreadsheet();
+  <span class="var">$sh</span>   = <span class="var">$ss</span>->getActiveSheet();
+  <span class="var">$sh</span>->fromArray([<span class="str">'No'</span>,<span class="str">'Nama'</span>,<span class="str">'Harga'</span>,<span class="str">'Stok'</span>], <span class="kw">NULL</span>, <span class="str">'A1'</span>);
+  <span class="kw">foreach</span> (<span class="var">$data</span> <span class="kw">as</span> <span class="var">$i</span> => <span class="var">$row</span>) {
+    <span class="var">$sh</span>->fromArray([<span class="var">$i</span>+<span class="num">1</span>, <span class="var">$row</span>->nama, <span class="var">$row</span>->harga, <span class="var">$row</span>->stok], <span class="kw">NULL</span>, <span class="str">"A"</span>.(<span class="var">$i</span>+<span class="num">2</span>));
+  }
+  header(<span class="str">'Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'</span>);
+  header(<span class="str">'Content-Disposition: attachment;filename="produk.xlsx"'</span>);
+  (<span class="kw">new</span> Xlsx(<span class="var">$ss</span>))->save(<span class="str">'php://output'</span>);
+}</pre>
+      </div>
+
+      <div class="sub">
+        <div class="sub-title">Select2 AJAX (Dropdown Relasi Data Besar)</div>
+        <pre><span class="cm">// JS</span>
+$(<span class="str">'#supplier_id'</span>).select2({
+  ajax: {
+    url: BASE_URL + <span class="str">'supplier/search'</span>,
+    dataType: <span class="str">'json'</span>,
+    delay: <span class="num">300</span>,
+    data: <span class="kw">function</span>(p){ <span class="kw">return</span> { q: p.term }; },
+    processResults: <span class="kw">function</span>(data) { <span class="kw">return</span> { results: data }; }
+  },
+  placeholder: <span class="str">'Cari supplier...'</span>,
+  minimumInputLength: <span class="num">2</span>
+});
+
+<span class="cm">// Controller: Supplier::search()</span>
+<span class="kw">public function</span> <span class="fn">search</span>() {
+  <span class="var">$q</span> = <span class="var">$this</span>->input->get(<span class="str">'q'</span>, <span class="kw">TRUE</span>);
+  <span class="var">$data</span> = <span class="var">$this</span>->db->like(<span class="str">'nama'</span>, <span class="var">$q</span>)->limit(<span class="num">20</span>)->get(<span class="str">'supplier'</span>)->result();
+  <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>(array_map(<span class="kw">fn</span>(<span class="var">$r</span>)=>[<span class="str">'id'</span>=><span class="var">$r</span>->id, <span class="str">'text'</span>=><span class="var">$r</span>->nama], <span class="var">$data</span>));
+}</pre>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ====== PHASE 5: BARCODE ====== -->
+  <div class="phase p5">
+    <div class="phase-header">
+      <span class="phase-num">Phase 05</span>
+      <span class="phase-title">📦 Barcode & QR Code Scanner</span>
+      <span class="phase-badge">Hardware Integration</span>
+    </div>
+    <div class="phase-body">
+
+      <div class="feat-grid">
+        <div class="feat-card">
+          <div class="icon">🏷️</div>
+          <h4>Generate Barcode</h4>
+          <p>Library: <strong>picqer/php-barcode-generator</strong>. Dukung format: Code128, Code39, EAN13, QR Code. Output: SVG, PNG, atau HTML inline.</p>
+        </div>
+        <div class="feat-card">
+          <div class="icon">📷</div>
+          <h4>Scan via Kamera</h4>
+          <p>Library JS: <strong>html5-qrcode</strong> atau <strong>QuaggaJS</strong>. Akses kamera browser, scan realtime, hasil langsung isi form.</p>
+        </div>
+        <div class="feat-card">
+          <div class="icon">⌨️</div>
+          <h4>Scan via USB Scanner</h4>
+          <p>Tidak perlu library khusus. USB barcode scanner = keyboard input otomatis ke field. Tambah event listener keypress / blur.</p>
+        </div>
+        <div class="feat-card">
+          <div class="icon">🖨️</div>
+          <h4>Print Label Barcode</h4>
+          <p>Generate barcode → render di view → CSS print layout → window.print(). Bisa cetak multiple label sekaligus.</p>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="sub">
+        <div class="sub-title">Generate Barcode (PHP)</div>
+        <pre><span class="cm">// composer require picqer/php-barcode-generator</span>
+<span class="kw">use</span> Picqer\Barcode\BarcodeGeneratorSVG;
+
+<span class="kw">public function</span> <span class="fn">barcode</span>(<span class="var">$kode</span>) {
+  <span class="var">$generator</span> = <span class="kw">new</span> BarcodeGeneratorSVG();
+  <span class="var">$svg</span> = <span class="var">$generator</span>->getBarcode(<span class="var">$kode</span>, BarcodeGeneratorSVG::TYPE_CODE_128);
+  <span class="var">$this</span>->output->set_content_type(<span class="str">'image/svg+xml'</span>)->set_output(<span class="var">$svg</span>);
+}
+
+<span class="cm">// Di view: &lt;img src="&lt;?= base_url('produk/barcode/'.$row->kode) ?&gt;"&gt;</span></pre>
+      </div>
+
+      <div class="sub">
+        <div class="sub-title">Scan Kamera (html5-qrcode)</div>
+        <pre><span class="cm">&lt;!-- CDN: html5-qrcode --&gt;</span>
+&lt;<span class="kw">div</span> id=<span class="str">"reader"</span>&gt;&lt;/div&gt;
+&lt;<span class="kw">input</span> id=<span class="str">"hasil_scan"</span> name=<span class="str">"kode_produk"</span>&gt;
+
+&lt;<span class="kw">script</span>&gt;
+<span class="kw">const</span> scanner = <span class="kw">new</span> Html5QrcodeScanner(<span class="str">"reader"</span>, {fps:<span class="num">10</span>, qrbox: <span class="num">250</span>});
+scanner.render(<span class="kw">function</span>(result) {
+  $(<span class="str">'#hasil_scan'</span>).val(result);
+  scanner.clear();
+  <span class="cm">// Opsional: langsung cari produk via AJAX</span>
+  $.get(BASE_URL+<span class="str">'produk/cari/'</span>+result, <span class="kw">function</span>(data) {
+    <span class="cm">// isi form otomatis</span>
+  });
+});
+&lt;/<span class="kw">script</span>&gt;</pre>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ====== PHASE 6: NOTIFIKASI ====== -->
+  <div class="phase p6">
+    <div class="phase-header">
+      <span class="phase-num">Phase 06</span>
+      <span class="phase-title">💬 Integrasi WhatsApp, Gmail & Telegram</span>
+      <span class="phase-badge">Notification</span>
+    </div>
+    <div class="phase-body">
+
+      <div class="feat-grid">
+        <div class="feat-card">
+          <div class="icon">🟢</div>
+          <h4>WhatsApp (Fonnte / Wablas / WA Gateway)</h4>
+          <p>Gunakan API gateway WA lokal (Fonnte, Wablas). Kirim OTP, notif order, reminder via HTTP POST ke endpoint mereka. Free tier tersedia.</p>
+        </div>
+        <div class="feat-card">
+          <div class="icon">📧</div>
+          <h4>Gmail / Email (PHPMailer)</h4>
+          <p>PHPMailer + SMTP Gmail. Kirim email aktivasi akun, reset password, laporan harian, invoice PDF attachment.</p>
+        </div>
+        <div class="feat-card">
+          <div class="icon">✈️</div>
+          <h4>Telegram Bot</h4>
+          <p>Telegram Bot API. Kirim notifikasi ke channel/grup. Cocok untuk notif admin: stok habis, order baru, error system.</p>
+        </div>
+      </div>
+
+      <hr class="divider">
+
+      <div class="sub">
+        <div class="sub-title">WhatsApp via Fonnte API</div>
+        <pre><span class="cm">// libraries/Whatsapp.php</span>
+<span class="kw">class</span> <span class="fn">Whatsapp</span> {
+  <span class="kw">private</span> <span class="var">$token</span> = <span class="str">'FONNTE_TOKEN_ANDA'</span>;
+
+  <span class="kw">public function</span> <span class="fn">send</span>(<span class="var">$nomor</span>, <span class="var">$pesan</span>) {
+    <span class="var">$ch</span> = curl_init(<span class="str">'https://api.fonnte.com/send'</span>);
+    curl_setopt_array(<span class="var">$ch</span>, [
+      CURLOPT_RETURNTRANSFER => <span class="kw">true</span>,
+      CURLOPT_POST           => <span class="kw">true</span>,
+      CURLOPT_HTTPHEADER     => [<span class="str">'Authorization: '</span>.<span class="var">$this</span>->token],
+      CURLOPT_POSTFIELDS     => [<span class="str">'target'</span>=><span class="var">$nomor</span>, <span class="str">'message'</span>=><span class="var">$pesan</span>],
+    ]);
+    <span class="kw">return</span> json_decode(curl_exec(<span class="var">$ch</span>), <span class="kw">true</span>);
+  }
+}
+
+<span class="cm">// Penggunaan di Controller:</span>
+<span class="var">$this</span>->load->library(<span class="str">'Whatsapp'</span>);
+<span class="var">$this</span>->whatsapp->send(<span class="str">'08123456789'</span>, <span class="str">'Order #'</span>.<span class="var">$id</span>.<span class="str">' telah dikonfirmasi!'</span>);</pre>
+      </div>
+
+      <div class="sub">
+        <div class="sub-title">Email via PHPMailer + Gmail SMTP</div>
+        <pre><span class="cm">// composer require phpmailer/phpmailer</span>
+<span class="cm">// libraries/Mailer.php</span>
+<span class="kw">use</span> PHPMailer\PHPMailer\PHPMailer;
+
+<span class="kw">public function</span> <span class="fn">send</span>(<span class="var">$to</span>, <span class="var">$subject</span>, <span class="var">$body</span>) {
+  <span class="var">$m</span> = <span class="kw">new</span> PHPMailer(<span class="kw">true</span>);
+  <span class="var">$m</span>->isSMTP();
+  <span class="var">$m</span>->Host       = <span class="str">'smtp.gmail.com'</span>;
+  <span class="var">$m</span>->SMTPAuth   = <span class="kw">true</span>;
+  <span class="var">$m</span>->Username   = <span class="str">'youremail@gmail.com'</span>;
+  <span class="var">$m</span>->Password   = <span class="str">'APP_PASSWORD'</span>; <span class="cm">// buat di Google Account</span>
+  <span class="var">$m</span>->SMTPSecure = <span class="str">'tls'</span>;
+  <span class="var">$m</span>->Port       = <span class="num">587</span>;
+  <span class="var">$m</span>->setFrom(<span class="str">'youremail@gmail.com'</span>, <span class="str">'MyApp'</span>);
+  <span class="var">$m</span>->addAddress(<span class="var">$to</span>);
+  <span class="var">$m</span>->isHTML(<span class="kw">true</span>);
+  <span class="var">$m</span>->Subject = <span class="var">$subject</span>;
+  <span class="var">$m</span>->Body    = <span class="var">$body</span>;
+  <span class="kw">return</span> <span class="var">$m</span>->send();
+}</pre>
+      </div>
+
+      <div class="sub">
+        <div class="sub-title">Telegram Bot Notification</div>
+        <pre><span class="cm">// libraries/Telegram.php</span>
+<span class="kw">class</span> <span class="fn">Telegram</span> {
+  <span class="kw">private</span> <span class="var">$bot_token</span> = <span class="str">'BOT_TOKEN_DARI_BOTFATHER'</span>;
+  <span class="kw">private</span> <span class="var">$chat_id</span>   = <span class="str">'-100CHANNEL_ID'</span>; <span class="cm">// group/channel</span>
+
+  <span class="kw">public function</span> <span class="fn">send</span>(<span class="var">$message</span>) {
+    <span class="var">$url</span> = <span class="str">"https://api.telegram.org/bot{$this->bot_token}/sendMessage"</span>;
+    file_get_contents(<span class="var">$url</span>.<span class="str">'?'</span>.http_build_query([
+      <span class="str">'chat_id'</span>    => <span class="var">$this</span>->chat_id,
+      <span class="str">'text'</span>       => <span class="var">$message</span>,
+      <span class="str">'parse_mode'</span> => <span class="str">'HTML'</span>,
+    ]));
+  }
+}
+
+<span class="cm">// Contoh notif stok habis:</span>
+<span class="var">$this</span>->telegram->send(<span class="str">"⚠️ &lt;b&gt;STOK HABIS&lt;/b&gt;\nProduk: Mie Goreng\nStok: 0 pcs"</span>);</pre>
+      </div>
+
+      <div class="tip">
+        <strong>💡 Tips:</strong> Buat satu <strong>Notification_service.php</strong> yang wrap semua channel (WA, Email, Telegram). Controller cukup panggil <code>$this->notif->send($user, 'order_confirmed', $data)</code> — service yang menentukan channel mana yang aktif berdasarkan config.
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ====== PHASE 7: ROADMAP ====== -->
+  <div class="phase p7">
+    <div class="phase-header">
+      <span class="phase-num">Phase 07</span>
+      <span class="phase-title">🗺️ Roadmap Pengerjaan (Rekomendasi Urutan)</span>
+      <span class="phase-badge">Timeline</span>
+    </div>
+    <div class="phase-body">
+      <div class="timeline">
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-week">MINGGU 1</div>
+          <h4>Setup & Fondasi</h4>
+          <p>Install CI3, konfigurasi DB, buat MY_Controller, layout AdminLTE, sistem Auth (login/logout/register), manajemen session & role.</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-week">MINGGU 2</div>
+          <h4>CRUD Biasa + CRUD AJAX</h4>
+          <p>Buat 1 modul contoh (mis: Produk) dengan CRUD biasa full, lalu refactor ke AJAX modal. Integrasikan SweetAlert2 & Toastr.</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-week">MINGGU 3</div>
+          <h4>DataTables Server-Side + Filter + Export</h4>
+          <p>Setup DataTables server-side, tambah filter (status, tanggal, kategori), pencarian global, export Excel & PDF.</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-week">MINGGU 4</div>
+          <h4>Select2, Barcode, Upload File</h4>
+          <p>Select2 AJAX untuk relasi data, generate barcode/QR, scanner kamera, upload file dengan validasi & resize gambar.</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-week">MINGGU 5</div>
+          <h4>Notifikasi & Alert Lonceng</h4>
+          <p>Sistem notifikasi internal (lonceng), integrasi WhatsApp Gateway, email SMTP, Telegram bot.</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-week">MINGGU 6</div>
+          <h4>REST API + Dashboard</h4>
+          <p>Buat endpoint API (GET/POST/PUT/DELETE), dokumentasi API sederhana, dashboard dengan Chart.js, statistik realtime.</p>
+        </div>
+        <div class="tl-item">
+          <div class="tl-dot"></div>
+          <div class="tl-week">MINGGU 7–8</div>
+          <h4>Testing, Security, Deploy</h4>
+          <p>XSS & CSRF protection, validasi input semua form, optimize query, setting .htaccess, deploy ke hosting/VPS.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer note -->
+  <div class="tip" style="margin-top:1.5rem; text-align:center;">
+    <strong>📋 Blueprint ini mencakup 7 fase pengembangan.</strong> Setiap fase bisa dikerjakan secara paralel setelah fondasi (Phase 1) selesai. Mulai dari modul paling inti, lalu tambahkan fitur bertahap. Prioritaskan yang paling dibutuhkan user terlebih dahulu.
+  </div>
+
+</div>
+<br><br>
+</body>
+</html>

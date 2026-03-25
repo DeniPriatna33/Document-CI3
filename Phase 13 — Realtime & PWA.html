@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 13 — Realtime & PWA</title>
+
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg:#080c10;
+  --surface:#0d1117;
+  --surface2:#161b22;
+  --border:#21262d;
+  --accent:#58a6ff;
+  --accent2:#3fb950;
+  --text:#c9d1d9;
+  --muted:#484f58;
+}
+body{background:var(--bg);color:var(--text);font-family:'Outfit';margin:0;}
+nav{background:#0d1117;padding:10px;border-bottom:1px solid var(--border);}
+nav a{color:var(--muted);margin-right:15px;font-family:'JetBrains Mono';font-size:12px;text-decoration:none;}
+nav a:hover{color:var(--accent);}
+.hero{padding:60px 20px;max-width:1000px;margin:auto;}
+.hero h1{font-size:40px;font-weight:900;}
+.container{max-width:1000px;margin:auto;padding:20px;}
+.section{background:var(--surface);border:1px solid var(--border);border-radius:8px;margin-bottom:25px;}
+.section-top{padding:12px;background:var(--surface2);border-bottom:1px solid var(--border);}
+.section-body{padding:15px;}
+pre{background:#040608;padding:15px;border-radius:6px;overflow:auto;font-family:'JetBrains Mono';font-size:12px;}
+.badge{font-size:10px;border:1px solid var(--border);padding:2px 6px;margin-left:10px;}
+</style>
+</head>
+
+<body>
+
+<nav>
+<a href="#sse">SSE</a>
+<a href="#controller">Controller</a>
+<a href="#js">JS Client</a>
+<a href="#pwa">PWA</a>
+<a href="#sw">Service Worker</a>
+</nav>
+
+<div class="hero">
+<h1>🔔 Phase 13 — Real-time & Mobile</h1>
+<p>Notifikasi realtime + Progressive Web App (PWA)</p>
+</div>
+
+<div class="container">
+
+<!-- ================= SSE ================= -->
+<div class="section" id="sse">
+<div class="section-top">13.1 🔔 Server Sent Events (Realtime) <span class="badge">No Polling</span></div>
+<div class="section-body">
+<pre>
+// CONTROLLER SSE
+class Notif extends CI_Controller {
+
+ function stream(){
+   header('Content-Type: text/event-stream');
+   header('Cache-Control: no-cache');
+
+   while(true){
+
+     $data = [
+       'message' => 'Notif baru',
+       'time' => date('H:i:s')
+     ];
+
+     echo "data: ".json_encode($data)."\n\n";
+     ob_flush();
+     flush();
+
+     sleep(5);
+   }
+ }
+}
+</pre>
+</div>
+</div>
+
+<!-- ================= CONTROLLER ================= -->
+<div class="section" id="controller">
+<div class="section-top">13.2 Controller Notifikasi</div>
+<div class="section-body">
+<pre>
+function get_notif(){
+ return $this->db->order_by('id','DESC')
+ ->limit(10)->get('notifikasi')->result();
+}
+</pre>
+</div>
+</div>
+
+<!-- ================= JS ================= -->
+<div class="section" id="js">
+<div class="section-top">13.3 JS Client Realtime</div>
+<div class="section-body">
+<pre>
+// REALTIME SSE
+var source = new EventSource('notif/stream');
+
+source.onmessage = function(e){
+ let data = JSON.parse(e.data);
+ console.log('Realtime:',data);
+
+ // tampilkan ke UI
+ alert(data.message + ' ' + data.time);
+};
+
+// fallback polling
+setInterval(function(){
+ $.get('notif/get_notif',function(res){
+   console.log(res);
+ });
+},10000);
+</pre>
+</div>
+</div>
+
+<!-- ================= PWA ================= -->
+<div class="section" id="pwa">
+<div class="section-top">13.4 📱 Manifest PWA</div>
+<div class="section-body">
+<pre>
+{
+ "name": "My App",
+ "short_name": "App",
+ "start_url": "/",
+ "display": "standalone",
+ "background_color": "#000000",
+ "theme_color": "#58a6ff",
+ "icons": [
+  {
+   "src": "icon.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  }
+ ]
+}
+</pre>
+</div>
+</div>
+
+<!-- ================= SW ================= -->
+<div class="section" id="sw">
+<div class="section-top">13.5 ⚙️ Service Worker</div>
+<div class="section-body">
+<pre>
+// sw.js
+self.addEventListener('install', e=>{
+ console.log('SW Installed');
+});
+
+self.addEventListener('fetch', e=>{
+ e.respondWith(fetch(e.request));
+});
+</pre>
+</div>
+</div>
+
+<!-- ================= REGISTER ================= -->
+<div class="section">
+<div class="section-top">13.6 Register Service Worker</div>
+<div class="section-body">
+<pre>
+if('serviceWorker' in navigator){
+ navigator.serviceWorker.register('sw.js')
+ .then(()=>console.log('SW Registered'));
+}
+</pre>
+</div>
+</div>
+
+</div>
+
+</body>
+</html>

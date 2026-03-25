@@ -1,0 +1,1005 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 4 — Export, Filter, Select2, SweetAlert2</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&family=DM+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #09090b;
+  --surface: #0f0f12;
+  --surface2: #18181c;
+  --border: #27272a;
+  --accent: #f59e0b;
+  --accent-dim: rgba(245,158,11,0.1);
+  --accent2: #10b981;
+  --accent3: #6366f1;
+  --accent4: #ef4444;
+  --accent5: #06b6d4;
+  --text: #e4e4e7;
+  --muted: #52525b;
+  --code-bg: #050507;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'DM Sans',sans-serif;line-height:1.65;}
+
+nav{position:sticky;top:0;z-index:100;background:rgba(9,9,11,0.96);backdrop-filter:blur(14px);border-bottom:1px solid var(--border);padding:.65rem 2rem;display:flex;align-items:center;gap:1.2rem;overflow-x:auto;}
+nav .logo{font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:700;color:var(--accent);letter-spacing:2px;text-transform:uppercase;white-space:nowrap;border:1px solid rgba(245,158,11,.3);padding:.26rem .62rem;border-radius:3px;}
+nav a{font-family:'JetBrains Mono',monospace;font-size:.66rem;color:var(--muted);text-decoration:none;white-space:nowrap;transition:color .2s;}
+nav a:hover{color:var(--accent);}
+
+.hero{padding:4.5rem 2rem 3rem;max-width:1020px;margin:0 auto;position:relative;overflow:hidden;}
+.hero::after{content:'04';position:absolute;right:0;top:2rem;font-family:'DM Sans',sans-serif;font-size:11rem;font-weight:800;color:rgba(245,158,11,0.04);line-height:1;pointer-events:none;user-select:none;}
+.phase-tag{display:inline-flex;align-items:center;gap:.5rem;font-family:'JetBrains Mono',monospace;font-size:.67rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent);border:1px solid rgba(245,158,11,.3);background:var(--accent-dim);padding:.28rem .75rem;border-radius:2px;margin-bottom:1.2rem;}
+h1{font-size:clamp(2rem,5vw,3rem);font-weight:800;line-height:1.1;margin-bottom:.8rem;}
+h1 em{font-style:normal;color:var(--accent);}
+.hero p{color:var(--muted);font-size:.95rem;max-width:580px;}
+
+.pb{display:flex;gap:.35rem;padding:0 2rem 2rem;max-width:1020px;margin:0 auto;}
+.pb-s{flex:1;height:4px;border-radius:2px;background:var(--border);}
+.pb-s.done{background:var(--accent2);}
+.pb-s.cur{background:linear-gradient(90deg,var(--accent) 70%,var(--border));}
+
+.container{max-width:1020px;margin:0 auto;padding:0 2rem 5rem;}
+
+/* Feature pills row */
+.feat-row{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:2rem;}
+.feat-pill{font-family:'JetBrains Mono',monospace;font-size:.68rem;padding:.3rem .8rem;border-radius:999px;border:1px solid;font-weight:600;}
+.fp-y{background:rgba(245,158,11,.1);color:var(--accent);border-color:rgba(245,158,11,.3);}
+.fp-g{background:rgba(16,185,129,.1);color:var(--accent2);border-color:rgba(16,185,129,.3);}
+.fp-b{background:rgba(99,102,241,.1);color:var(--accent3);border-color:rgba(99,102,241,.3);}
+.fp-r{background:rgba(239,68,68,.1);color:var(--accent4);border-color:rgba(239,68,68,.3);}
+.fp-c{background:rgba(6,182,212,.1);color:var(--accent5);border-color:rgba(6,182,212,.3);}
+
+.section{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:2rem;overflow:hidden;}
+.sec-top{display:flex;align-items:center;gap:.8rem;padding:1rem 1.4rem;background:var(--surface2);border-bottom:1px solid var(--border);}
+.sec-n{font-family:'JetBrains Mono',monospace;font-size:.6rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);background:var(--accent-dim);border:1px solid rgba(245,158,11,.2);padding:.16rem .48rem;border-radius:3px;}
+.sec-top h2{font-size:.95rem;font-weight:700;flex:1;}
+.sec-top .badge{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted);border:1px solid var(--border);padding:.16rem .42rem;border-radius:3px;}
+.sec-body{padding:1.4rem;}
+
+.file-block{margin-bottom:1.6rem;}
+.file-block:last-child{margin-bottom:0;}
+.file-lbl{display:flex;align-items:center;gap:.5rem;font-family:'JetBrains Mono',monospace;font-size:.73rem;color:var(--accent);margin-bottom:.4rem;}
+.file-lbl::before{content:'📄';font-size:.8rem;}
+.file-lbl.php::before{content:'🐘';}
+.file-lbl.js::before{content:'⚡';}
+.file-lbl.html::before{content:'🌐';}
+.file-lbl.cmd::before{content:'💻';}
+
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:7px;padding:1.1rem 1.3rem;font-family:'JetBrains Mono',monospace;font-size:.77rem;overflow-x:auto;line-height:1.85;}
+.kw{color:#f472b6;}.fn{color:#67e8f9;}.str{color:#86efac;}.cm{color:#3f3f46;font-style:italic;}.var{color:#fbbf24;}.num{color:#a78bfa;}.cls{color:#fde68a;}.tag{color:#6ee7b7;}.atr{color:#67e8f9;}.val{color:#86efac;}
+
+code{font-family:'JetBrains Mono',monospace;font-size:.8em;background:var(--surface2);border:1px solid var(--border);padding:.07rem .33rem;border-radius:3px;color:var(--accent);}
+
+.info-box{border-radius:6px;padding:.82rem 1rem;font-size:.84rem;margin:.75rem 0;display:flex;gap:.68rem;align-items:flex-start;}
+.info-box .icon{font-size:.92rem;flex-shrink:0;margin-top:1px;}
+.info-box.tip{background:rgba(16,185,129,.06);border:1px solid rgba(16,185,129,.2);color:#6ee7b7;}
+.info-box.warn{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.25);color:#fde68a;}
+.info-box.info{background:rgba(99,102,241,.07);border:1px solid rgba(99,102,241,.2);color:#a5b4fc;}
+
+.divider{border:none;border-top:1px solid var(--border);margin:1.2rem 0;}
+
+.b-y{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.1rem .38rem;border-radius:3px;background:rgba(245,158,11,.1);color:var(--accent);border:1px solid rgba(245,158,11,.25);margin-left:.4rem;}
+.b-g{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.1rem .38rem;border-radius:3px;background:rgba(16,185,129,.1);color:var(--accent2);border:1px solid rgba(16,185,129,.25);margin-left:.4rem;}
+.b-b{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.1rem .38rem;border-radius:3px;background:rgba(99,102,241,.1);color:var(--accent3);border:1px solid rgba(99,102,241,.25);margin-left:.4rem;}
+
+/* 2 col grid */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+@media(max-width:680px){.grid2{grid-template-columns:1fr;}}
+
+/* mini card */
+.mini-card{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:1rem 1.1rem;}
+.mini-card .mc-icon{font-size:1.4rem;margin-bottom:.4rem;}
+.mini-card h4{font-size:.88rem;font-weight:700;margin-bottom:.3rem;}
+.mini-card p{font-size:.78rem;color:var(--muted);line-height:1.5;}
+
+.tbl{width:100%;border-collapse:collapse;font-size:.82rem;}
+.tbl th{font-family:'JetBrains Mono',monospace;font-size:.62rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left;padding:.42rem .7rem;border-bottom:1px solid var(--border);}
+.tbl td{padding:.52rem .7rem;border-bottom:1px solid rgba(39,39,42,.8);vertical-align:top;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl td:first-child{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--accent);}
+
+.done-banner{text-align:center;padding:2.5rem 2rem;border:1px solid rgba(245,158,11,.2);border-radius:10px;background:rgba(245,158,11,.04);margin-top:2rem;}
+.done-banner h3{font-size:1.3rem;font-weight:800;color:var(--accent);margin-bottom:.4rem;}
+.done-banner p{color:var(--muted);font-size:.87rem;}
+.next-btn{display:inline-block;margin-top:1.2rem;font-family:'JetBrains Mono',monospace;font-size:.74rem;letter-spacing:1px;text-transform:uppercase;background:var(--accent);color:var(--bg);padding:.68rem 1.7rem;border-radius:4px;font-weight:700;}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">CI3 · Phase 4</span>
+  <a href="#composer">Composer</a>
+  <a href="#export-excel">Export Excel</a>
+  <a href="#export-pdf">Export PDF</a>
+  <a href="#export-csv">Export CSV</a>
+  <a href="#export-btn">Tombol Export</a>
+  <a href="#select2">Select2 AJAX</a>
+  <a href="#swal">SweetAlert2</a>
+  <a href="#daterange">DateRange</a>
+  <a href="#pencarian">Pencarian Global</a>
+</nav>
+
+<div class="hero">
+  <div class="phase-tag">▶ Phase 04 · Features</div>
+  <h1><em>Export, Filter,</em><br>Select2 & SweetAlert2</h1>
+  <p>Export data ke Excel/PDF/CSV, filter lanjutan dengan DateRangePicker, Select2 AJAX untuk relasi data besar, dan SweetAlert2 untuk semua interaksi konfirmasi.</p>
+</div>
+
+<div class="pb">
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s cur"></div>
+  <div class="pb-s"></div><div class="pb-s"></div><div class="pb-s"></div>
+</div>
+
+<div class="container">
+
+<div class="feat-row">
+  <span class="feat-pill fp-y">📊 Export Excel</span>
+  <span class="feat-pill fp-r">📄 Export PDF</span>
+  <span class="feat-pill fp-g">📋 Export CSV</span>
+  <span class="feat-pill fp-b">🔽 Select2 AJAX</span>
+  <span class="feat-pill fp-c">🍬 SweetAlert2</span>
+  <span class="feat-pill fp-y">📅 DateRange Picker</span>
+  <span class="feat-pill fp-g">🔍 Pencarian Global</span>
+  <span class="feat-pill fp-b">🔢 Nomor Otomatis</span>
+</div>
+
+<!-- ===== COMPOSER ===== -->
+<div class="section" id="composer">
+  <div class="sec-top">
+    <span class="sec-n">4.1</span>
+    <h2>📦 Install Dependencies via Composer</h2>
+    <span class="badge">Setup</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl cmd">Terminal — di root project</div>
+<pre><span class="cm"># Install semua library yang dibutuhkan Phase 4</span>
+composer require phpoffice/phpspreadsheet  <span class="cm"># Export Excel .xlsx</span>
+composer require dompdf/dompdf             <span class="cm"># Export PDF</span>
+
+<span class="cm"># Pastikan autoload sudah aktif di index.php CI3</span>
+<span class="cm"># Cek di application/config/config.php:</span>
+<span class="var">$config</span>[<span class="str">'composer_autoload'</span>] = <span class="str">FCPATH.'vendor/autoload.php'</span>;</pre>
+    </div>
+
+    <div class="grid2">
+      <div class="mini-card">
+        <div class="mc-icon">📊</div>
+        <h4>PhpSpreadsheet</h4>
+        <p>Generate file .xlsx dengan format, style, warna header, freeze pane, auto-width kolom. Pengganti PHPExcel.</p>
+      </div>
+      <div class="mini-card">
+        <div class="mc-icon">📄</div>
+        <h4>DOMPDF</h4>
+        <p>Konversi HTML ke PDF. Render tabel, logo, header-footer, watermark. Output ke browser atau simpan file.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== EXPORT EXCEL ===== -->
+<div class="section" id="export-excel">
+  <div class="sec-top">
+    <span class="sec-n">4.2</span>
+    <h2>📊 Export Excel — PhpSpreadsheet</h2>
+    <span class="badge">application/libraries/</span>
+  </div>
+  <div class="sec-body">
+
+    <div class="file-block">
+      <div class="file-lbl php">application/libraries/Excel_export.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">use</span> PhpOffice\PhpSpreadsheet\Spreadsheet;
+<span class="kw">use</span> PhpOffice\PhpSpreadsheet\Writer\Xlsx;
+<span class="kw">use</span> PhpOffice\PhpSpreadsheet\Style\Fill;
+<span class="kw">use</span> PhpOffice\PhpSpreadsheet\Style\Alignment;
+<span class="kw">use</span> PhpOffice\PhpSpreadsheet\Style\Border;
+
+<span class="kw">class</span> <span class="cls">Excel_export</span> {
+
+  <span class="kw">private</span> <span class="var">$ss</span>;
+  <span class="kw">private</span> <span class="var">$sh</span>;
+  <span class="kw">private</span> <span class="var">$row</span> = <span class="num">1</span>;
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="var">$this</span>->ss = <span class="kw">new</span> Spreadsheet();
+    <span class="var">$this</span>->sh = <span class="var">$this</span>->ss->getActiveSheet();
+  }
+
+  <span class="cm">/** Set judul sheet + baris judul laporan */</span>
+  <span class="kw">public function</span> <span class="fn">set_title</span>(<span class="var">$title</span>, <span class="var">$col_count</span>) {
+    <span class="var">$last_col</span> = chr(<span class="num">64</span> + <span class="var">$col_count</span>);
+    <span class="var">$this</span>->sh->mergeCells(<span class="str">'A1:'</span>.<span class="var">$last_col</span>.<span class="str">'1'</span>);
+    <span class="var">$this</span>->sh->setCellValue(<span class="str">'A1'</span>, <span class="var">$title</span>);
+    <span class="var">$this</span>->sh->getStyle(<span class="str">'A1'</span>)->applyFromArray([
+      <span class="str">'font'</span>      => [<span class="str">'bold'</span>=><span class="kw">true</span>, <span class="str">'size'</span>=><span class="num">14</span>],
+      <span class="str">'alignment'</span> => [<span class="str">'horizontal'</span>=>Alignment::HORIZONTAL_CENTER],
+    ]);
+    <span class="cm">// Baris tanggal cetak</span>
+    <span class="var">$this</span>->sh->mergeCells(<span class="str">'A2:'</span>.<span class="var">$last_col</span>.<span class="str">'2'</span>);
+    <span class="var">$this</span>->sh->setCellValue(<span class="str">'A2'</span>, <span class="str">'Dicetak: '</span>.date(<span class="str">'d/m/Y H:i'</span>));
+    <span class="var">$this</span>->sh->getStyle(<span class="str">'A2'</span>)->getAlignment()->setHorizontal(Alignment::HORIZONTAL_CENTER);
+    <span class="var">$this</span>->row = <span class="num">3</span>;
+    <span class="kw">return</span> <span class="var">$this</span>;
+  }
+
+  <span class="cm">/** Set header kolom dengan warna background */</span>
+  <span class="kw">public function</span> <span class="fn">set_header</span>(<span class="var">$headers</span>, <span class="var">$bg_color</span> = <span class="str">'1F497D'</span>) {
+    <span class="var">$col</span> = <span class="num">1</span>;
+    <span class="kw">foreach</span> (<span class="var">$headers</span> <span class="kw">as</span> <span class="var">$h</span>) {
+      <span class="var">$cell</span> = <span class="var">$this</span>->sh->getCellByColumnAndRow(<span class="var">$col</span>, <span class="var">$this</span>->row);
+      <span class="var">$cell</span>->setValue(<span class="var">$h</span>);
+      <span class="var">$cell_ref</span> = <span class="var">$cell</span>->getCoordinate();
+      <span class="var">$this</span>->sh->getStyle(<span class="var">$cell_ref</span>)->applyFromArray([
+        <span class="str">'font'</span>      => [<span class="str">'bold'</span>=><span class="kw">true</span>, <span class="str">'color'</span>=>[<span class="str">'argb'</span>=><span class="str">'FFFFFFFF'</span>]],
+        <span class="str">'fill'</span>      => [<span class="str">'fillType'</span>=>Fill::FILL_SOLID, <span class="str">'color'</span>=>[<span class="str">'argb'</span>=><span class="str">'FF'</span>.<span class="var">$bg_color</span>]],
+        <span class="str">'alignment'</span> => [<span class="str">'horizontal'</span>=>Alignment::HORIZONTAL_CENTER],
+        <span class="str">'borders'</span>   => [<span class="str">'allBorders'</span>=>[<span class="str">'borderStyle'</span>=>Border::BORDER_THIN]],
+      ]);
+      <span class="var">$col</span>++;
+    }
+    <span class="var">$this</span>->row++;
+    <span class="kw">return</span> <span class="var">$this</span>;
+  }
+
+  <span class="cm">/** Isi data baris demi baris */</span>
+  <span class="kw">public function</span> <span class="fn">add_rows</span>(<span class="var">$rows</span>, <span class="var">$columns</span>) {
+    <span class="kw">foreach</span> (<span class="var">$rows</span> <span class="kw">as</span> <span class="var">$i</span> => <span class="var">$row</span>) {
+      <span class="var">$col</span> = <span class="num">1</span>;
+      <span class="kw">foreach</span> (<span class="var">$columns</span> <span class="kw">as</span> <span class="var">$key</span>) {
+        <span class="var">$val</span> = is_callable(<span class="var">$key</span>) ? <span class="var">$key</span>(<span class="var">$row</span>, <span class="var">$i</span>) : (<span class="var">$row</span>-><span class="var">$key</span> ?? <span class="str">''</span>);
+        <span class="var">$this</span>->sh->getCellByColumnAndRow(<span class="var">$col</span>, <span class="var">$this</span>->row)->setValue(<span class="var">$val</span>);
+        <span class="var">$col</span>++;
+      }
+      <span class="cm">// Zebra stripe alternating rows</span>
+      <span class="kw">if</span> (<span class="var">$i</span> % <span class="num">2</span> === <span class="num">0</span>) {
+        <span class="var">$last_col</span> = chr(<span class="num">64</span> + count(<span class="var">$columns</span>));
+        <span class="var">$this</span>->sh->getStyle(<span class="str">'A'</span>.<span class="var">$this</span>->row.<span class="str">':'</span>.<span class="var">$last_col</span>.<span class="var">$this</span>->row)
+                  ->getFill()->setFillType(Fill::FILL_SOLID)
+                  ->getStartColor()->setARGB(<span class="str">'FFF0F8FF'</span>);
+      }
+      <span class="var">$this</span>->row++;
+    }
+    <span class="kw">return</span> <span class="var">$this</span>;
+  }
+
+  <span class="cm">/** Auto-fit lebar semua kolom */</span>
+  <span class="kw">public function</span> <span class="fn">auto_width</span>() {
+    <span class="kw">foreach</span> (range(<span class="str">'A'</span>, <span class="var">$this</span>->sh->getHighestColumn()) <span class="kw">as</span> <span class="var">$col</span>) {
+      <span class="var">$this</span>->sh->getColumnDimension(<span class="var">$col</span>)->setAutoSize(<span class="kw">true</span>);
+    }
+    <span class="kw">return</span> <span class="var">$this</span>;
+  }
+
+  <span class="cm">/** Download file ke browser */</span>
+  <span class="kw">public function</span> <span class="fn">download</span>(<span class="var">$filename</span> = <span class="str">'export'</span>) {
+    <span class="var">$this</span>-><span class="fn">auto_width</span>();
+    header(<span class="str">'Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'</span>);
+    header(<span class="str">'Content-Disposition: attachment;filename="'</span>.<span class="var">$filename</span>.<span class="str">'_'</span>.date(<span class="str">'Ymd_His'</span>).<span class="str">'.xlsx"'</span>);
+    header(<span class="str">'Cache-Control: max-age=0'</span>);
+    (<span class="kw">new</span> Xlsx(<span class="var">$this</span>->ss))->save(<span class="str">'php://output'</span>);
+    exit;
+  }
+}</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl php">Method export_excel() di Produk.php <span class="b-b">TAMBAH</span></div>
+<pre><span class="kw">public function</span> <span class="fn">export_excel</span>() {
+  <span class="var">$filter</span> = [
+    <span class="str">'kategori_id'</span> => <span class="var">$this</span>->input->get(<span class="str">'kategori_id'</span>),
+    <span class="str">'is_active'</span>   => <span class="var">$this</span>->input->get(<span class="str">'is_active'</span>),
+    <span class="str">'tgl_dari'</span>    => <span class="var">$this</span>->input->get(<span class="str">'tgl_dari'</span>),
+    <span class="str">'tgl_sampai'</span>  => <span class="var">$this</span>->input->get(<span class="str">'tgl_sampai'</span>),
+  ];
+
+  <span class="cm">// Ambil semua data sesuai filter aktif (tanpa limit)</span>
+  <span class="var">$data</span> = <span class="var">$this</span>->Produk_model->get_dt(<span class="num">0</span>, <span class="num">9999</span>, <span class="str">''</span>, <span class="num">2</span>, <span class="str">'ASC'</span>, <span class="var">$filter</span>);
+
+  <span class="var">$this</span>->load->library(<span class="str">'Excel_export'</span>);
+  <span class="var">$this</span>->excel_export
+    -><span class="fn">set_title</span>(<span class="str">'Laporan Data Produk'</span>, <span class="num">8</span>)
+    -><span class="fn">set_header</span>([<span class="str">'No'</span>,<span class="str">'Kode'</span>,<span class="str">'Nama Produk'</span>,<span class="str">'Kategori'</span>,<span class="str">'Harga Beli'</span>,<span class="str">'Harga Jual'</span>,<span class="str">'Stok'</span>,<span class="str">'Status'</span>])
+    -><span class="fn">add_rows</span>(<span class="var">$data</span>, [
+      <span class="kw">fn</span>(<span class="var">$r</span>, <span class="var">$i</span>) => <span class="var">$i</span> + <span class="num">1</span>,         <span class="cm">// No urut</span>
+      <span class="str">'kode'</span>,
+      <span class="str">'nama'</span>,
+      <span class="str">'nama_kategori'</span>,
+      <span class="kw">fn</span>(<span class="var">$r</span>) => (float)<span class="var">$r</span>->harga_beli, <span class="cm">// numeric agar Excel format angka</span>
+      <span class="kw">fn</span>(<span class="var">$r</span>) => (float)<span class="var">$r</span>->harga_jual,
+      <span class="str">'stok'</span>,
+      <span class="kw">fn</span>(<span class="var">$r</span>) => <span class="var">$r</span>->is_active ? <span class="str">'Aktif'</span> : <span class="str">'Nonaktif'</span>,
+    ])
+    -><span class="fn">download</span>(<span class="str">'produk'</span>);
+}</pre>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== EXPORT PDF ===== -->
+<div class="section" id="export-pdf">
+  <div class="sec-top">
+    <span class="sec-n">4.3</span>
+    <h2>📄 Export PDF — DOMPDF</h2>
+    <span class="badge">application/libraries/</span>
+  </div>
+  <div class="sec-body">
+
+    <div class="file-block">
+      <div class="file-lbl php">application/libraries/Pdf_export.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">use</span> Dompdf\Dompdf;
+<span class="kw">use</span> Dompdf\Options;
+
+<span class="kw">class</span> <span class="cls">Pdf_export</span> {
+
+  <span class="kw">private</span> <span class="var">$dompdf</span>;
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="var">$options</span> = <span class="kw">new</span> Options();
+    <span class="var">$options</span>->set(<span class="str">'isHtml5ParserEnabled'</span>, <span class="kw">true</span>);
+    <span class="var">$options</span>->set(<span class="str">'isRemoteEnabled'</span>, <span class="kw">true</span>); <span class="cm">// untuk load logo/CSS via URL</span>
+    <span class="var">$options</span>->set(<span class="str">'defaultFont'</span>, <span class="str">'DejaVu Sans'</span>);
+    <span class="var">$this</span>->dompdf = <span class="kw">new</span> Dompdf(<span class="var">$options</span>);
+  }
+
+  <span class="cm">/**
+   * Render HTML dan kirim sebagai PDF ke browser
+   * @param string $html      konten HTML lengkap
+   * @param string $filename  nama file download
+   * @param string $paper     ukuran kertas: 'A4', 'letter', dll
+   * @param string $orient    'portrait' atau 'landscape'
+   */</span>
+  <span class="kw">public function</span> <span class="fn">render</span>(<span class="var">$html</span>, <span class="var">$filename</span>=<span class="str">'laporan'</span>, <span class="var">$paper</span>=<span class="str">'A4'</span>, <span class="var">$orient</span>=<span class="str">'portrait'</span>) {
+    <span class="var">$this</span>->dompdf->loadHtml(<span class="var">$html</span>);
+    <span class="var">$this</span>->dompdf->setPaper(<span class="var">$paper</span>, <span class="var">$orient</span>);
+    <span class="var">$this</span>->dompdf->render();
+    <span class="var">$this</span>->dompdf->stream(<span class="var">$filename</span>.<span class="str">'_'</span>.date(<span class="str">'Ymd'</span>).<span class="str">'.pdf'</span>, [
+      <span class="str">'Attachment'</span> => <span class="kw">true</span> <span class="cm">// true=download, false=buka di browser</span>
+    ]);
+    exit;
+  }
+}</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl html">application/views/produk/pdf_template.php <span class="b-g">BARU</span></div>
+<pre><span class="cm">&lt;!-- Template HTML untuk di-render DOMPDF --&gt;</span>
+<span class="tag">&lt;!DOCTYPE html&gt;&lt;html&gt;
+&lt;head&gt;
+&lt;meta charset="UTF-8"&gt;
+&lt;style&gt;
+  body      { font-family: 'DejaVu Sans', sans-serif; font-size: 11px; color: #333; }
+  .header   { text-align: center; margin-bottom: 20px; border-bottom: 2px solid #1F497D; padding-bottom: 10px; }
+  .header h2{ font-size: 16px; color: #1F497D; margin: 0 0 4px; }
+  .header p { margin: 0; color: #666; font-size: 10px; }
+  table     { width: 100%; border-collapse: collapse; margin-top: 10px; }
+  th        { background: #1F497D; color: #fff; padding: 6px 8px; text-align: left; font-size: 10px; }
+  td        { padding: 5px 8px; border-bottom: 1px solid #e0e0e0; font-size: 10px; }
+  tr:nth-child(even) td { background: #f5f8ff; }
+  .footer   { margin-top: 20px; font-size: 9px; color: #888; text-align: right; }
+  .badge-aktif { color: #16a34a; font-weight: bold; }
+  .badge-off   { color: #dc2626; font-weight: bold; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div class="header"&gt;
+    &lt;h2&gt;LAPORAN DATA PRODUK&lt;/h2&gt;
+    &lt;p&gt;MyApp · Dicetak: </span><span class="cm">&lt;?= date('d/m/Y H:i') ?&gt;</span><span class="tag"> · Total: </span><span class="cm">&lt;?= count($data) ?&gt;</span><span class="tag"> item&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;table&gt;
+    &lt;thead&gt;&lt;tr&gt;
+      &lt;th&gt;No&lt;/th&gt;&lt;th&gt;Kode&lt;/th&gt;&lt;th&gt;Nama Produk&lt;/th&gt;&lt;th&gt;Kategori&lt;/th&gt;
+      &lt;th&gt;Harga Jual&lt;/th&gt;&lt;th&gt;Stok&lt;/th&gt;&lt;th&gt;Status&lt;/th&gt;
+    &lt;/tr&gt;&lt;/thead&gt;
+    &lt;tbody&gt;</span>
+    <span class="cm">&lt;?php foreach ($data as $i =&gt; $r): ?&gt;</span>
+    <span class="tag">  &lt;tr&gt;
+        &lt;td&gt;</span><span class="cm">&lt;?= $i+1 ?&gt;</span><span class="tag">&lt;/td&gt;
+        &lt;td&gt;</span><span class="cm">&lt;?= $r-&gt;kode ?&gt;</span><span class="tag">&lt;/td&gt;
+        &lt;td&gt;</span><span class="cm">&lt;?= $r-&gt;nama ?&gt;</span><span class="tag">&lt;/td&gt;
+        &lt;td&gt;</span><span class="cm">&lt;?= $r-&gt;nama_kategori ?? '-' ?&gt;</span><span class="tag">&lt;/td&gt;
+        &lt;td&gt;</span><span class="cm">&lt;?= 'Rp '.number_format($r->harga_jual,0,',','.') ?&gt;</span><span class="tag">&lt;/td&gt;
+        &lt;td&gt;</span><span class="cm">&lt;?= $r-&gt;stok ?&gt;</span><span class="tag">&lt;/td&gt;
+        &lt;td class="</span><span class="cm">&lt;?= $r-&gt;is_active ? 'badge-aktif':'badge-off' ?&gt;</span><span class="tag">"&gt;
+          </span><span class="cm">&lt;?= $r-&gt;is_active ? 'Aktif':'Nonaktif' ?&gt;</span>
+        <span class="tag">&lt;/td&gt;
+      &lt;/tr&gt;</span>
+    <span class="cm">&lt;?php endforeach; ?&gt;</span>
+    <span class="tag">&lt;/tbody&gt;
+  &lt;/table&gt;
+  &lt;div class="footer"&gt;MyApp — Laporan dibuat otomatis oleh sistem&lt;/div&gt;
+&lt;/body&gt;&lt;/html&gt;</span></pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl php">Method export_pdf() di Produk.php <span class="b-b">TAMBAH</span></div>
+<pre><span class="kw">public function</span> <span class="fn">export_pdf</span>() {
+  <span class="var">$filter</span> = [
+    <span class="str">'kategori_id'</span> => <span class="var">$this</span>->input->get(<span class="str">'kategori_id'</span>),
+    <span class="str">'is_active'</span>   => <span class="var">$this</span>->input->get(<span class="str">'is_active'</span>),
+    <span class="str">'tgl_dari'</span>    => <span class="var">$this</span>->input->get(<span class="str">'tgl_dari'</span>),
+    <span class="str">'tgl_sampai'</span>  => <span class="var">$this</span>->input->get(<span class="str">'tgl_sampai'</span>),
+  ];
+  <span class="var">$data</span> = <span class="var">$this</span>->Produk_model->get_dt(<span class="num">0</span>, <span class="num">9999</span>, <span class="str">''</span>, <span class="num">2</span>, <span class="str">'ASC'</span>, <span class="var">$filter</span>);
+
+  <span class="cm">// Render view ke string HTML (bukan langsung tampil)</span>
+  <span class="var">$html</span> = <span class="var">$this</span>->load->view(<span class="str">'produk/pdf_template'</span>, [<span class="str">'data'</span>=><span class="var">$data</span>], <span class="kw">TRUE</span>);
+
+  <span class="var">$this</span>->load->library(<span class="str">'Pdf_export'</span>);
+  <span class="var">$this</span>->pdf_export->render(<span class="var">$html</span>, <span class="str">'produk'</span>, <span class="str">'A4'</span>, <span class="str">'landscape'</span>);
+}</pre>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== EXPORT CSV ===== -->
+<div class="section" id="export-csv">
+  <div class="sec-top">
+    <span class="sec-n">4.4</span>
+    <h2>📋 Export CSV — Native PHP</h2>
+    <span class="badge">Tanpa Library</span>
+  </div>
+  <div class="sec-body">
+    <div class="info-box tip">
+      <span class="icon">✅</span>
+      <div>CSV tidak butuh library apapun. Cukup <code>fputcsv()</code> native PHP. Hasilnya bisa dibuka di Excel, Google Sheets, atau aplikasi lain.</div>
+    </div>
+    <div class="file-block" style="margin-top:.8rem">
+      <div class="file-lbl php">Method export_csv() di Produk.php <span class="b-b">TAMBAH</span></div>
+<pre><span class="kw">public function</span> <span class="fn">export_csv</span>() {
+  <span class="var">$filter</span> = [
+    <span class="str">'kategori_id'</span> => <span class="var">$this</span>->input->get(<span class="str">'kategori_id'</span>),
+    <span class="str">'tgl_dari'</span>    => <span class="var">$this</span>->input->get(<span class="str">'tgl_dari'</span>),
+    <span class="str">'tgl_sampai'</span>  => <span class="var">$this</span>->input->get(<span class="str">'tgl_sampai'</span>),
+  ];
+  <span class="var">$data</span> = <span class="var">$this</span>->Produk_model->get_dt(<span class="num">0</span>, <span class="num">9999</span>, <span class="str">''</span>, <span class="num">2</span>, <span class="str">'ASC'</span>, <span class="var">$filter</span>);
+
+  <span class="var">$filename</span> = <span class="str">'produk_'</span>.date(<span class="str">'Ymd_His'</span>).<span class="str">'.csv'</span>;
+  header(<span class="str">'Content-Type: text/csv; charset=UTF-8'</span>);
+  header(<span class="str">'Content-Disposition: attachment; filename="'</span>.<span class="var">$filename</span>.<span class="str">'"'</span>);
+  header(<span class="str">'Pragma: no-cache'</span>);
+  <span class="kw">echo</span> <span class="str">"\xEF\xBB\xBF"</span>; <span class="cm">// BOM untuk Excel baca UTF-8 dengan benar</span>
+
+  <span class="var">$out</span> = fopen(<span class="str">'php://output'</span>, <span class="str">'w'</span>);
+
+  <span class="cm">// Header kolom</span>
+  fputcsv(<span class="var">$out</span>, [<span class="str">'No'</span>,<span class="str">'Kode'</span>,<span class="str">'Nama'</span>,<span class="str">'Kategori'</span>,<span class="str">'Harga Beli'</span>,<span class="str">'Harga Jual'</span>,<span class="str">'Stok'</span>,<span class="str">'Status'</span>]);
+
+  <span class="cm">// Baris data</span>
+  <span class="kw">foreach</span> (<span class="var">$data</span> <span class="kw">as</span> <span class="var">$i</span> => <span class="var">$r</span>) {
+    fputcsv(<span class="var">$out</span>, [
+      <span class="var">$i</span> + <span class="num">1</span>,
+      <span class="var">$r</span>->kode,
+      <span class="var">$r</span>->nama,
+      <span class="var">$r</span>->nama_kategori ?? <span class="str">'-'</span>,
+      <span class="var">$r</span>->harga_beli,
+      <span class="var">$r</span>->harga_jual,
+      <span class="var">$r</span>->stok,
+      <span class="var">$r</span>->is_active ? <span class="str">'Aktif'</span> : <span class="str">'Nonaktif'</span>,
+    ]);
+  }
+  fclose(<span class="var">$out</span>);
+  exit;
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ===== TOMBOL EXPORT ===== -->
+<div class="section" id="export-btn">
+  <div class="sec-top">
+    <span class="sec-n">4.5</span>
+    <h2>🔘 Tombol Export — Filter Ikut Ter-export</h2>
+    <span class="badge">View · JS</span>
+  </div>
+  <div class="sec-body">
+    <div class="info-box warn">
+      <span class="icon">⚠️</span>
+      <div>Kunci penting: tombol export harus membawa <strong>filter yang sedang aktif</strong> sebagai query string ke URL export. Jadi data yang dieksport = data yang sedang dilihat di tabel.</div>
+    </div>
+    <div class="file-block" style="margin-top:.8rem">
+      <div class="file-lbl html">Dropdown Export di views/produk/index.php <span class="b-b">TAMBAH</span></div>
+<pre><span class="cm">&lt;!-- Taruh di dalam card-header, sebelah tombol Tambah --&gt;</span>
+<span class="tag">&lt;div class="btn-group"&gt;
+  &lt;button type="button" class="btn btn-success btn-sm dropdown-toggle" data-toggle="dropdown"&gt;
+    &lt;i class="fas fa-download"&gt;&lt;/i&gt; Export
+  &lt;/button&gt;
+  &lt;div class="dropdown-menu"&gt;
+    &lt;a class="dropdown-item" href="#" id="exportExcel"&gt;
+      &lt;i class="fas fa-file-excel text-success mr-2"&gt;&lt;/i&gt;Excel (.xlsx)
+    &lt;/a&gt;
+    &lt;a class="dropdown-item" href="#" id="exportPdf"&gt;
+      &lt;i class="fas fa-file-pdf text-danger mr-2"&gt;&lt;/i&gt;PDF
+    &lt;/a&gt;
+    &lt;a class="dropdown-item" href="#" id="exportCsv"&gt;
+      &lt;i class="fas fa-file-csv text-info mr-2"&gt;&lt;/i&gt;CSV
+    &lt;/a&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</span></pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl js">Tambahkan ke assets/js/produk.js</div>
+<pre><span class="cm">/* ── Export dengan filter aktif ── */</span>
+<span class="kw">function</span> <span class="fn">getFilterParams</span>() {
+  <span class="kw">return</span> <span class="str">'?'</span> + $.param({
+    kategori_id : $(<span class="str">'#filterKategori'</span>).val(),
+    is_active   : $(<span class="str">'#filterStatus'</span>).val(),
+    tgl_dari    : $(<span class="str">'#filterTglDari'</span>).val(),
+    tgl_sampai  : $(<span class="str">'#filterTglSampai'</span>).val(),
+  });
+}
+
+$(<span class="str">'#exportExcel'</span>).on(<span class="str">'click'</span>, <span class="kw">function</span>(e) {
+  e.preventDefault();
+  window.location.href = BASE_URL + <span class="str">'produk/export_excel'</span> + getFilterParams();
+});
+
+$(<span class="str">'#exportPdf'</span>).on(<span class="str">'click'</span>, <span class="kw">function</span>(e) {
+  e.preventDefault();
+  window.open(BASE_URL + <span class="str">'produk/export_pdf'</span> + getFilterParams(), <span class="str">'_blank'</span>);
+});
+
+$(<span class="str">'#exportCsv'</span>).on(<span class="str">'click'</span>, <span class="kw">function</span>(e) {
+  e.preventDefault();
+  window.location.href = BASE_URL + <span class="str">'produk/export_csv'</span> + getFilterParams();
+});</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SELECT2 AJAX ===== -->
+<div class="section" id="select2">
+  <div class="sec-top">
+    <span class="sec-n">4.6</span>
+    <h2>🔽 Select2 AJAX — Dropdown Data Besar</h2>
+    <span class="badge">Lazy Load · Search</span>
+  </div>
+  <div class="sec-body">
+    <div class="info-box info">
+      <span class="icon">ℹ️</span>
+      <div>Select2 AJAX cocok untuk dropdown dengan ribuan data (Supplier, Pelanggan, Produk). Data di-<em>fetch</em> dari server saat user mulai mengetik — tidak load semua data sekaligus.</div>
+    </div>
+
+    <div class="file-block" style="margin-top:.8rem">
+      <div class="file-lbl php">Controller: method search() untuk Select2 AJAX <span class="b-b">TAMBAH</span></div>
+<pre><span class="cm">// Tambahkan di Produk.php (dan modul lain yang perlu Select2)</span>
+<span class="kw">public function</span> <span class="fn">search</span>() {
+  <span class="var">$q</span>      = <span class="var">$this</span>->input->get(<span class="str">'q'</span>, <span class="kw">TRUE</span>);
+  <span class="var">$limit</span>  = (int)(<span class="var">$this</span>->input->get(<span class="str">'limit'</span>) ?: <span class="num">20</span>);
+  <span class="var">$page</span>   = (int)(<span class="var">$this</span>->input->get(<span class="str">'page'</span>) ?: <span class="num">1</span>);
+  <span class="var">$offset</span> = (<span class="var">$page</span> - <span class="num">1</span>) * <span class="var">$limit</span>;
+
+  <span class="var">$this</span>->db->select(<span class="str">'id, kode, nama'</span>)->from(<span class="str">'produk'</span>)
+            ->where(<span class="str">'deleted_at'</span>, <span class="kw">NULL</span>)->where(<span class="str">'is_active'</span>, <span class="num">1</span>);
+
+  <span class="kw">if</span> (<span class="var">$q</span>) {
+    <span class="var">$this</span>->db->group_start()
+             ->like(<span class="str">'nama'</span>, <span class="var">$q</span>)->or_like(<span class="str">'kode'</span>, <span class="var">$q</span>)
+             ->group_end();
+  }
+
+  <span class="var">$total</span>  = <span class="var">$this</span>->db->count_all_results(<span class="str">''</span>, <span class="kw">false</span>);
+  <span class="var">$rows</span>   = <span class="var">$this</span>->db->limit(<span class="var">$limit</span>, <span class="var">$offset</span>)->get()->result();
+
+  <span class="cm">// Format wajib untuk Select2: array of {id, text}</span>
+  <span class="var">$results</span> = array_map(<span class="kw">fn</span>(<span class="var">$r</span>) => [
+    <span class="str">'id'</span>   => <span class="var">$r</span>->id,
+    <span class="str">'text'</span> => <span class="var">$r</span>->kode.<span class="str">' — '</span>.<span class="var">$r</span>->nama,  <span class="cm">// tampil di dropdown</span>
+    <span class="str">'nama'</span> => <span class="var">$r</span>->nama,                   <span class="cm">// data tambahan</span>
+  ], <span class="var">$rows</span>);
+
+  <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([
+    <span class="str">'results'</span>    => <span class="var">$results</span>,
+    <span class="str">'pagination'</span> => [<span class="str">'more'</span> => <span class="var">$offset</span> + <span class="var">$limit</span> < <span class="var">$total</span>], <span class="cm">// ada halaman berikutnya?</span>
+  ]);
+}</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl html">HTML — Input Select2 AJAX di View</div>
+<pre><span class="cm">&lt;!-- Di form apapun --&gt;</span>
+<span class="tag">&lt;div class="form-group"&gt;
+  &lt;label&gt;Produk&lt;/label&gt;
+  &lt;select id="produk_id" name="produk_id" class="form-control select2-ajax"
+          data-url="</span><span class="cm">&lt;?= site_url('produk/search') ?&gt;</span><span class="tag">"
+          data-placeholder="Ketik kode atau nama produk..."&gt;
+    </span><span class="cm">&lt;!-- Jika edit: pre-fill option dengan data saat ini --&gt;
+    &lt;?php if (isset($produk) && $produk): ?&gt;</span>
+    <span class="tag">  &lt;option value="</span><span class="cm">&lt;?= $produk-&gt;id ?&gt;</span><span class="tag">" selected&gt;</span>
+      <span class="cm">&lt;?= $produk-&gt;kode.' — '.$produk-&gt;nama ?&gt;</span>
+    <span class="tag">&lt;/option&gt;
+    </span><span class="cm">&lt;?php endif; ?&gt;</span>
+  <span class="tag">&lt;/select&gt;
+&lt;/div&gt;</span></pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl js">Inisialisasi Select2 AJAX — di assets/js/app.js <span class="b-b">TAMBAH</span></div>
+<pre><span class="cm">/* ── Select2 AJAX — untuk semua elemen .select2-ajax ──
+   Elemen harus punya attribute: data-url dan data-placeholder */</span>
+$(document).on(<span class="str">'focus'</span>, <span class="str">'.select2-ajax:not(.select2-hidden-accessible)'</span>, <span class="kw">function</span>() {
+  <span class="kw">const</span> url         = $(<span class="kw">this</span>).data(<span class="str">'url'</span>);
+  <span class="kw">const</span> placeholder = $(<span class="kw">this</span>).data(<span class="str">'placeholder'</span>) || <span class="str">'Ketik untuk mencari...'</span>;
+  <span class="kw">const</span> minLen      = $(<span class="kw">this</span>).data(<span class="str">'min-input'</span>) || <span class="num">2</span>;
+
+  $(<span class="kw">this</span>).select2({
+    theme           : <span class="str">'bootstrap4'</span>,
+    width           : <span class="str">'100%'</span>,
+    placeholder     : placeholder,
+    allowClear      : <span class="kw">true</span>,
+    minimumInputLength: minLen,
+    ajax: {
+      url           : url,
+      dataType      : <span class="str">'json'</span>,
+      delay         : <span class="num">300</span>,
+      cache         : <span class="kw">true</span>,
+      data: <span class="kw">function</span>(params) {
+        <span class="kw">return</span> { q: params.term, page: params.page || <span class="num">1</span>, limit: <span class="num">20</span> };
+      },
+      processResults: <span class="kw">function</span>(data) {
+        <span class="kw">return</span> { results: data.results, pagination: data.pagination };
+      },
+    },
+  }).trigger(<span class="str">'focus'</span>);
+});
+
+<span class="cm">/* Cara ambil data extra saat item dipilih: */</span>
+$(document).on(<span class="str">'select2:select'</span>, <span class="str">'#produk_id'</span>, <span class="kw">function</span>(e) {
+  <span class="kw">const</span> d = e.params.data;
+  <span class="cm">// Isi field lain otomatis dari data pilihan</span>
+  <span class="kw">if</span> (d.harga_jual) $(<span class="str">'#harga_jual'</span>).val(d.harga_jual);
+  <span class="kw">if</span> (d.satuan)     $(<span class="str">'#satuan'</span>).val(d.satuan);
+});</pre>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== SWEETALERT2 ===== -->
+<div class="section" id="swal">
+  <div class="sec-top">
+    <span class="sec-n">4.7</span>
+    <h2>🍬 SweetAlert2 — Semua Skenario</h2>
+    <span class="badge">JS · UX</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl js">Kumpulan pola SweetAlert2 — tambahkan di assets/js/app.js</div>
+<pre><span class="cm">/* ════════════════════════════════════
+   SWEETALERT2 — Semua Skenario Umum
+   Semua swal.* sudah ada di app.js (window.swal)
+   ════════════════════════════════════ */</span>
+
+<span class="cm">// 1. Konfirmasi Hapus Standard</span>
+<span class="kw">function</span> <span class="fn">confirmDelete</span>(url, callback) {
+  swal.fire({
+    title: <span class="str">'Hapus data ini?'</span>,
+    text: <span class="str">'Data yang dihapus tidak dapat dikembalikan!'</span>,
+    icon: <span class="str">'warning'</span>,
+    showCancelButton: <span class="kw">true</span>,
+    confirmButtonText: <span class="str">'&lt;i class="fas fa-trash"&gt;&lt;/i&gt; Ya, Hapus!'</span>,
+    cancelButtonText: <span class="str">'Batal'</span>,
+    reverseButtons: <span class="kw">true</span>,
+  }).then(<span class="kw">function</span>(r) {
+    <span class="kw">if</span> (!r.isConfirmed) <span class="kw">return</span>;
+    <span class="kw">if</span> (url)      window.location.href = url;
+    <span class="kw">if</span> (callback) callback();
+  });
+}
+
+<span class="cm">// 2. Konfirmasi Aksi Berbahaya (misal: reset stok)</span>
+<span class="kw">function</span> <span class="fn">confirmDanger</span>(title, text, callback) {
+  swal.fire({
+    title, text, icon: <span class="str">'warning'</span>,
+    input: <span class="str">'text'</span>,
+    inputPlaceholder: <span class="str">'Ketik KONFIRMASI untuk melanjutkan'</span>,
+    showCancelButton: <span class="kw">true</span>,
+    confirmButtonText: <span class="str">'Lanjutkan'</span>,
+    cancelButtonText: <span class="str">'Batal'</span>,
+    confirmButtonColor: <span class="str">'#d33'</span>,
+    preConfirm: <span class="kw">function</span>(val) {
+      <span class="kw">if</span> (val !== <span class="str">'KONFIRMASI'</span>) {
+        Swal.showValidationMessage(<span class="str">'Ketik "KONFIRMASI" dengan huruf kapital!'</span>);
+      }
+    }
+  }).then(<span class="kw">function</span>(r) {
+    <span class="kw">if</span> (r.isConfirmed) callback();
+  });
+}
+
+<span class="cm">// 3. Alert Sukses dengan Auto-close</span>
+<span class="kw">function</span> <span class="fn">alertSukses</span>(msg) {
+  swal.fire({
+    title: <span class="str">'Berhasil!'</span>, text: msg,
+    icon: <span class="str">'success'</span>,
+    timer: <span class="num">2000</span>, timerProgressBar: <span class="kw">true</span>,
+    showConfirmButton: <span class="kw">false</span>,
+  });
+}
+
+<span class="cm">// 4. Loading Proses (saat upload / simpan data besar)</span>
+<span class="kw">function</span> <span class="fn">showProgress</span>(title = <span class="str">'Memproses...'</span>) {
+  swal.fire({
+    title, html: <span class="str">'Mohon tunggu sebentar...'</span>,
+    allowOutsideClick: <span class="kw">false</span>,
+    didOpen: () => Swal.showLoading()
+  });
+}
+
+<span class="cm">// 5. Form Input dalam Dialog (contoh: alasan reject)</span>
+<span class="kw">function</span> <span class="fn">inputDialog</span>(title, label, callback) {
+  swal.fire({
+    title, html:
+      <span class="str">`&lt;label class="swal2-label"&gt;${label}&lt;/label&gt;
+       &lt;textarea id="swalInput" class="swal2-textarea" rows="3"&gt;&lt;/textarea&gt;`</span>,
+    showCancelButton: <span class="kw">true</span>,
+    confirmButtonText: <span class="str">'Kirim'</span>,
+    preConfirm: <span class="kw">function</span>() {
+      <span class="kw">const</span> val = document.getElementById(<span class="str">'swalInput'</span>).value.trim();
+      <span class="kw">if</span> (!val) Swal.showValidationMessage(<span class="str">'Kolom wajib diisi!'</span>);
+      <span class="kw">return</span> val;
+    }
+  }).then(<span class="kw">function</span>(r) {
+    <span class="kw">if</span> (r.isConfirmed) callback(r.value);
+  });
+}
+
+<span class="cm">// 6. Notif flash dari PHP → JS (pasca redirect)
+// Di view: cek apakah ada data flash untuk ditampilkan via SweetAlert2</span>
+<span class="cm">&lt;?php if ($this-&gt;session-&gt;flashdata('swal_success')): ?&gt;</span>
+<span class="kw">window</span>.addEventListener(<span class="str">'DOMContentLoaded'</span>, <span class="kw">function</span>() {
+  alertSukses(<span class="str">'&lt;?= $this-&gt;session-&gt;flashdata("swal_success") ?&gt;'</span>);
+});
+<span class="cm">&lt;?php endif; ?&gt;</span></pre>
+    </div>
+
+    <div class="divider"></div>
+
+    <div class="file-block">
+      <div class="file-lbl html">Contoh penggunaan di view</div>
+<pre><span class="cm">&lt;!-- Hapus dengan konfirmasi SweetAlert2 --&gt;</span>
+<span class="tag">&lt;a href="</span><span class="cm">&lt;?= site_url('produk/delete/'.$row->id) ?&gt;</span><span class="tag">"
+   class="btn btn-danger btn-xs btn-delete"&gt;
+  &lt;i class="fas fa-trash"&gt;&lt;/i&gt;
+&lt;/a&gt;
+
+&lt;!-- Reset stok dengan konfirmasi "ketik KONFIRMASI" --&gt;
+&lt;button class="btn btn-warning btn-xs"
+  onclick="confirmDanger(
+    'Reset Stok?',
+    'Semua stok akan diset ke 0!',
+    function(){ window.location.href='</span><span class="cm">&lt;?= site_url('produk/reset_stok') ?&gt;</span><span class="tag">'; }
+  )"&gt;Reset Stok&lt;/button&gt;</span></pre>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== DATE RANGE PICKER ===== -->
+<div class="section" id="daterange">
+  <div class="sec-top">
+    <span class="sec-n">4.8</span>
+    <h2>📅 DateRange Picker — Filter Tanggal</h2>
+    <span class="badge">JS · Filter</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl html">HTML — Input DateRange</div>
+<pre><span class="cm">&lt;!-- Satu input untuk dari-sampai tanggal --&gt;</span>
+<span class="tag">&lt;div class="form-group"&gt;
+  &lt;label&gt;Periode&lt;/label&gt;
+  &lt;div class="input-group"&gt;
+    &lt;div class="input-group-prepend"&gt;
+      &lt;span class="input-group-text"&gt;&lt;i class="far fa-calendar-alt"&gt;&lt;/i&gt;&lt;/span&gt;
+    &lt;/div&gt;
+    &lt;input type="text" id="dateRangePicker" class="form-control"
+           placeholder="Pilih rentang tanggal..."
+           autocomplete="off"&gt;
+    &lt;!-- Hidden input untuk kirim ke server --&gt;
+    &lt;input type="hidden" id="filterTglDari"&gt;
+    &lt;input type="hidden" id="filterTglSampai"&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</span></pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl js">Inisialisasi DateRange + Preset Shortcut</div>
+<pre>$(<span class="str">'#dateRangePicker'</span>).daterangepicker({
+  autoUpdateInput: <span class="kw">false</span>,
+  locale: {
+    format     : <span class="str">'DD/MM/YYYY'</span>,
+    separator  : <span class="str">' - '</span>,
+    applyLabel : <span class="str">'Terapkan'</span>,
+    cancelLabel: <span class="str">'Batal'</span>,
+    fromLabel  : <span class="str">'Dari'</span>,
+    toLabel    : <span class="str">'Sampai'</span>,
+    customRangeLabel: <span class="str">'Custom'</span>,
+    daysOfWeek : [<span class="str">'Min'</span>,<span class="str">'Sen'</span>,<span class="str">'Sel'</span>,<span class="str">'Rab'</span>,<span class="str">'Kam'</span>,<span class="str">'Jum'</span>,<span class="str">'Sab'</span>],
+    monthNames : [<span class="str">'Januari'</span>,<span class="str">'Februari'</span>,<span class="str">'Maret'</span>,<span class="str">'April'</span>,<span class="str">'Mei'</span>,<span class="str">'Juni'</span>,
+                  <span class="str">'Juli'</span>,<span class="str">'Agustus'</span>,<span class="str">'September'</span>,<span class="str">'Oktober'</span>,<span class="str">'November'</span>,<span class="str">'Desember'</span>],
+  },
+  ranges: {
+    <span class="str">'Hari Ini'</span>    : [moment(), moment()],
+    <span class="str">'Kemarin'</span>     : [moment().subtract(<span class="num">1</span>,<span class="str">'days'</span>), moment().subtract(<span class="num">1</span>,<span class="str">'days'</span>)],
+    <span class="str">'7 Hari Lalu'</span> : [moment().subtract(<span class="num">6</span>,<span class="str">'days'</span>), moment()],
+    <span class="str">'Bulan Ini'</span>   : [moment().startOf(<span class="str">'month'</span>), moment().endOf(<span class="str">'month'</span>)],
+    <span class="str">'Bulan Lalu'</span>  : [moment().subtract(<span class="num">1</span>,<span class="str">'month'</span>).startOf(<span class="str">'month'</span>),
+                     moment().subtract(<span class="num">1</span>,<span class="str">'month'</span>).endOf(<span class="str">'month'</span>)],
+    <span class="str">'Tahun Ini'</span>   : [moment().startOf(<span class="str">'year'</span>), moment().endOf(<span class="str">'year'</span>)],
+  }
+}, <span class="kw">function</span>(start, end) {
+  <span class="cm">// Update tampilan input</span>
+  $(<span class="str">'#dateRangePicker'</span>).val(start.format(<span class="str">'DD/MM/YYYY'</span>) + <span class="str">' - '</span> + end.format(<span class="str">'DD/MM/YYYY'</span>));
+  <span class="cm">// Set hidden input untuk dikirim ke server (format YYYY-MM-DD)</span>
+  $(<span class="str">'#filterTglDari'</span>).val(start.format(<span class="str">'YYYY-MM-DD'</span>));
+  $(<span class="str">'#filterTglSampai'</span>).val(end.format(<span class="str">'YYYY-MM-DD'</span>));
+});
+
+<span class="cm">// Tombol clear / reset range</span>
+$(<span class="str">'#dateRangePicker'</span>).on(<span class="str">'cancel.daterangepicker'</span>, <span class="kw">function</span>() {
+  $(<span class="kw">this</span>).val(<span class="str">''</span>);
+  $(<span class="str">'#filterTglDari, #filterTglSampai'</span>).val(<span class="str">''</span>);
+});</pre>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== PENCARIAN GLOBAL ===== -->
+<div class="section" id="pencarian">
+  <div class="sec-top">
+    <span class="sec-n">4.9</span>
+    <h2>🔍 Pencarian Global — Lintas Modul</h2>
+    <span class="badge">Controller · View</span>
+  </div>
+  <div class="sec-body">
+    <div class="info-box info">
+      <span class="icon">ℹ️</span>
+      <div>Search bar di navbar mencari di semua modul sekaligus: produk, supplier, pelanggan. Hasil ditampilkan dalam satu halaman dengan section per modul.</div>
+    </div>
+    <div class="file-block" style="margin-top:.8rem">
+      <div class="file-lbl php">application/controllers/Search.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">Search</span> <span class="kw">extends</span> MY_Controller {
+
+  <span class="kw">public function</span> <span class="fn">index</span>() {
+    <span class="var">$q</span> = trim(<span class="var">$this</span>->input->get(<span class="str">'q'</span>, <span class="kw">TRUE</span>));
+
+    <span class="kw">if</span> (<span class="kw">empty</span>(<span class="var">$q</span>) || strlen(<span class="var">$q</span>) < <span class="num">2</span>) {
+      redirect(<span class="str">'dashboard'</span>);
+    }
+
+    <span class="var">$hasil</span> = [];
+
+    <span class="cm">// Cari di tabel produk</span>
+    <span class="var">$hasil</span>[<span class="str">'produk'</span>] = <span class="var">$this</span>->db
+      ->select(<span class="str">'id, kode AS subtitle, nama AS title, "produk" AS modul'</span>)
+      ->from(<span class="str">'produk'</span>)
+      ->where(<span class="str">'deleted_at'</span>, <span class="kw">NULL</span>)
+      ->group_start()->like(<span class="str">'nama'</span>, <span class="var">$q</span>)->or_like(<span class="str">'kode'</span>, <span class="var">$q</span>)->group_end()
+      ->limit(<span class="num">10</span>)->get()->result();
+
+    <span class="cm">// Cari di tabel supplier (jika ada)</span>
+    <span class="kw">if</span> (<span class="var">$this</span>->db->table_exists(<span class="str">'supplier'</span>)) {
+      <span class="var">$hasil</span>[<span class="str">'supplier'</span>] = <span class="var">$this</span>->db
+        ->select(<span class="str">'id, kode AS subtitle, nama AS title, "supplier" AS modul'</span>)
+        ->from(<span class="str">'supplier'</span>)->like(<span class="str">'nama'</span>, <span class="var">$q</span>)
+        ->limit(<span class="num">10</span>)->get()->result();
+    }
+
+    <span class="cm">// Cari di users</span>
+    <span class="var">$hasil</span>[<span class="str">'user'</span>] = <span class="var">$this</span>->db
+      ->select(<span class="str">'id, email AS subtitle, name AS title, "user" AS modul'</span>)
+      ->from(<span class="str">'users'</span>)
+      ->group_start()->like(<span class="str">'name'</span>, <span class="var">$q</span>)->or_like(<span class="str">'email'</span>, <span class="var">$q</span>)->group_end()
+      ->limit(<span class="num">5</span>)->get()->result();
+
+    <span class="var">$total</span> = array_sum(array_map(<span class="str">'count'</span>, <span class="var">$hasil</span>));
+
+    <span class="var">$this</span>-><span class="fn">render</span>(<span class="str">'search/hasil'</span>, [
+      <span class="str">'page_title'</span> => <span class="str">'Hasil Pencarian: "'</span>.<span class="var">$q</span>.<span class="str">'"'</span>,
+      <span class="str">'q'</span>          => <span class="var">$q</span>,
+      <span class="str">'hasil'</span>      => <span class="var">$hasil</span>,
+      <span class="str">'total'</span>      => <span class="var">$total</span>,
+    ]);
+  }
+
+  <span class="cm">/** AJAX: autocomplete realtime di navbar */</span>
+  <span class="kw">public function</span> <span class="fn">autocomplete</span>() {
+    <span class="var">$q</span> = <span class="var">$this</span>->input->get(<span class="str">'q'</span>, <span class="kw">TRUE</span>);
+    <span class="kw">if</span> (strlen(<span class="var">$q</span>) < <span class="num">2</span>) <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([]);
+
+    <span class="var">$results</span> = [];
+
+    <span class="cm">// Produk</span>
+    <span class="var">$produk</span> = <span class="var">$this</span>->db->select(<span class="str">'id,nama,kode'</span>)->from(<span class="str">'produk'</span>)
+                ->where(<span class="str">'deleted_at'</span>,<span class="kw">NULL</span>)->like(<span class="str">'nama'</span>,<span class="var">$q</span>)->limit(<span class="num">5</span>)->get()->result();
+    <span class="kw">foreach</span>(<span class="var">$produk</span> <span class="kw">as</span> <span class="var">$p</span>) {
+      <span class="var">$results</span>[] = [<span class="str">'label'</span>=><span class="var">$p</span>->nama, <span class="str">'sub'</span>=><span class="var">$p</span>->kode, <span class="str">'icon'</span>=><span class="str">'fa-box'</span>,
+                     <span class="str">'url'</span>=>site_url(<span class="str">'produk?s='</span>.<span class="var">$p</span>->id)];
+    }
+
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>(<span class="var">$results</span>);
+  }
+}</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl js">Autocomplete di Navbar — tambahkan ke app.js</div>
+<pre><span class="cm">/* ── Global Search Autocomplete ── */</span>
+<span class="kw">let</span> searchTimer;
+$(<span class="str">'#globalSearch'</span>).on(<span class="str">'input'</span>, <span class="kw">function</span>() {
+  clearTimeout(searchTimer);
+  <span class="kw">const</span> q = $(<span class="kw">this</span>).val().trim();
+  <span class="kw">if</span> (q.length < <span class="num">2</span>) { $(<span class="str">'#searchDropdown'</span>).hide(); <span class="kw">return</span>; }
+
+  searchTimer = setTimeout(<span class="kw">function</span>() {
+    $.getJSON(BASE_URL + <span class="str">'search/autocomplete?q='</span> + encodeURIComponent(q), <span class="kw">function</span>(res) {
+      <span class="kw">if</span> (!res.length) { $(<span class="str">'#searchDropdown'</span>).hide(); <span class="kw">return</span>; }
+      <span class="kw">let</span> html = <span class="str">''</span>;
+      res.forEach(<span class="kw">function</span>(r) {
+        html += <span class="str">`&lt;a class="dropdown-item" href="${r.url}"&gt;
+          &lt;i class="fas ${r.icon} mr-2 text-muted"&gt;&lt;/i&gt;
+          &lt;strong&gt;${r.label}&lt;/strong&gt;
+          &lt;small class="text-muted ml-2"&gt;${r.sub}&lt;/small&gt;
+        &lt;/a&gt;`</span>;
+      });
+      $(<span class="str">'#searchDropdown'</span>).html(html).show();
+    });
+  }, <span class="num">300</span>);
+});
+
+<span class="cm">// Tutup dropdown saat klik di luar</span>
+$(document).on(<span class="str">'click'</span>, <span class="kw">function</span>(e) {
+  <span class="kw">if</span> (!$(e.target).closest(<span class="str">'#globalSearch, #searchDropdown'</span>).length)
+    $(<span class="str">'#searchDropdown'</span>).hide();
+});</pre>
+    </div>
+
+  </div>
+</div>
+
+<!-- CHECKLIST -->
+<div class="section">
+  <div class="sec-top">
+    <span class="sec-n">✅</span>
+    <h2>Checklist Phase 4</h2>
+    <span class="badge">Verifikasi</span>
+  </div>
+  <div class="sec-body">
+    <table class="tbl">
+      <tr><th>#</th><th>Task</th></tr>
+      <tr><td>01</td><td><code>composer require phpoffice/phpspreadsheet dompdf/dompdf</code> berhasil</td></tr>
+      <tr><td>02</td><td>Export Excel: file .xlsx terdownload dengan header berwarna & zebra stripe</td></tr>
+      <tr><td>03</td><td>Export Excel: angka harga terbaca sebagai number di Excel (bukan teks)</td></tr>
+      <tr><td>04</td><td>Export PDF: tabel terbaca di landscape A4, ada header & footer</td></tr>
+      <tr><td>05</td><td>Export CSV: file .csv terbuka benar di Excel, karakter Indonesia tidak rusak (BOM)</td></tr>
+      <tr><td>06</td><td>Tombol export membawa filter aktif — data yang diekspor = data yang tampil di tabel</td></tr>
+      <tr><td>07</td><td>Select2 AJAX: dropdown muncul setelah ketik 2 karakter, data di-fetch dari server</td></tr>
+      <tr><td>08</td><td>Select2 AJAX: scroll ke bawah load halaman berikutnya (pagination)</td></tr>
+      <tr><td>09</td><td>Select2 edit mode: option terpilih sudah ter-prefill saat form dibuka</td></tr>
+      <tr><td>10</td><td>SweetAlert2 konfirmasi hapus berfungsi di semua tombol delete</td></tr>
+      <tr><td>11</td><td>DateRange picker: shortcut (Bulan Ini, Kemarin, dll) berfungsi</td></tr>
+      <tr><td>12</td><td>DateRange filter: tabel reload sesuai rentang tanggal dipilih</td></tr>
+      <tr><td>13</td><td>Search global: ketik di navbar, dropdown autocomplete muncul real-time</td></tr>
+      <tr><td>14</td><td>Halaman hasil pencarian tampil per-modul (Produk, Supplier, dll)</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="done-banner">
+  <div style="font-size:2.5rem;margin-bottom:.75rem">🎯</div>
+  <h3>Phase 4 Selesai!</h3>
+  <p>Export Excel/PDF/CSV, Select2 AJAX, DateRange, SweetAlert2, dan Pencarian Global sudah siap.<br>Selanjutnya: Barcode generate + scan kamera + print label.</p>
+  <div class="next-btn">→ Phase 5: Barcode & QR Code Scanner</div>
+</div>
+
+</div>
+</body>
+</html>

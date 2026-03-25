@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 7 — Laporan & Grafik</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #06070b;
+  --surface: #0b0d14;
+  --surface2: #11141f;
+  --border: #1a1e2e;
+  --accent: #818cf8;
+  --accent-dim: rgba(129,140,248,0.1);
+  --accent2: #34d399;
+  --accent3: #fb923c;
+  --accent4: #f472b6;
+  --accent5: #facc15;
+  --text: #c8d0e8;
+  --muted: #445070;
+  --code-bg: #030408;
+  --weekend: rgba(250,204,21,0.12);
+  --weekend-border: rgba(250,204,21,0.35);
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Bricolage Grotesque',sans-serif;line-height:1.65;}
+
+nav{position:sticky;top:0;z-index:100;background:rgba(6,7,11,0.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:.6rem 2rem;display:flex;align-items:center;gap:1rem;overflow-x:auto;}
+nav .logo{font-family:'JetBrains Mono',monospace;font-size:.66rem;font-weight:700;color:var(--accent);letter-spacing:2px;text-transform:uppercase;white-space:nowrap;border:1px solid rgba(129,140,248,.3);padding:.24rem .6rem;border-radius:3px;}
+nav a{font-family:'JetBrains Mono',monospace;font-size:.63rem;color:var(--muted);text-decoration:none;white-space:nowrap;transition:color .2s;}
+nav a:hover{color:var(--accent);}
+
+.hero{padding:4.5rem 2rem 3rem;max-width:1060px;margin:0 auto;position:relative;overflow:hidden;}
+.hero::after{content:'07';position:absolute;right:0;top:2rem;font-size:11rem;font-weight:800;color:rgba(129,140,248,0.04);line-height:1;pointer-events:none;user-select:none;}
+.phase-tag{display:inline-flex;align-items:center;gap:.5rem;font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent);border:1px solid rgba(129,140,248,.3);background:var(--accent-dim);padding:.26rem .72rem;border-radius:2px;margin-bottom:1.2rem;}
+h1{font-size:clamp(2rem,5vw,3rem);font-weight:800;line-height:1.1;margin-bottom:.8rem;}
+h1 em{font-style:normal;color:var(--accent);}
+.hero p{color:var(--muted);font-size:.95rem;max-width:600px;}
+
+.pb{display:flex;gap:.35rem;padding:0 2rem 2rem;max-width:1060px;margin:0 auto;}
+.pb-s{flex:1;height:4px;border-radius:2px;background:var(--border);}
+.pb-s.done{background:var(--accent2);}
+.pb-s.cur{background:linear-gradient(90deg,var(--accent) 70%,var(--border));}
+
+.container{max-width:1060px;margin:0 auto;padding:0 2rem 5rem;}
+
+.section{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:2rem;overflow:hidden;}
+.sec-top{display:flex;align-items:center;gap:.8rem;padding:1rem 1.4rem;background:var(--surface2);border-bottom:1px solid var(--border);}
+.sec-n{font-family:'JetBrains Mono',monospace;font-size:.58rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);background:var(--accent-dim);border:1px solid rgba(129,140,248,.2);padding:.14rem .46rem;border-radius:3px;}
+.sec-top h2{font-size:.95rem;font-weight:700;flex:1;}
+.sec-top .badge{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--muted);border:1px solid var(--border);padding:.14rem .4rem;border-radius:3px;}
+.sec-body{padding:1.4rem;}
+
+.file-block{margin-bottom:1.6rem;}
+.file-block:last-child{margin-bottom:0;}
+.file-lbl{display:flex;align-items:center;gap:.5rem;font-family:'JetBrains Mono',monospace;font-size:.71rem;color:var(--accent3);margin-bottom:.4rem;}
+.file-lbl::before{content:'📄';font-size:.78rem;}
+.file-lbl.php::before{content:'🐘';}
+.file-lbl.js::before{content:'⚡';}
+.file-lbl.html::before{content:'🌐';}
+.file-lbl.sql::before{content:'🗄️';}
+.file-lbl.css::before{content:'🎨';}
+
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:7px;padding:1.1rem 1.3rem;font-family:'JetBrains Mono',monospace;font-size:.76rem;overflow-x:auto;line-height:1.85;}
+.kw{color:#f9a8d4;}.fn{color:#67e8f9;}.str{color:#86efac;}.cm{color:#252d42;font-style:italic;}.var{color:#fcd34d;}.num{color:#c4b5fd;}.cls{color:#fde68a;}.tag{color:#86efac;}.val{color:#86efac;}
+
+code{font-family:'JetBrains Mono',monospace;font-size:.8em;background:var(--surface2);border:1px solid var(--border);padding:.07rem .33rem;border-radius:3px;color:var(--accent);}
+
+.info-box{border-radius:6px;padding:.8rem 1rem;font-size:.83rem;margin:.75rem 0;display:flex;gap:.65rem;align-items:flex-start;}
+.info-box .icon{font-size:.9rem;flex-shrink:0;margin-top:1px;}
+.info-box.tip{background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.2);color:#6ee7b7;}
+.info-box.warn{background:rgba(250,204,21,.07);border:1px solid rgba(250,204,21,.25);color:#fef08a;}
+.info-box.info{background:rgba(129,140,248,.07);border:1px solid rgba(129,140,248,.2);color:#c7d2fe;}
+.info-box.red{background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.2);color:#fca5a5;}
+
+.divider{border:none;border-top:1px solid var(--border);margin:1.2rem 0;}
+
+.b-v{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.58rem;padding:.09rem .36rem;border-radius:3px;background:rgba(129,140,248,.1);color:var(--accent);border:1px solid rgba(129,140,248,.25);margin-left:.4rem;}
+.b-g{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.58rem;padding:.09rem .36rem;border-radius:3px;background:rgba(52,211,153,.1);color:var(--accent2);border:1px solid rgba(52,211,153,.25);margin-left:.4rem;}
+.b-o{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.58rem;padding:.09rem .36rem;border-radius:3px;background:rgba(251,146,60,.1);color:var(--accent3);border:1px solid rgba(251,146,60,.25);margin-left:.4rem;}
+.b-y{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.58rem;padding:.09rem .36rem;border-radius:3px;background:rgba(250,204,21,.1);color:var(--accent5);border:1px solid rgba(250,204,21,.25);margin-left:.4rem;}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;}
+@media(max-width:700px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+/* ── KALENDER DEMO ── */
+.cal-wrap{overflow-x:auto;margin:.75rem 0;}
+.cal-table{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:.72rem;}
+.cal-table th{background:var(--surface2);color:var(--muted);padding:.45rem .5rem;text-align:center;border:1px solid var(--border);font-size:.62rem;letter-spacing:1px;text-transform:uppercase;}
+.cal-table th.weekend{color:var(--accent5);}
+.cal-table td{padding:.4rem .3rem;border:1px solid var(--border);vertical-align:top;min-width:70px;}
+.cal-table td.weekend{background:var(--weekend);border-color:var(--weekend-border);}
+.cal-table td.today{background:rgba(129,140,248,.1);border-color:rgba(129,140,248,.4);}
+.cal-table td .day-num{font-size:.7rem;font-weight:700;color:var(--muted);margin-bottom:.2rem;}
+.cal-table td.weekend .day-num{color:var(--accent5);}
+.cal-table td.today .day-num{color:var(--accent);}
+.cal-table td .day-val{font-size:.78rem;font-weight:700;color:var(--text);}
+.cal-table td .day-trx{font-size:.62rem;color:var(--muted);}
+.cal-table td .day-badge{display:inline-block;font-size:.55rem;padding:.06rem .25rem;border-radius:2px;margin-top:.15rem;}
+.badge-high{background:rgba(52,211,153,.15);color:var(--accent2);}
+.badge-low{background:rgba(248,113,113,.15);color:#f87171;}
+.badge-zero{background:rgba(75,85,99,.2);color:#6b7280;}
+
+/* Rekomendasi cards */
+.rec-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.9rem;margin-top:.75rem;}
+.rec-card{background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:1rem 1.1rem;border-left:3px solid;}
+.rc-1{border-left-color:var(--accent);}
+.rc-2{border-left-color:var(--accent2);}
+.rc-3{border-left-color:var(--accent3);}
+.rc-4{border-left-color:var(--accent4);}
+.rc-5{border-left-color:var(--accent5);}
+.rc-6{border-left-color:#f87171;}
+.rc-7{border-left-color:#67e8f9;}
+.rc-8{border-left-color:#a78bfa;}
+.rc-9{border-left-color:#fb7185;}
+.rec-card .rc-icon{font-size:1.3rem;margin-bottom:.4rem;}
+.rec-card h4{font-size:.88rem;font-weight:700;margin-bottom:.3rem;}
+.rec-card p{font-size:.77rem;color:var(--muted);line-height:1.5;}
+.rec-card .rc-tag{font-family:'JetBrains Mono',monospace;font-size:.58rem;padding:.1rem .32rem;border-radius:3px;display:inline-block;margin-top:.4rem;}
+
+.tbl{width:100%;border-collapse:collapse;font-size:.82rem;}
+.tbl th{font-family:'JetBrains Mono',monospace;font-size:.6rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left;padding:.42rem .7rem;border-bottom:1px solid var(--border);}
+.tbl td{padding:.52rem .7rem;border-bottom:1px solid rgba(26,30,46,.8);vertical-align:top;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl td:first-child{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--accent3);}
+
+.done-banner{text-align:center;padding:3rem 2rem;border:1px solid rgba(129,140,248,.2);border-radius:10px;background:rgba(129,140,248,.04);margin-top:2rem;}
+.done-banner h3{font-size:1.5rem;font-weight:800;color:var(--accent);margin-bottom:.5rem;}
+.done-banner p{color:var(--muted);font-size:.88rem;line-height:1.8;}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">CI3 · Phase 7</span>
+  <a href="#sql">SQL</a>
+  <a href="#model">Model</a>
+  <a href="#controller">Controller</a>
+  <a href="#kalender">Kalender 1-31</a>
+  <a href="#filter">Filter Bulan/Tahun</a>
+  <a href="#grafik">Grafik Chart.js</a>
+  <a href="#export">Export Laporan</a>
+  <a href="#ringkasan">Ringkasan KPI</a>
+  <a href="#rekomendasi">Rekomendasi</a>
+</nav>
+
+<div class="hero">
+  <div class="phase-tag">▶ Phase 07 · Reporting</div>
+  <h1><em>Laporan, Grafik</em><br>& Kalender Interaktif</h1>
+  <p>Laporan penjualan dengan tampilan kalender 1–31 hari, highlight Sabtu–Minggu warna kuning, filter bulan/tahun, grafik Chart.js, KPI card, export, dan rekomendasi fitur lanjutan.</p>
+</div>
+
+<div class="pb">
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s cur"></div>
+</div>
+
+<div class="container">
+
+<!-- SQL -->
+<div class="section" id="sql">
+  <div class="sec-top">
+    <span class="sec-n">7.1</span>
+    <h2>🗄️ SQL — Tabel Transaksi & Laporan</h2>
+    <span class="badge">MySQL</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl sql">Tambahkan ke db_myapp.sql</div>
+<pre><span class="cm">-- Tabel transaksi penjualan (contoh modul laporan)</span>
+<span class="kw">CREATE TABLE</span> <span class="fn">penjualan</span> (
+  <span class="var">id</span>           INT AUTO_INCREMENT PRIMARY KEY,
+  <span class="var">no_transaksi</span> VARCHAR(30) UNIQUE,
+  <span class="var">user_id</span>      INT,                       <span class="cm">-- kasir yang input</span>
+  <span class="var">customer</span>     VARCHAR(150) DEFAULT <span class="str">'Umum'</span>,
+  <span class="var">total</span>        DECIMAL(14,2) DEFAULT 0,
+  <span class="var">diskon</span>       DECIMAL(14,2) DEFAULT 0,
+  <span class="var">bayar</span>        DECIMAL(14,2) DEFAULT 0,
+  <span class="var">kembalian</span>    DECIMAL(14,2) DEFAULT 0,
+  <span class="var">status</span>       ENUM(<span class="str">'lunas'</span>,<span class="str">'pending'</span>,<span class="str">'batal'</span>) DEFAULT <span class="str">'lunas'</span>,
+  <span class="var">catatan</span>      TEXT,
+  <span class="var">tanggal</span>      DATE NOT NULL,
+  <span class="var">created_at</span>   DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+<span class="kw">CREATE TABLE</span> <span class="fn">penjualan_detail</span> (
+  <span class="var">id</span>           INT AUTO_INCREMENT PRIMARY KEY,
+  <span class="var">penjualan_id</span> INT NOT NULL,
+  <span class="var">produk_id</span>    INT NOT NULL,
+  <span class="var">nama_produk</span>  VARCHAR(200),     <span class="cm">-- snapshot nama saat transaksi</span>
+  <span class="var">harga</span>        DECIMAL(12,2),
+  <span class="var">qty</span>          INT DEFAULT 1,
+  <span class="var">diskon</span>       DECIMAL(12,2) DEFAULT 0,
+  <span class="var">subtotal</span>     DECIMAL(14,2),
+  FOREIGN KEY (<span class="var">penjualan_id</span>) REFERENCES <span class="fn">penjualan</span>(id) ON DELETE CASCADE
+);
+
+<span class="cm">-- View untuk agregasi harian (dipakai laporan kalender)</span>
+<span class="kw">CREATE VIEW</span> <span class="fn">v_penjualan_harian</span> AS
+  <span class="kw">SELECT</span>
+    <span class="var">tanggal</span>,
+    COUNT(*) <span class="kw">AS</span> jumlah_transaksi,
+    SUM(<span class="var">total</span>)  <span class="kw">AS</span> total_omzet,
+    SUM(<span class="var">diskon</span>) <span class="kw">AS</span> total_diskon,
+    SUM(<span class="var">total</span> - <span class="var">diskon</span>) <span class="kw">AS</span> net_omzet
+  <span class="kw">FROM</span> <span class="fn">penjualan</span>
+  <span class="kw">WHERE</span> <span class="var">status</span> = <span class="str">'lunas'</span>
+  <span class="kw">GROUP BY</span> <span class="var">tanggal</span>;
+
+<span class="cm">-- View bulanan</span>
+<span class="kw">CREATE VIEW</span> <span class="fn">v_penjualan_bulanan</span> AS
+  <span class="kw">SELECT</span>
+    YEAR(<span class="var">tanggal</span>)  <span class="kw">AS</span> tahun,
+    MONTH(<span class="var">tanggal</span>) <span class="kw">AS</span> bulan,
+    DATE_FORMAT(<span class="var">tanggal</span>, <span class="str">'%Y-%m'</span>) <span class="kw">AS</span> periode,
+    COUNT(*) <span class="kw">AS</span> jumlah_transaksi,
+    SUM(<span class="var">total</span>) <span class="kw">AS</span> total_omzet,
+    COUNT(DISTINCT <span class="var">customer</span>) <span class="kw">AS</span> jumlah_customer
+  <span class="kw">FROM</span> <span class="fn">penjualan</span>
+  <span class="kw">WHERE</span> <span class="var">status</span> = <span class="str">'lunas'</span>
+  <span class="kw">GROUP BY</span> YEAR(<span class="var">tanggal</span>), MONTH(<span class="var">tanggal</span>);</pre>
+    </div>
+  </div>
+</div>
+
+<!-- MODEL -->
+<div class="section" id="model">
+  <div class="sec-top">
+    <span class="sec-n">7.2</span>
+    <h2>🗃️ Laporan_model.php — Query Semua Laporan</h2>
+    <span class="badge">application/models/</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl php">application/models/Laporan_model.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">Laporan_model</span> <span class="kw">extends</span> CI_Model {
+
+  <span class="cm">/* ══ 1. DATA HARIAN PER BULAN (untuk kalender 1-31) ══
+     Return: array indexed by tanggal 'Y-m-d' => {omzet, trx} */</span>
+  <span class="kw">public function</span> <span class="fn">get_harian</span>(<span class="var">$bulan</span>, <span class="var">$tahun</span>) {
+    <span class="var">$rows</span> = <span class="var">$this</span>->db->query(<span class="str">"
+      SELECT
+        tanggal,
+        COUNT(*)           AS jumlah_trx,
+        COALESCE(SUM(total - diskon), 0) AS omzet,
+        COALESCE(SUM(total),0)    AS gross,
+        COALESCE(SUM(diskon),0)   AS total_diskon
+      FROM penjualan
+      WHERE MONTH(tanggal) = ?
+        AND YEAR(tanggal)  = ?
+        AND status = 'lunas'
+      GROUP BY tanggal
+      ORDER BY tanggal ASC
+    "</span>, [<span class="var">$bulan</span>, <span class="var">$tahun</span>])->result();
+
+    <span class="cm">// Ubah ke array indexed by tanggal</span>
+    <span class="var">$result</span> = [];
+    <span class="kw">foreach</span> (<span class="var">$rows</span> <span class="kw">as</span> <span class="var">$r</span>) {
+      <span class="var">$result</span>[<span class="var">$r</span>->tanggal] = <span class="var">$r</span>;
+    }
+    <span class="kw">return</span> <span class="var">$result</span>;
+  }
+
+  <span class="cm">/* ══ 2. DATA BULANAN PER TAHUN (12 bulan) ══ */</span>
+  <span class="kw">public function</span> <span class="fn">get_bulanan</span>(<span class="var">$tahun</span>) {
+    <span class="kw">return</span> <span class="var">$this</span>->db->query(<span class="str">"
+      SELECT
+        MONTH(tanggal)  AS bulan,
+        MONTHNAME(tanggal) AS nama_bulan,
+        COUNT(*)           AS jumlah_trx,
+        COALESCE(SUM(total - diskon), 0) AS omzet,
+        COUNT(DISTINCT customer)  AS jumlah_customer
+      FROM penjualan
+      WHERE YEAR(tanggal) = ?
+        AND status = 'lunas'
+      GROUP BY MONTH(tanggal)
+      ORDER BY MONTH(tanggal) ASC
+    "</span>, [<span class="var">$tahun</span>])->result();
+  }
+
+  <span class="cm">/* ══ 3. KPI RINGKASAN BULAN INI vs BULAN LALU ══ */</span>
+  <span class="kw">public function</span> <span class="fn">get_kpi</span>(<span class="var">$bulan</span>, <span class="var">$tahun</span>) {
+    <span class="var">$cur</span>  = <span class="var">$this</span>->_summary_bulan(<span class="var">$bulan</span>, <span class="var">$tahun</span>);
+    <span class="var">$prev</span> = <span class="var">$bulan</span> == <span class="num">1</span>
+            ? <span class="var">$this</span>->_summary_bulan(<span class="num">12</span>, <span class="var">$tahun</span> - <span class="num">1</span>)
+            : <span class="var">$this</span>->_summary_bulan(<span class="var">$bulan</span> - <span class="num">1</span>, <span class="var">$tahun</span>);
+
+    <span class="var">$growth</span> = <span class="kw">function</span>(<span class="var">$now</span>, <span class="var">$before</span>) {
+      <span class="kw">if</span> (<span class="var">$before</span> == <span class="num">0</span>) <span class="kw">return</span> <span class="var">$now</span> > <span class="num">0</span> ? <span class="num">100</span> : <span class="num">0</span>;
+      <span class="kw">return</span> round(((<span class="var">$now</span> - <span class="var">$before</span>) / <span class="var">$before</span>) * <span class="num">100</span>, <span class="num">1</span>);
+    };
+
+    <span class="kw">return</span> [
+      <span class="str">'omzet'</span>          => <span class="var">$cur</span>->omzet,
+      <span class="str">'omzet_prev'</span>     => <span class="var">$prev</span>->omzet,
+      <span class="str">'omzet_growth'</span>   => <span class="var">$growth</span>(<span class="var">$cur</span>->omzet, <span class="var">$prev</span>->omzet),
+      <span class="str">'trx'</span>            => <span class="var">$cur</span>->jumlah_trx,
+      <span class="str">'trx_prev'</span>       => <span class="var">$prev</span>->jumlah_trx,
+      <span class="str">'trx_growth'</span>     => <span class="var">$growth</span>(<span class="var">$cur</span>->jumlah_trx, <span class="var">$prev</span>->jumlah_trx),
+      <span class="str">'avg_trx'</span>        => <span class="var">$cur</span>->jumlah_trx > <span class="num">0</span> ? round(<span class="var">$cur</span>->omzet / <span class="var">$cur</span>->jumlah_trx) : <span class="num">0</span>,
+      <span class="str">'hari_aktif'</span>     => <span class="var">$cur</span>->hari_aktif,
+      <span class="str">'hari_terbaik'</span>   => <span class="var">$this</span>->_hari_terbaik(<span class="var">$bulan</span>, <span class="var">$tahun</span>),
+      <span class="str">'produk_terlaris'</span>=> <span class="var">$this</span>->_produk_terlaris(<span class="var">$bulan</span>, <span class="var">$tahun</span>),
+    ];
+  }
+
+  <span class="kw">private function</span> <span class="fn">_summary_bulan</span>(<span class="var">$bulan</span>, <span class="var">$tahun</span>) {
+    <span class="kw">return</span> <span class="var">$this</span>->db->query(<span class="str">"
+      SELECT
+        COALESCE(SUM(total - diskon), 0) AS omzet,
+        COUNT(*) AS jumlah_trx,
+        COUNT(DISTINCT tanggal) AS hari_aktif
+      FROM penjualan
+      WHERE MONTH(tanggal)=? AND YEAR(tanggal)=? AND status='lunas'
+    "</span>, [<span class="var">$bulan</span>, <span class="var">$tahun</span>])->row();
+  }
+
+  <span class="kw">private function</span> <span class="fn">_hari_terbaik</span>(<span class="var">$bulan</span>, <span class="var">$tahun</span>) {
+    <span class="kw">return</span> <span class="var">$this</span>->db->query(<span class="str">"
+      SELECT tanggal, SUM(total-diskon) AS omzet
+      FROM penjualan
+      WHERE MONTH(tanggal)=? AND YEAR(tanggal)=? AND status='lunas'
+      GROUP BY tanggal ORDER BY omzet DESC LIMIT 1
+    "</span>, [<span class="var">$bulan</span>, <span class="var">$tahun</span>])->row();
+  }
+
+  <span class="kw">private function</span> <span class="fn">_produk_terlaris</span>(<span class="var">$bulan</span>, <span class="var">$tahun</span>) {
+    <span class="kw">return</span> <span class="var">$this</span>->db->query(<span class="str">"
+      SELECT pd.nama_produk, SUM(pd.qty) AS total_qty, SUM(pd.subtotal) AS total_nilai
+      FROM penjualan_detail pd
+      JOIN penjualan p ON p.id = pd.penjualan_id
+      WHERE MONTH(p.tanggal)=? AND YEAR(p.tanggal)=? AND p.status='lunas'
+      GROUP BY pd.produk_id ORDER BY total_qty DESC LIMIT 5
+    "</span>, [<span class="var">$bulan</span>, <span class="var">$tahun</span>])->result();
+  }
+
+  <span class="cm">/* ══ 4. DATA UNTUK GRAFIK BULANAN (12 bulan) ══ */</span>
+  <span class="kw">public function</span> <span class="fn">get_chart_bulanan</span>(<span class="var">$tahun</span>) {
+    <span class="var">$raw</span> = <span class="var">$this</span>->get_bulanan(<span class="var">$tahun</span>);
+    <span class="var">$data</span> = array_fill(<span class="num">1</span>, <span class="num">12</span>, <span class="num">0</span>);
+    <span class="var">$trx</span>  = array_fill(<span class="num">1</span>, <span class="num">12</span>, <span class="num">0</span>);
+    <span class="kw">foreach</span> (<span class="var">$raw</span> <span class="kw">as</span> <span class="var">$r</span>) {
+      <span class="var">$data</span>[(int)<span class="var">$r</span>->bulan] = (float)<span class="var">$r</span>->omzet;
+      <span class="var">$trx</span>[(int)<span class="var">$r</span>->bulan]  = (int)<span class="var">$r</span>->jumlah_trx;
+    }
+    <span class="kw">return</span> [<span class="str">'omzet'</span>=><span class="var">$data</span>, <span class="str">'trx'</span>=><span class="var">$trx</span>];
+  }
+
+  <span class="cm">/* ══ 5. TOP PRODUK PER PERIODE ══ */</span>
+  <span class="kw">public function</span> <span class="fn">get_top_produk</span>(<span class="var">$bulan</span>, <span class="var">$tahun</span>, <span class="var">$limit</span> = <span class="num">10</span>) {
+    <span class="kw">return</span> <span class="var">$this</span>->db->query(<span class="str">"
+      SELECT pd.nama_produk, p2.kode,
+             SUM(pd.qty)      AS total_qty,
+             SUM(pd.subtotal) AS total_nilai,
+             COUNT(DISTINCT pd.penjualan_id) AS frekuensi
+      FROM penjualan_detail pd
+      JOIN penjualan p  ON p.id = pd.penjualan_id
+      JOIN produk p2    ON p2.id = pd.produk_id
+      WHERE MONTH(p.tanggal) = ? AND YEAR(p.tanggal) = ? AND p.status='lunas'
+      GROUP BY pd.produk_id
+      ORDER BY total_qty DESC
+      LIMIT ?
+    "</span>, [<span class="var">$bulan</span>, <span class="var">$tahun</span>, <span class="var">$limit</span>])->result();
+  }
+
+  <span class="cm">/* ══ 6. RENTANG TANGGAL CUSTOM ══ */</span>
+  <span class="kw">public function</span> <span class="fn">get_by_range</span>(<span class="var">$dari</span>, <span class="var">$sampai</span>) {
+    <span class="kw">return</span> <span class="var">$this</span>->db->query(<span class="str">"
+      SELECT p.*,
+             u.name AS kasir
+      FROM penjualan p
+      LEFT JOIN users u ON u.id = p.user_id
+      WHERE p.tanggal BETWEEN ? AND ?
+        AND p.status = 'lunas'
+      ORDER BY p.tanggal DESC, p.id DESC
+    "</span>, [<span class="var">$dari</span>, <span class="var">$sampai</span>])->result();
+  }
+
+  <span class="cm">/* ══ 7. DAFTAR TAHUN TERSEDIA ══ */</span>
+  <span class="kw">public function</span> <span class="fn">get_tahun_list</span>() {
+    <span class="var">$rows</span> = <span class="var">$this</span>->db->query(<span class="str">"
+      SELECT DISTINCT YEAR(tanggal) AS tahun
+      FROM penjualan ORDER BY tahun DESC
+    "</span>)->result();
+    <span class="kw">return</span> array_column((array)<span class="var">$rows</span>, <span class="str">'tahun'</span>);
+  }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- CONTROLLER -->
+<div class="section" id="controller">
+  <div class="sec-top">
+    <span class="sec-n">7.3</span>
+    <h2>🎮 Laporan Controller</h2>
+    <span class="badge">application/controllers/Laporan.php</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl php">application/controllers/Laporan.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">Laporan</span> <span class="kw">extends</span> MY_Controller {
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="kw">parent</span>::__construct();
+    <span class="var">$this</span>->load->model(<span class="str">'Laporan_model'</span>);
+  }
+
+  <span class="cm">/* ══ HALAMAN UTAMA LAPORAN — Kalender 1-31 ══ */</span>
+  <span class="kw">public function</span> <span class="fn">index</span>() {
+    <span class="cm">// Ambil filter bulan & tahun dari GET, default bulan/tahun ini</span>
+    <span class="var">$bulan</span> = (int)(<span class="var">$this</span>->input->get(<span class="str">'bulan'</span>) ?: date(<span class="str">'n'</span>));
+    <span class="var">$tahun</span> = (int)(<span class="var">$this</span>->input->get(<span class="str">'tahun'</span>) ?: date(<span class="str">'Y'</span>));
+
+    <span class="cm">// Validasi</span>
+    <span class="var">$bulan</span> = max(<span class="num">1</span>, min(<span class="num">12</span>, <span class="var">$bulan</span>));
+    <span class="var">$tahun</span> = max(<span class="num">2020</span>, min(date(<span class="str">'Y'</span>) + <span class="num">1</span>, <span class="var">$tahun</span>));
+
+    <span class="cm">// Generate daftar hari dalam bulan ini</span>
+    <span class="var">$jumlah_hari</span> = cal_days_in_month(CAL_GREGORIAN, <span class="var">$bulan</span>, <span class="var">$tahun</span>);
+    <span class="var">$hari_mulai</span>  = date(<span class="str">'N'</span>, mktime(<span class="num">0</span>,<span class="num">0</span>,<span class="num">0</span>, <span class="var">$bulan</span>, <span class="num">1</span>, <span class="var">$tahun</span>)); <span class="cm">// 1=Sen, 7=Min</span>
+
+    <span class="var">$data_harian</span> = <span class="var">$this</span>->Laporan_model->get_harian(<span class="var">$bulan</span>, <span class="var">$tahun</span>);
+    <span class="var">$kpi</span>         = <span class="var">$this</span>->Laporan_model->get_kpi(<span class="var">$bulan</span>, <span class="var">$tahun</span>);
+    <span class="var">$tahun_list</span>  = <span class="var">$this</span>->Laporan_model->get_tahun_list();
+    <span class="kw">if</span> (!in_array(<span class="var">$tahun</span>, <span class="var">$tahun_list</span>)) <span class="var">$tahun_list</span>[] = <span class="var">$tahun</span>;
+    rsort(<span class="var">$tahun_list</span>);
+
+    <span class="var">$this</span>-><span class="fn">render</span>(<span class="str">'laporan/index'</span>, [
+      <span class="str">'page_title'</span>  => <span class="str">'Laporan Penjualan'</span>,
+      <span class="str">'bulan'</span>       => <span class="var">$bulan</span>,
+      <span class="str">'tahun'</span>       => <span class="var">$tahun</span>,
+      <span class="str">'jumlah_hari'</span> => <span class="var">$jumlah_hari</span>,
+      <span class="str">'hari_mulai'</span>  => <span class="var">$hari_mulai</span>,
+      <span class="str">'data_harian'</span> => <span class="var">$data_harian</span>,
+      <span class="str">'kpi'</span>         => <span class="var">$kpi</span>,
+      <span class="str">'tahun_list'</span>  => <span class="var">$tahun_list</span>,
+      <span class="str">'nama_bulan'</span>  => <span class="var">$this</span>-><span class="fn">_nama_bulan</span>(<span class="var">$bulan</span>),
+      <span class="str">'extra_js'</span>    => <span class="str">'&lt;script src="'</span>.base_url(<span class="str">'assets/js/laporan.js'</span>).<span class="str">'"&gt;&lt;/script&gt;'</span>,
+    ]);
+  }
+
+  <span class="cm">/* ══ AJAX: Data chart bulanan (untuk grafik 12 bulan) ══ */</span>
+  <span class="kw">public function</span> <span class="fn">chart_bulanan</span>() {
+    <span class="var">$tahun</span> = (int)(<span class="var">$this</span>->input->get(<span class="str">'tahun'</span>) ?: date(<span class="str">'Y'</span>));
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>(<span class="var">$this</span>->Laporan_model->get_chart_bulanan(<span class="var">$tahun</span>));
+  }
+
+  <span class="cm">/* ══ AJAX: Data chart harian (untuk grafik mini per bulan) ══ */</span>
+  <span class="kw">public function</span> <span class="fn">chart_harian</span>() {
+    <span class="var">$bulan</span> = (int)<span class="var">$this</span>->input->get(<span class="str">'bulan'</span>);
+    <span class="var">$tahun</span> = (int)<span class="var">$this</span>->input->get(<span class="str">'tahun'</span>);
+    <span class="var">$data</span>  = <span class="var">$this</span>->Laporan_model->get_harian(<span class="var">$bulan</span>, <span class="var">$tahun</span>);
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>(array_values((array)<span class="var">$data</span>));
+  }
+
+  <span class="cm">/* ══ Export Excel Laporan Bulanan ══ */</span>
+  <span class="kw">public function</span> <span class="fn">export_excel</span>() {
+    <span class="var">$bulan</span>  = (int)(<span class="var">$this</span>->input->get(<span class="str">'bulan'</span>) ?: date(<span class="str">'n'</span>));
+    <span class="var">$tahun</span>  = (int)(<span class="var">$this</span>->input->get(<span class="str">'tahun'</span>) ?: date(<span class="str">'Y'</span>));
+    <span class="var">$dari</span>   = <span class="var">$tahun</span>.<span class="str">'-'</span>.str_pad(<span class="var">$bulan</span>,<span class="num">2</span>,<span class="str">'0'</span>,STR_PAD_LEFT).<span class="str">'-01'</span>;
+    <span class="var">$sampai</span> = date(<span class="str">'Y-m-t'</span>, strtotime(<span class="var">$dari</span>));
+    <span class="var">$data</span>   = <span class="var">$this</span>->Laporan_model->get_by_range(<span class="var">$dari</span>, <span class="var">$sampai</span>);
+
+    <span class="var">$this</span>->load->library(<span class="str">'Excel_export'</span>);
+    <span class="var">$this</span>->excel_export
+      -><span class="fn">set_title</span>(<span class="str">'Laporan Penjualan '</span>.<span class="var">$this</span>-><span class="fn">_nama_bulan</span>(<span class="var">$bulan</span>).<span class="str">' '</span>.<span class="var">$tahun</span>, <span class="num">6</span>)
+      -><span class="fn">set_header</span>([<span class="str">'No'</span>,<span class="str">'Tanggal'</span>,<span class="str">'No Transaksi'</span>,<span class="str">'Customer'</span>,<span class="str">'Kasir'</span>,<span class="str">'Total'</span>])
+      -><span class="fn">add_rows</span>(<span class="var">$data</span>, [
+        <span class="kw">fn</span>(<span class="var">$r</span>,<span class="var">$i</span>) => <span class="var">$i</span>+<span class="num">1</span>,
+        <span class="kw">fn</span>(<span class="var">$r</span>)    => date(<span class="str">'d/m/Y'</span>, strtotime(<span class="var">$r</span>->tanggal)),
+        <span class="str">'no_transaksi'</span>,
+        <span class="str">'customer'</span>,
+        <span class="str">'kasir'</span>,
+        <span class="kw">fn</span>(<span class="var">$r</span>)    => (float)(<span class="var">$r</span>->total - <span class="var">$r</span>->diskon),
+      ])
+      -><span class="fn">download</span>(<span class="str">'laporan_penjualan_'</span>.<span class="var">$bulan</span>.<span class="str">'_'</span>.<span class="var">$tahun</span>);
+  }
+
+  <span class="kw">private function</span> <span class="fn">_nama_bulan</span>(<span class="var">$n</span>) {
+    <span class="kw">return</span> [<span class="str">''</span>,<span class="str">'Januari'</span>,<span class="str">'Februari'</span>,<span class="str">'Maret'</span>,<span class="str">'April'</span>,<span class="str">'Mei'</span>,<span class="str">'Juni'</span>,
+            <span class="str">'Juli'</span>,<span class="str">'Agustus'</span>,<span class="str">'September'</span>,<span class="str">'Oktober'</span>,<span class="str">'November'</span>,<span class="str">'Desember'</span>][(int)<span class="var">$n</span>];
+  }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- KALENDER VIEW -->
+<div class="section" id="kalender">
+  <div class="sec-top">
+    <span class="sec-n">7.4</span>
+    <h2>📅 View Kalender 1–31 + Sabtu/Minggu Kuning</h2>
+    <span class="badge">views/laporan/index.php</span>
+  </div>
+  <div class="sec-body">
+
+    <!-- Demo kalender -->
+    <div class="info-box tip">
+      <span class="icon">👁️</span>
+      <div>Preview tampilan kalender: sel <span style="color:var(--accent5)">kuning</span> = Sabtu &amp; Minggu, sel <span style="color:var(--accent)">ungu</span> = hari ini, angka hijau = omzet tinggi, merah = rendah.</div>
+    </div>
+    <div class="cal-wrap">
+      <table class="cal-table">
+        <thead><tr>
+          <th>Sen</th><th>Sel</th><th>Rab</th><th>Kam</th><th>Jum</th>
+          <th class="weekend">Sab</th><th class="weekend">Min</th>
+        </tr></thead>
+        <tbody>
+          <tr>
+            <td><div class="day-num">1</div><div class="day-val">Rp 2,3jt</div><div class="day-trx">12 trx</div><span class="day-badge badge-high">▲ Tinggi</span></td>
+            <td><div class="day-num">2</div><div class="day-val">Rp 1,8jt</div><div class="day-trx">9 trx</div></td>
+            <td><div class="day-num">3</div><div class="day-val">Rp 0,9jt</div><div class="day-trx">5 trx</div><span class="day-badge badge-low">▼ Rendah</span></td>
+            <td><div class="day-num">4</div><div class="day-val">Rp 1,5jt</div><div class="day-trx">8 trx</div></td>
+            <td><div class="day-num">5</div><div class="day-val">Rp 3,1jt</div><div class="day-trx">15 trx</div><span class="day-badge badge-high">▲ Tinggi</span></td>
+            <td class="weekend"><div class="day-num">6</div><div class="day-val">Rp 4,2jt</div><div class="day-trx">21 trx</div><span class="day-badge badge-high">▲ Tinggi</span></td>
+            <td class="weekend"><div class="day-num">7</div><div class="day-val">Rp 3,8jt</div><div class="day-trx">18 trx</div></td>
+          </tr>
+          <tr>
+            <td><div class="day-num">8</div><div class="day-val">Rp 1,2jt</div><div class="day-trx">6 trx</div></td>
+            <td class="today"><div class="day-num">9 ★</div><div class="day-val">Rp 2,7jt</div><div class="day-trx">13 trx</div></td>
+            <td><div class="day-num">10</div><div class="day-val">Rp 1,4jt</div><div class="day-trx">7 trx</div></td>
+            <td><div class="day-num">11</div><div class="day-val">—</div><div class="day-trx">0 trx</div><span class="day-badge badge-zero">Tutup</span></td>
+            <td><div class="day-num">12</div><div class="day-val">Rp 2,1jt</div><div class="day-trx">11 trx</div></td>
+            <td class="weekend"><div class="day-num">13</div><div class="day-val">Rp 5,0jt</div><div class="day-trx">25 trx</div><span class="day-badge badge-high">▲ Tinggi</span></td>
+            <td class="weekend"><div class="day-num">14</div><div class="day-val">Rp 4,5jt</div><div class="day-trx">22 trx</div></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="file-block" style="margin-top:1rem">
+      <div class="file-lbl html">application/views/laporan/index.php — Bagian Kalender</div>
+<pre><span class="cm">&lt;?php
+// ── Hitung rata-rata omzet untuk badge high/low ──
+$total_omzet = array_sum(array_column((array)$data_harian, 'omzet'));
+$avg_omzet   = count($data_harian) > 0 ? $total_omzet / count($data_harian) : 0;
+
+// Nama hari: 1=Senin ... 7=Minggu
+$nama_hari = ['','Sen','Sel','Rab','Kam','Jum','Sab','Min'];
+$today     = date('Y-m-d');
+?&gt;</span>
+
+<span class="tag">&lt;div class="card"&gt;
+  &lt;div class="card-header d-flex justify-content-between align-items-center"&gt;
+    &lt;h3 class="card-title"&gt;
+      &lt;i class="fas fa-calendar-alt mr-2"&gt;&lt;/i&gt;
+      Laporan Harian — </span><span class="cm">&lt;?= $nama_bulan ?&gt;</span><span class="tag"> </span><span class="cm">&lt;?= $tahun ?&gt;</span>
+    <span class="tag">&lt;/h3&gt;
+  &lt;/div&gt;
+  &lt;div class="card-body p-0"&gt;
+    &lt;div class="table-responsive"&gt;
+      &lt;table class="table table-bordered mb-0" id="tblKalender"&gt;
+        &lt;thead class="thead-light"&gt;
+          &lt;tr&gt;</span>
+          <span class="cm">&lt;?php foreach (['Sen','Sel','Rab','Kam','Jum'] as $h): ?&gt;</span>
+          <span class="tag">  &lt;th class="text-center"&gt;</span><span class="cm">&lt;?= $h ?&gt;</span><span class="tag">&lt;/th&gt;</span>
+          <span class="cm">&lt;?php endforeach; ?&gt;</span>
+          <span class="tag">  &lt;th class="text-center weekend-header"
+               style="background:#fffbeb;color:#92400e;"&gt;Sab&lt;/th&gt;
+            &lt;th class="text-center weekend-header"
+               style="background:#fffbeb;color:#92400e;"&gt;Min&lt;/th&gt;
+          &lt;/tr&gt;
+        &lt;/thead&gt;
+        &lt;tbody&gt;</span>
+        <span class="cm">&lt;?php
+          $day   = 1;
+          $col   = $hari_mulai; // posisi mulai (1=Sen)
+          $isEnd = false;
+
+          while (!$isEnd):
+            echo '&lt;tr&gt;';
+            for ($c = 1; $c &lt;= 7; $c++):
+              // Hari kosong sebelum tanggal 1
+              if (($day == 1 && $c &lt; $col) || $day > $jumlah_hari):
+                $class = ($c >= 6) ? 'weekend-day' : '';
+                echo '&lt;td class="'.$class.'"&gt;&lt;/td&gt;';
+                if ($day > $jumlah_hari && $c == 7) $isEnd = true;
+                continue;
+              endif;
+
+              // Tanggal aktif
+              $tgl_str  = $tahun.'-'.str_pad($bulan,2,'0',STR_PAD_LEFT).'-'.str_pad($day,2,'0',STR_PAD_LEFT);
+              $is_weekend = ($c >= 6);
+              $is_today   = ($tgl_str === $today);
+              $d_data     = $data_harian[$tgl_str] ?? null;
+              $omzet      = $d_data ? (float)$d_data->omzet : 0;
+              $trx        = $d_data ? (int)$d_data->jumlah_trx : 0;
+
+              // Tentukan badge
+              $badge = '';
+              if ($d_data && $omzet > $avg_omzet * 1.3)
+                $badge = '&lt;span class="badge badge-success badge-sm"&gt;▲ Tinggi&lt;/span&gt;';
+              elseif ($d_data && $omzet &lt; $avg_omzet * 0.5 && $omzet > 0)
+                $badge = '&lt;span class="badge badge-danger badge-sm"&gt;▼ Rendah&lt;/span&gt;';
+              elseif (!$d_data || $trx === 0)
+                $badge = '&lt;span class="badge badge-secondary badge-sm"&gt;—&lt;/span&gt;';
+
+              // CSS classes
+              $td_style = '';
+              if ($is_weekend) $td_style .= 'background:#fffbeb;border-color:#fde68a;';
+              if ($is_today)   $td_style .= 'background:#ede9fe;border-color:#a78bfa;border-width:2px;';
+
+              echo '&lt;td style="'.$td_style.' vertical-align:top; min-width:90px; cursor:pointer;"
+                       onclick="showDayDetail(\''.$tgl_str.'\')"&gt;';
+              echo '&lt;div class="d-flex justify-content-between align-items-start"&gt;';
+              echo '  &lt;span class="font-weight-bold '.($is_today ? 'text-purple' : ($is_weekend ? 'text-warning-dark' : 'text-muted')).'" style="font-size:.75rem"&gt;'.$day.($is_today ? ' ★' : '').'&lt;/span&gt;';
+              echo '  '.$badge;
+              echo '&lt;/div&gt;';
+
+              if ($trx > 0):
+                echo '&lt;div class="font-weight-bold mt-1" style="font-size:.8rem"&gt;'.rupiah($omzet).'&lt;/div&gt;';
+                echo '&lt;div class="text-muted" style="font-size:.7rem"&gt;'.$trx.' transaksi&lt;/div&gt;';
+              else:
+                echo '&lt;div class="text-muted mt-1" style="font-size:.75rem"&gt;Tidak ada transaksi&lt;/div&gt;';
+              endif;
+
+              echo '&lt;/td&gt;';
+              $day++;
+            endfor;
+            echo '&lt;/tr&gt;';
+            if ($day > $jumlah_hari) $isEnd = true;
+          endwhile;
+        ?&gt;</span>
+        <span class="tag">&lt;/tbody&gt;
+      &lt;/table&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- Modal detail per hari --&gt;
+&lt;div class="modal fade" id="modalDayDetail"&gt;
+  &lt;div class="modal-dialog modal-lg"&gt;
+    &lt;div class="modal-content"&gt;
+      &lt;div class="modal-header"&gt;
+        &lt;h5 class="modal-title" id="modalDayTitle"&gt;Detail Transaksi&lt;/h5&gt;
+        &lt;button type="button" class="close" data-dismiss="modal"&gt;&amp;times;&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class="modal-body" id="modalDayBody"&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- FILTER -->
+<div class="section" id="filter">
+  <div class="sec-top">
+    <span class="sec-n">7.5</span>
+    <h2>🔽 Filter Bulan &amp; Tahun</h2>
+    <span class="badge">View · JS</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl html">Form Filter di atas kalender</div>
+<pre><span class="tag">&lt;div class="card card-outline card-secondary mb-3"&gt;
+  &lt;div class="card-body py-2"&gt;
+    &lt;form method="GET" action="</span><span class="cm">&lt;?= site_url('laporan') ?&gt;</span><span class="tag">" class="form-inline"&gt;
+
+      &lt;!-- Pilih Bulan --&gt;
+      &lt;div class="form-group mr-3"&gt;
+        &lt;label class="mr-2"&gt;&lt;i class="fas fa-calendar mr-1"&gt;&lt;/i&gt;Bulan:&lt;/label&gt;
+        &lt;select name="bulan" class="form-control form-control-sm"&gt;</span>
+          <span class="cm">&lt;?php
+          $bulan_list = ['','Januari','Februari','Maret','April','Mei','Juni',
+                         'Juli','Agustus','September','Oktober','November','Desember'];
+          for ($b = 1; $b &lt;= 12; $b++):
+          ?&gt;</span>
+          <span class="tag">&lt;option value="</span><span class="cm">&lt;?= $b ?&gt;</span><span class="tag">" </span><span class="cm">&lt;?= $b==$bulan ? 'selected':'' ?&gt;</span><span class="tag">&gt;
+            </span><span class="cm">&lt;?= $bulan_list[$b] ?&gt;</span>
+          <span class="tag">&lt;/option&gt;</span>
+          <span class="cm">&lt;?php endfor; ?&gt;</span>
+        <span class="tag">&lt;/select&gt;
+      &lt;/div&gt;
+
+      &lt;!-- Pilih Tahun --&gt;
+      &lt;div class="form-group mr-3"&gt;
+        &lt;label class="mr-2"&gt;&lt;i class="fas fa-calendar-alt mr-1"&gt;&lt;/i&gt;Tahun:&lt;/label&gt;
+        &lt;select name="tahun" class="form-control form-control-sm"&gt;</span>
+          <span class="cm">&lt;?php foreach ($tahun_list as $t): ?&gt;</span>
+          <span class="tag">&lt;option value="</span><span class="cm">&lt;?= $t ?&gt;</span><span class="tag">" </span><span class="cm">&lt;?= $t==$tahun ? 'selected':'' ?&gt;</span><span class="tag">&gt;</span><span class="cm">&lt;?= $t ?&gt;</span><span class="tag">&lt;/option&gt;
+          </span><span class="cm">&lt;?php endforeach; ?&gt;</span>
+        <span class="tag">&lt;/select&gt;
+      &lt;/div&gt;
+
+      &lt;button type="submit" class="btn btn-primary btn-sm mr-2"&gt;
+        &lt;i class="fas fa-search"&gt;&lt;/i&gt; Tampilkan
+      &lt;/button&gt;
+
+      &lt;!-- Navigasi bulan sebelum/sesudah --&gt;
+      &lt;a href="</span><span class="cm">&lt;?= site_url('laporan?bulan='.($bulan==1?12:$bulan-1).'&tahun='.($bulan==1?$tahun-1:$tahun)) ?&gt;</span><span class="tag">"
+         class="btn btn-outline-secondary btn-sm mr-1"&gt;
+        &lt;i class="fas fa-chevron-left"&gt;&lt;/i&gt;
+      &lt;/a&gt;
+      &lt;a href="</span><span class="cm">&lt;?= site_url('laporan?bulan='.($bulan==12?1:$bulan+1).'&tahun='.($bulan==12?$tahun+1:$tahun)) ?&gt;</span><span class="tag">"
+         class="btn btn-outline-secondary btn-sm mr-3"&gt;
+        &lt;i class="fas fa-chevron-right"&gt;&lt;/i&gt;
+      &lt;/a&gt;
+
+      &lt;!-- Export --&gt;
+      &lt;a href="</span><span class="cm">&lt;?= site_url('laporan/export_excel?bulan='.$bulan.'&tahun='.$tahun) ?&gt;</span><span class="tag">"
+         class="btn btn-success btn-sm"&gt;
+        &lt;i class="fas fa-file-excel"&gt;&lt;/i&gt; Export Excel
+      &lt;/a&gt;
+
+    &lt;/form&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- GRAFIK -->
+<div class="section" id="grafik">
+  <div class="sec-top">
+    <span class="sec-n">7.6</span>
+    <h2>📊 Grafik Chart.js — Omzet &amp; Transaksi</h2>
+    <span class="badge">assets/js/laporan.js</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl html">Placeholder grafik di view</div>
+<pre><span class="tag">&lt;div class="row"&gt;
+  &lt;!-- Grafik omzet 12 bulan --&gt;
+  &lt;div class="col-md-8"&gt;
+    &lt;div class="card"&gt;
+      &lt;div class="card-header d-flex justify-content-between"&gt;
+        &lt;h3 class="card-title"&gt;Tren Omzet </span><span class="cm">&lt;?= $tahun ?&gt;</span><span class="tag">&lt;/h3&gt;
+        &lt;select id="filterTahunChart" class="form-control form-control-sm" style="width:100px"&gt;</span>
+          <span class="cm">&lt;?php foreach ($tahun_list as $t): ?&gt;</span>
+          <span class="tag">&lt;option value="</span><span class="cm">&lt;?= $t ?&gt;</span><span class="tag">" </span><span class="cm">&lt;?= $t==$tahun ? 'selected':'' ?&gt;</span><span class="tag">&gt;</span><span class="cm">&lt;?= $t ?&gt;</span><span class="tag">&lt;/option&gt;
+          </span><span class="cm">&lt;?php endforeach; ?&gt;</span>
+        <span class="tag">&lt;/select&gt;
+      &lt;/div&gt;
+      &lt;div class="card-body"&gt;
+        &lt;canvas id="chartOmzet" height="80"&gt;&lt;/canvas&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;!-- Grafik donut transaksi per hari (Sabtu vs Weekday) --&gt;
+  &lt;div class="col-md-4"&gt;
+    &lt;div class="card"&gt;
+      &lt;div class="card-header"&gt;
+        &lt;h3 class="card-title"&gt;Weekday vs Weekend&lt;/h3&gt;
+      &lt;/div&gt;
+      &lt;div class="card-body"&gt;
+        &lt;canvas id="chartWeekend" height="160"&gt;&lt;/canvas&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- Grafik harian dalam bulan --&gt;
+&lt;div class="card"&gt;
+  &lt;div class="card-header"&gt;
+    &lt;h3 class="card-title"&gt;Omzet Harian — </span><span class="cm">&lt;?= $nama_bulan.' '.$tahun ?&gt;</span><span class="tag">&lt;/h3&gt;
+  &lt;/div&gt;
+  &lt;div class="card-body"&gt;
+    &lt;canvas id="chartHarian" height="60"&gt;&lt;/canvas&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</span></pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl js">assets/js/laporan.js — Semua Grafik + Interaksi <span class="b-g">BARU</span></div>
+<pre><span class="kw">var</span> chartOmzet, chartHarian, chartWeekend;
+<span class="kw">var</span> BULAN_AKTIF = <span class="cm">&lt;?= $bulan ?&gt;</span>;
+<span class="kw">var</span> TAHUN_AKTIF = <span class="cm">&lt;?= $tahun ?&gt;</span>;
+
+<span class="kw">var</span> NAMA_BULAN = [<span class="str">''</span>,<span class="str">'Jan'</span>,<span class="str">'Feb'</span>,<span class="str">'Mar'</span>,<span class="str">'Apr'</span>,<span class="str">'Mei'</span>,<span class="str">'Jun'</span>,
+                   <span class="str">'Jul'</span>,<span class="str">'Agu'</span>,<span class="str">'Sep'</span>,<span class="str">'Okt'</span>,<span class="str">'Nov'</span>,<span class="str">'Des'</span>];
+
+$(<span class="kw">function</span>() {
+  <span class="fn">initChartBulanan</span>(TAHUN_AKTIF);
+  <span class="fn">initChartHarian</span>(BULAN_AKTIF, TAHUN_AKTIF);
+  <span class="fn">initChartWeekend</span>();
+
+  <span class="cm">/* Ganti tahun chart tanpa reload halaman */</span>
+  $(<span class="str">'#filterTahunChart'</span>).on(<span class="str">'change'</span>, <span class="kw">function</span>() {
+    <span class="fn">initChartBulanan</span>($(<span class="kw">this</span>).val());
+  });
+});
+
+<span class="cm">/* ── Grafik Omzet 12 Bulan ── */</span>
+<span class="kw">function</span> <span class="fn">initChartBulanan</span>(tahun) {
+  $.getJSON(BASE_URL + <span class="str">'laporan/chart_bulanan?tahun='</span> + tahun, <span class="kw">function</span>(res) {
+    <span class="kw">const</span> labels  = NAMA_BULAN.slice(<span class="num">1</span>);
+    <span class="kw">const</span> omzet   = Object.values(res.omzet);
+    <span class="kw">const</span> trx     = Object.values(res.trx);
+
+    <span class="kw">if</span> (chartOmzet) chartOmzet.destroy();
+    chartOmzet = <span class="kw">new</span> Chart($(<span class="str">'#chartOmzet'</span>)[<span class="num">0</span>], {
+      type: <span class="str">'bar'</span>,
+      data: {
+        labels,
+        datasets: [
+          {
+            label: <span class="str">'Omzet (Rp)'</span>,
+            data: omzet,
+            backgroundColor: omzet.map(<span class="kw">function</span>(v, i) {
+              <span class="cm">// Sabtu=5 (index 5), Minggu=6 hari tidak terlihat di bulanan
+              // Tapi bar tertinggi diberi warna berbeda</span>
+              <span class="kw">const</span> max = Math.max(...omzet);
+              <span class="kw">return</span> v === max ? <span class="str">'rgba(99,102,241,0.85)'</span> : <span class="str">'rgba(99,102,241,0.45)'</span>;
+            }),
+            borderColor: <span class="str">'rgba(99,102,241,1)'</span>,
+            borderWidth: <span class="num">1</span>,
+            yAxisID: <span class="str">'y'</span>,
+          },
+          {
+            label: <span class="str">'Transaksi'</span>,
+            data: trx,
+            type: <span class="str">'line'</span>,
+            borderColor: <span class="str">'rgba(52,211,153,1)'</span>,
+            backgroundColor: <span class="str">'rgba(52,211,153,0.1)'</span>,
+            tension: <span class="num">0.4</span>,
+            fill: <span class="kw">true</span>,
+            yAxisID: <span class="str">'y1'</span>,
+          }
+        ]
+      },
+      options: {
+        responsive: <span class="kw">true</span>,
+        interaction: { mode: <span class="str">'index'</span>, intersect: <span class="kw">false</span> },
+        plugins: {
+          tooltip: {
+            callbacks: {
+              label: <span class="kw">function</span>(ctx) {
+                <span class="kw">if</span> (ctx.datasetIndex === <span class="num">0</span>) <span class="kw">return</span> <span class="str">' Omzet: '</span> + formatRp(ctx.raw);
+                <span class="kw">return</span> <span class="str">' Transaksi: '</span> + ctx.raw;
+              }
+            }
+          }
+        },
+        scales: {
+          y:  { position: <span class="str">'left'</span>,  ticks: { callback: (v) => <span class="str">'Rp '</span>+(v/1000000).toFixed(<span class="num">1</span>)+<span class="str">'jt'</span> } },
+          y1: { position: <span class="str">'right'</span>, grid: { drawOnChartArea: <span class="kw">false</span> } },
+        }
+      }
+    });
+  });
+}
+
+<span class="cm">/* ── Grafik Omzet Harian per Bulan (bar) dengan highlight weekend ── */</span>
+<span class="kw">function</span> <span class="fn">initChartHarian</span>(bulan, tahun) {
+  $.getJSON(BASE_URL + <span class="str">'laporan/chart_harian?bulan='</span>+bulan+<span class="str">'&tahun='</span>+tahun, <span class="kw">function</span>(res) {
+    <span class="kw">if</span> (chartHarian) chartHarian.destroy();
+    <span class="kw">const</span> labels  = res.map(<span class="kw">function</span>(r) { <span class="kw">return</span> r.tanggal.slice(<span class="num">-2</span>); });
+    <span class="kw">const</span> omzets  = res.map(<span class="kw">function</span>(r) { <span class="kw">return</span> parseFloat(r.omzet); });
+
+    <span class="cm">// Warna: weekend = kuning, biasa = biru</span>
+    <span class="kw">const</span> colors  = res.map(<span class="kw">function</span>(r) {
+      <span class="kw">const</span> dow = <span class="kw">new</span> Date(r.tanggal).getDay(); <span class="cm">// 0=Min, 6=Sab</span>
+      <span class="kw">return</span> (dow === <span class="num">0</span> || dow === <span class="num">6</span>)
+        ? <span class="str">'rgba(250,204,21,0.8)'</span>   <span class="cm">// kuning weekend</span>
+        : <span class="str">'rgba(129,140,248,0.7)'</span>; <span class="cm">// ungu weekday</span>
+    });
+
+    chartHarian = <span class="kw">new</span> Chart($(<span class="str">'#chartHarian'</span>)[<span class="num">0</span>], {
+      type: <span class="str">'bar'</span>,
+      data: {
+        labels,
+        datasets: [{
+          label: <span class="str">'Omzet Harian'</span>,
+          data: omzets,
+          backgroundColor: colors,
+          borderColor: colors.map(<span class="kw">function</span>(c) { <span class="kw">return</span> c.replace(<span class="str">'0.7'</span>,<span class="str">'1'</span>).replace(<span class="str">'0.8'</span>,<span class="str">'1'</span>); }),
+          borderWidth: <span class="num">1</span>,
+        }]
+      },
+      options: {
+        responsive: <span class="kw">true</span>,
+        plugins: {
+          legend: { display: <span class="kw">false</span> },
+          tooltip: { callbacks: { label: (c) => <span class="str">' '</span>+formatRp(c.raw) } }
+        },
+        scales: { y: { ticks: { callback: (v) => (v/1000000).toFixed(<span class="num">1</span>)+<span class="str">'jt'</span> } } }
+      }
+    });
+  });
+}
+
+<span class="cm">/* ── Grafik Donut Weekday vs Weekend ── */</span>
+<span class="kw">function</span> <span class="fn">initChartWeekend</span>() {
+  <span class="cm">// Data dari PHP via variable</span>
+  <span class="kw">var</span> dataHarian = <span class="cm">&lt;?= json_encode(array_values($data_harian)) ?&gt;</span>;
+  <span class="kw">var</span> wkdOmzet = <span class="num">0</span>, wkndOmzet = <span class="num">0</span>;
+  dataHarian.forEach(<span class="kw">function</span>(d) {
+    <span class="kw">var</span> dow = <span class="kw">new</span> Date(d.tanggal).getDay();
+    <span class="kw">if</span> (dow === <span class="num">0</span> || dow === <span class="num">6</span>) wkndOmzet += parseFloat(d.omzet);
+    <span class="kw">else</span> wkdOmzet += parseFloat(d.omzet);
+  });
+  <span class="kw">if</span> (chartWeekend) chartWeekend.destroy();
+  chartWeekend = <span class="kw">new</span> Chart($(<span class="str">'#chartWeekend'</span>)[<span class="num">0</span>], {
+    type: <span class="str">'doughnut'</span>,
+    data: {
+      labels: [<span class="str">'Weekday (Sen-Jum)'</span>, <span class="str">'Weekend (Sab-Min)'</span>],
+      datasets: [{ data: [wkdOmzet, wkndOmzet],
+        backgroundColor: [<span class="str">'rgba(129,140,248,0.8)'</span>, <span class="str">'rgba(250,204,21,0.8)'</span>],
+        borderColor: [<span class="str">'#818cf8'</span>, <span class="str">'#facc15'</span>], borderWidth: <span class="num">2</span>
+      }]
+    },
+    options: {
+      responsive: <span class="kw">true</span>,
+      plugins: { tooltip: { callbacks: {
+        label: (c) => <span class="str">' '</span> + c.label + <span class="str">': '</span> + formatRp(c.raw)
+      }}}
+    }
+  });
+}
+
+<span class="cm">/* ── Klik hari di kalender → modal detail ── */</span>
+<span class="kw">function</span> <span class="fn">showDayDetail</span>(tgl) {
+  $(<span class="str">'#modalDayTitle'</span>).text(<span class="str">'Transaksi '</span> + tgl);
+  $(<span class="str">'#modalDayBody'</span>).html(<span class="str">'&lt;div class="text-center py-3"&gt;&lt;i class="fas fa-spinner fa-spin"&gt;&lt;/i&gt;&lt;/div&gt;'</span>);
+  $(<span class="str">'#modalDayDetail'</span>).modal(<span class="str">'show'</span>);
+
+  $.getJSON(BASE_URL + <span class="str">'laporan/detail_hari?tgl='</span> + tgl, <span class="kw">function</span>(res) {
+    <span class="kw">var</span> html = <span class="str">'&lt;table class="table table-sm"&gt;&lt;thead&gt;&lt;tr&gt;'</span>
+             + <span class="str">'&lt;th&gt;No Trx&lt;/th&gt;&lt;th&gt;Customer&lt;/th&gt;&lt;th&gt;Kasir&lt;/th&gt;&lt;th class="text-right"&gt;Total&lt;/th&gt;'</span>
+             + <span class="str">'&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;'</span>;
+    <span class="kw">var</span> grand = <span class="num">0</span>;
+    res.forEach(<span class="kw">function</span>(r) {
+      grand += parseFloat(r.total) - parseFloat(r.diskon);
+      html += <span class="str">`&lt;tr&gt;&lt;td&gt;${r.no_transaksi}&lt;/td&gt;&lt;td&gt;${r.customer}&lt;/td&gt;
+                 &lt;td&gt;${r.kasir}&lt;/td&gt;
+                 &lt;td class="text-right"&gt;${formatRp(r.total-r.diskon)}&lt;/td&gt;&lt;/tr&gt;`</span>;
+    });
+    html += <span class="str">`&lt;/tbody&gt;&lt;tfoot&gt;&lt;tr&gt;&lt;td colspan="3"&gt;&lt;strong&gt;TOTAL&lt;/strong&gt;&lt;/td&gt;
+              &lt;td class="text-right"&gt;&lt;strong&gt;${formatRp(grand)}&lt;/strong&gt;&lt;/td&gt;&lt;/tr&gt;
+              &lt;/tfoot&gt;&lt;/table&gt;`</span>;
+    $(<span class="str">'#modalDayBody'</span>).html(res.length ? html : <span class="str">'&lt;p class="text-muted text-center py-3"&gt;Tidak ada transaksi.&lt;/p&gt;'</span>);
+  });
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- KPI RINGKASAN -->
+<div class="section" id="ringkasan">
+  <div class="sec-top">
+    <span class="sec-n">7.7</span>
+    <h2>📈 KPI Card — Perbandingan Bulan Ini vs Lalu</h2>
+    <span class="badge">View</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl html">KPI Cards di views/laporan/index.php</div>
+<pre><span class="cm">&lt;?php
+  $growth_class = fn($v) => $v >= 0 ? 'success' : 'danger';
+  $growth_icon  = fn($v) => $v >= 0 ? 'fa-arrow-up' : 'fa-arrow-down';
+?&gt;</span>
+<span class="tag">&lt;div class="row"&gt;
+
+  &lt;!-- Omzet Bulan Ini --&gt;
+  &lt;div class="col-lg-3 col-md-6"&gt;
+    &lt;div class="small-box bg-gradient-primary"&gt;
+      &lt;div class="inner"&gt;
+        &lt;h3&gt;</span><span class="cm">&lt;?= 'Rp '.number_format($kpi['omzet']/1000000,1,',','.').'jt' ?&gt;</span><span class="tag">&lt;/h3&gt;
+        &lt;p&gt;Omzet </span><span class="cm">&lt;?= $nama_bulan ?&gt;</span><span class="tag">
+          &lt;span class="badge badge-</span><span class="cm">&lt;?= $growth_class($kpi['omzet_growth']) ?&gt;</span><span class="tag"> ml-2"&gt;
+            &lt;i class="fas </span><span class="cm">&lt;?= $growth_icon($kpi['omzet_growth']) ?&gt;</span><span class="tag">"&gt;&lt;/i&gt;
+            </span><span class="cm">&lt;?= abs($kpi['omzet_growth']) ?&gt;</span><span class="tag">%
+          &lt;/span&gt;
+        &lt;/p&gt;
+      &lt;/div&gt;
+      &lt;div class="icon"&gt;&lt;i class="fas fa-dollar-sign"&gt;&lt;/i&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;!-- Jumlah Transaksi --&gt;
+  &lt;div class="col-lg-3 col-md-6"&gt;
+    &lt;div class="small-box bg-gradient-success"&gt;
+      &lt;div class="inner"&gt;
+        &lt;h3&gt;</span><span class="cm">&lt;?= number_format($kpi['trx']) ?&gt;</span><span class="tag"> &lt;sup style="font-size:16px"&gt;trx&lt;/sup&gt;&lt;/h3&gt;
+        &lt;p&gt;Total Transaksi
+          &lt;span class="badge badge-</span><span class="cm">&lt;?= $growth_class($kpi['trx_growth']) ?&gt;</span><span class="tag"> ml-2"&gt;
+            &lt;i class="fas </span><span class="cm">&lt;?= $growth_icon($kpi['trx_growth']) ?&gt;</span><span class="tag">"&gt;&lt;/i&gt;
+            </span><span class="cm">&lt;?= abs($kpi['trx_growth']) ?&gt;</span><span class="tag">%
+          &lt;/span&gt;
+        &lt;/p&gt;
+      &lt;/div&gt;
+      &lt;div class="icon"&gt;&lt;i class="fas fa-shopping-cart"&gt;&lt;/i&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;!-- Rata-rata per Transaksi --&gt;
+  &lt;div class="col-lg-3 col-md-6"&gt;
+    &lt;div class="small-box bg-gradient-warning"&gt;
+      &lt;div class="inner"&gt;
+        &lt;h3&gt;</span><span class="cm">&lt;?= 'Rp '.number_format($kpi['avg_trx'],0,',','.') ?&gt;</span><span class="tag">&lt;/h3&gt;
+        &lt;p&gt;Rata-rata / Transaksi&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;div class="icon"&gt;&lt;i class="fas fa-chart-line"&gt;&lt;/i&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;!-- Hari Terbaik --&gt;
+  &lt;div class="col-lg-3 col-md-6"&gt;
+    &lt;div class="small-box bg-gradient-danger"&gt;
+      &lt;div class="inner"&gt;
+        &lt;h3&gt;</span><span class="cm">&lt;?= $kpi['hari_terbaik'] ? date('d M', strtotime($kpi['hari_terbaik']->tanggal)) : '-' ?&gt;</span><span class="tag">&lt;/h3&gt;
+        &lt;p&gt;Hari Terbaik
+          &lt;small class="d-block"&gt;</span><span class="cm">&lt;?= $kpi['hari_terbaik'] ? 'Rp '.number_format($kpi['hari_terbaik']->omzet,0,',','.') : '' ?&gt;</span><span class="tag">&lt;/small&gt;
+        &lt;/p&gt;
+      &lt;/div&gt;
+      &lt;div class="icon"&gt;&lt;i class="fas fa-trophy"&gt;&lt;/i&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+&lt;/div&gt;</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- REKOMENDASI -->
+<div class="section" id="rekomendasi">
+  <div class="sec-top">
+    <span class="sec-n">7.8</span>
+    <h2>💡 Rekomendasi Fitur yang Belum Ada</h2>
+    <span class="badge">Roadmap Lanjutan</span>
+  </div>
+  <div class="sec-body">
+    <div class="info-box warn">
+      <span class="icon">🗺️</span>
+      <div>Fitur-fitur berikut <strong>belum dibahas</strong> di phase sebelumnya dan sangat direkomendasikan untuk aplikasi enterprise CI3 yang lengkap dan production-ready.</div>
+    </div>
+
+    <div class="rec-grid" style="margin-top:1rem">
+
+      <div class="rec-card rc-1">
+        <div class="rc-icon">🔐</div>
+        <h4>Two-Factor Authentication (2FA)</h4>
+        <p>Login dua langkah via Google Authenticator (TOTP) atau OTP WA. Library: <code>pragmarx/google2fa</code>. Wajib untuk aplikasi dengan data sensitif.</p>
+        <span class="rc-tag" style="background:rgba(129,140,248,.1);color:var(--accent);">Security</span>
+      </div>
+
+      <div class="rec-card rc-2">
+        <div class="rc-icon">🧾</div>
+        <h4>Modul Invoice / Faktur</h4>
+        <p>Generate invoice PDF otomatis dengan nomor urut, logo perusahaan, QR code verifikasi, tanda tangan digital. Kirim otomatis via email setelah transaksi.</p>
+        <span class="rc-tag" style="background:rgba(52,211,153,.1);color:var(--accent2);">Finance</span>
+      </div>
+
+      <div class="rec-card rc-3">
+        <div class="rc-icon">📦</div>
+        <h4>Manajemen Stok & FIFO</h4>
+        <p>Kartu stok per produk, riwayat masuk/keluar, metode FIFO/LIFO/Average, alert stok minimum, laporan stok opname, adjustment stok.</p>
+        <span class="rc-tag" style="background:rgba(251,146,60,.1);color:var(--accent3);">Inventory</span>
+      </div>
+
+      <div class="rec-card rc-4">
+        <div class="rc-icon">🎭</div>
+        <h4>Role & Permission Granular</h4>
+        <p>Permission per menu/aksi (bukan hanya per role). Admin bisa atur: siapa boleh hapus, siapa hanya view, siapa boleh export. Tabel <code>permissions</code> + <code>role_permissions</code>.</p>
+        <span class="rc-tag" style="background:rgba(244,114,182,.1);color:var(--accent4);">Auth</span>
+      </div>
+
+      <div class="rec-card rc-5">
+        <div class="rc-icon">🌐</div>
+        <h4>Multi-Bahasa (i18n)</h4>
+        <p>CI3 punya built-in Language class. Tambahkan file bahasa ID/EN, toggle di header. Berguna untuk aplikasi yang dipakai pengguna internasional.</p>
+        <span class="rc-tag" style="background:rgba(250,204,21,.1);color:var(--accent5);">i18n</span>
+      </div>
+
+      <div class="rec-card rc-6">
+        <div class="rc-icon">🔄</div>
+        <h4>Activity Log / Audit Trail</h4>
+        <p>Catat setiap aksi user: siapa, kapan, apa yang diubah, nilai sebelum & sesudah. Tabel <code>activity_logs</code> + middleware CI3 yang auto-log. Wajib untuk compliance.</p>
+        <span class="rc-tag" style="background:rgba(248,113,113,.1);color:#f87171;">Compliance</span>
+      </div>
+
+      <div class="rec-card rc-7">
+        <div class="rc-icon">📱</div>
+        <h4>PWA (Progressive Web App)</h4>
+        <p>Tambah <code>manifest.json</code> + Service Worker agar aplikasi bisa diinstall di HP seperti app native. Offline mode untuk lihat data cached terakhir.</p>
+        <span class="rc-tag" style="background:rgba(103,232,249,.1);color:#67e8f9;">Mobile</span>
+      </div>
+
+      <div class="rec-card rc-8">
+        <div class="rc-icon">⚡</div>
+        <h4>Redis Cache / Query Cache</h4>
+        <p>Cache laporan berat dengan Redis atau file cache CI3. Dashboard & grafik yang lambat bisa di-cache 5-15 menit. Sangat meningkatkan performa di data besar.</p>
+        <span class="rc-tag" style="background:rgba(167,139,250,.1);color:#a78bfa;">Performance</span>
+      </div>
+
+      <div class="rec-card rc-9">
+        <div class="rc-icon">🤖</div>
+        <h4>Integrasi AI — Analisis &amp; Prediksi</h4>
+        <p>Kirim data penjualan ke Claude API / OpenAI → dapat analisis tren, prediksi bulan depan, rekomendasi produk yang perlu di-restock, insight otomatis di dashboard.</p>
+        <span class="rc-tag" style="background:rgba(251,113,133,.1);color:#fb7185;">AI/ML</span>
+      </div>
+
+      <div class="rec-card rc-1">
+        <div class="rc-icon">🔔</div>
+        <h4>Real-time Notifikasi (SSE/WebSocket)</h4>
+        <p>Ganti polling 30 detik dengan Server-Sent Events (SSE) atau Ratchet WebSocket. Notifikasi order baru muncul instan tanpa refresh. Lebih hemat resource.</p>
+        <span class="rc-tag" style="background:rgba(129,140,248,.1);color:var(--accent);">Real-time</span>
+      </div>
+
+      <div class="rec-card rc-2">
+        <div class="rc-icon">💳</div>
+        <h4>Payment Gateway</h4>
+        <p>Integrasi Midtrans / Xendit untuk pembayaran online: transfer bank, QRIS, e-wallet, kartu kredit. Webhook otomatis update status order saat pembayaran berhasil.</p>
+        <span class="rc-tag" style="background:rgba(52,211,153,.1);color:var(--accent2);">Payment</span>
+      </div>
+
+      <div class="rec-card rc-3">
+        <div class="rc-icon">🗂️</div>
+        <h4>Document Management</h4>
+        <p>Upload & kelola dokumen (PDF, Word, Excel) per record. Preview inline, versioning, sharing link, access control per dokumen. Simpan di storage lokal atau S3.</p>
+        <span class="rc-tag" style="background:rgba(251,146,60,.1);color:var(--accent3);">Storage</span>
+      </div>
+
+      <div class="rec-card rc-4">
+        <div class="rc-icon">📊</div>
+        <h4>Dashboard Builder (Drag &amp; Drop)</h4>
+        <p>User bisa pilih widget apa yang tampil di dashboard mereka, atur posisi & ukuran. Library: Gridstack.js. Setiap user punya layout dashboard sendiri.</p>
+        <span class="rc-tag" style="background:rgba(244,114,182,.1);color:var(--accent4);">UX</span>
+      </div>
+
+      <div class="rec-card rc-5">
+        <div class="rc-icon">🔍</div>
+        <h4>Full-Text Search (Elasticsearch)</h4>
+        <p>Pencarian global yang cepat dan relevan dengan Elasticsearch atau Meilisearch. Typo-tolerant, search-as-you-type, highlight kata kunci di hasil pencarian.</p>
+        <span class="rc-tag" style="background:rgba(250,204,21,.1);color:var(--accent5);">Search</span>
+      </div>
+
+      <div class="rec-card rc-6">
+        <div class="rc-icon">🔧</div>
+        <h4>Settings / Pengaturan Aplikasi</h4>
+        <p>Halaman pengaturan untuk: info perusahaan, logo, tema warna, format tanggal, format mata uang, jam operasional, limit stok minimum, konfigurasi notifikasi.</p>
+        <span class="rc-tag" style="background:rgba(248,113,113,.1);color:#f87171;">Config</span>
+      </div>
+
+      <div class="rec-card rc-7">
+        <div class="rc-icon">🚀</div>
+        <h4>Deploy & CI/CD</h4>
+        <p>Setup environment production: .htaccess ketat, HTTPS, environment variable, GitHub Actions untuk auto-deploy ke VPS, backup database otomatis via cron.</p>
+        <span class="rc-tag" style="background:rgba(103,232,249,.1);color:#67e8f9;">DevOps</span>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<!-- CHECKLIST -->
+<div class="section">
+  <div class="sec-top">
+    <span class="sec-n">✅</span>
+    <h2>Checklist Phase 7</h2>
+    <span class="badge">Verifikasi</span>
+  </div>
+  <div class="sec-body">
+    <table class="tbl">
+      <tr><th>#</th><th>Task</th></tr>
+      <tr><td>01</td><td>Tabel penjualan + penjualan_detail + VIEW SQL berhasil dibuat</td></tr>
+      <tr><td>02</td><td>Laporan_model: get_harian() return data indexed by tanggal 'Y-m-d'</td></tr>
+      <tr><td>03</td><td>KPI: omzet bulan ini vs lalu, growth %, hari terbaik, produk terlaris</td></tr>
+      <tr><td>04</td><td>Kalender 1–31 tampil lengkap dengan posisi hari yang benar (mulai dari hari yang tepat)</td></tr>
+      <tr><td>05</td><td>Sabtu &amp; Minggu background kuning <code>#fffbeb</code>, border <code>#fde68a</code></td></tr>
+      <tr><td>06</td><td>Hari ini diberi highlight ungu &amp; simbol ★</td></tr>
+      <tr><td>07</td><td>Badge Tinggi (hijau) & Rendah (merah) muncul berdasarkan perbandingan rata-rata</td></tr>
+      <tr><td>08</td><td>Klik sel kalender → modal muncul, list transaksi hari itu loading via AJAX</td></tr>
+      <tr><td>09</td><td>Filter bulan dropdown + filter tahun dropdown → submit → kalender reload</td></tr>
+      <tr><td>10</td><td>Navigasi ← bulan sebelumnya &amp; → bulan berikutnya berfungsi</td></tr>
+      <tr><td>11</td><td>Grafik 12 bulan (bar omzet + line transaksi) tampil dengan benar</td></tr>
+      <tr><td>12</td><td>Grafik harian: bar weekend KUNING, bar weekday ungu</td></tr>
+      <tr><td>13</td><td>Grafik donut Weekday vs Weekend menampilkan proporsi yang benar</td></tr>
+      <tr><td>14</td><td>Ganti tahun di filter grafik → grafik reload tanpa reload halaman</td></tr>
+      <tr><td>15</td><td>Export Excel laporan bulanan: data sesuai filter bulan/tahun aktif</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="done-banner">
+  <div style="font-size:3rem;margin-bottom:.75rem">🏆</div>
+  <h3>Semua 7 Phase Blueprint Selesai!</h3>
+  <p>
+    ✅ Phase 1: Setup &nbsp;·&nbsp; ✅ Phase 2: Template &nbsp;·&nbsp; ✅ Phase 3: CRUD &nbsp;·&nbsp;<br>
+    ✅ Phase 4: Export &amp; Features &nbsp;·&nbsp; ✅ Phase 5: Barcode &nbsp;·&nbsp;
+    ✅ Phase 6: Notifikasi &nbsp;·&nbsp; ✅ Phase 7: Laporan &amp; Grafik
+  </p>
+  <p style="margin-top:1rem;font-size:.92rem">
+    Lihat bagian <strong>Rekomendasi (7.8)</strong> untuk 16 fitur lanjutan yang bisa ditambahkan:<br>
+    2FA · Invoice · Stok FIFO · Permission Granular · Multi-bahasa · Audit Trail · PWA · Redis Cache<br>
+    AI Analisis · Real-time SSE · Payment Gateway · Document Management · Dashboard Builder &amp; lebih banyak lagi.
+  </p>
+</div>
+
+</div>
+</body>
+</html>

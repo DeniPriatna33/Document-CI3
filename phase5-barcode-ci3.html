@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 5 — Barcode & QR Code Scanner</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Space+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #06080d;
+  --surface: #0b0e14;
+  --surface2: #111620;
+  --border: #1c2130;
+  --accent: #22d3ee;
+  --accent-dim: rgba(34,211,238,0.09);
+  --accent2: #a3e635;
+  --accent3: #fb923c;
+  --accent4: #c084fc;
+  --accent5: #f43f5e;
+  --text: #cbd5e1;
+  --muted: #475569;
+  --code-bg: #03050a;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Space Grotesk',sans-serif;line-height:1.65;}
+
+nav{position:sticky;top:0;z-index:100;background:rgba(6,8,13,0.96);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:.65rem 2rem;display:flex;align-items:center;gap:1.2rem;overflow-x:auto;}
+nav .logo{font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:700;color:var(--accent);letter-spacing:2px;text-transform:uppercase;white-space:nowrap;border:1px solid rgba(34,211,238,.3);padding:.26rem .62rem;border-radius:3px;}
+nav a{font-family:'JetBrains Mono',monospace;font-size:.66rem;color:var(--muted);text-decoration:none;white-space:nowrap;transition:color .2s;}
+nav a:hover{color:var(--accent);}
+
+.hero{padding:4.5rem 2rem 3rem;max-width:1020px;margin:0 auto;position:relative;overflow:hidden;}
+.hero::after{content:'05';position:absolute;right:0;top:2rem;font-family:'Space Grotesk',sans-serif;font-size:11rem;font-weight:800;color:rgba(34,211,238,0.04);line-height:1;pointer-events:none;user-select:none;}
+.phase-tag{display:inline-flex;align-items:center;gap:.5rem;font-family:'JetBrains Mono',monospace;font-size:.67rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent);border:1px solid rgba(34,211,238,.3);background:var(--accent-dim);padding:.28rem .75rem;border-radius:2px;margin-bottom:1.2rem;}
+h1{font-size:clamp(2rem,5vw,3rem);font-weight:800;line-height:1.1;margin-bottom:.8rem;}
+h1 em{font-style:normal;color:var(--accent);}
+.hero p{color:var(--muted);font-size:.95rem;max-width:580px;}
+
+.pb{display:flex;gap:.35rem;padding:0 2rem 2rem;max-width:1020px;margin:0 auto;}
+.pb-s{flex:1;height:4px;border-radius:2px;background:var(--border);}
+.pb-s.done{background:var(--accent2);}
+.pb-s.cur{background:linear-gradient(90deg,var(--accent) 70%,var(--border));}
+
+.container{max-width:1020px;margin:0 auto;padding:0 2rem 5rem;}
+
+.feat-row{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:2rem;}
+.feat-pill{font-family:'JetBrains Mono',monospace;font-size:.67rem;padding:.28rem .75rem;border-radius:999px;border:1px solid;font-weight:600;}
+.fp-c{background:rgba(34,211,238,.1);color:var(--accent);border-color:rgba(34,211,238,.3);}
+.fp-g{background:rgba(163,230,53,.1);color:var(--accent2);border-color:rgba(163,230,53,.3);}
+.fp-o{background:rgba(251,146,60,.1);color:var(--accent3);border-color:rgba(251,146,60,.3);}
+.fp-p{background:rgba(192,132,252,.1);color:var(--accent4);border-color:rgba(192,132,252,.3);}
+.fp-r{background:rgba(244,63,94,.1);color:var(--accent5);border-color:rgba(244,63,94,.3);}
+
+.section{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:2rem;overflow:hidden;}
+.sec-top{display:flex;align-items:center;gap:.8rem;padding:1rem 1.4rem;background:var(--surface2);border-bottom:1px solid var(--border);}
+.sec-n{font-family:'JetBrains Mono',monospace;font-size:.6rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);background:var(--accent-dim);border:1px solid rgba(34,211,238,.2);padding:.16rem .48rem;border-radius:3px;}
+.sec-top h2{font-size:.95rem;font-weight:700;flex:1;}
+.sec-top .badge{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted);border:1px solid var(--border);padding:.16rem .42rem;border-radius:3px;}
+.sec-body{padding:1.4rem;}
+
+.file-block{margin-bottom:1.6rem;}
+.file-block:last-child{margin-bottom:0;}
+.file-lbl{display:flex;align-items:center;gap:.5rem;font-family:'JetBrains Mono',monospace;font-size:.73rem;color:var(--accent3);margin-bottom:.4rem;}
+.file-lbl::before{content:'📄';font-size:.8rem;}
+.file-lbl.php::before{content:'🐘';}
+.file-lbl.js::before{content:'⚡';}
+.file-lbl.html::before{content:'🌐';}
+.file-lbl.css::before{content:'🎨';}
+.file-lbl.cmd::before{content:'💻';}
+.file-lbl.sql::before{content:'🗄️';}
+
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:7px;padding:1.1rem 1.3rem;font-family:'JetBrains Mono',monospace;font-size:.77rem;overflow-x:auto;line-height:1.85;}
+.kw{color:#f0abfc;}.fn{color:#67e8f9;}.str{color:#86efac;}.cm{color:#2d3748;font-style:italic;}.var{color:#fcd34d;}.num{color:#a78bfa;}.cls{color:#fde68a;}.tag{color:#6ee7b7;}.atr{color:#67e8f9;}.val{color:#86efac;}
+
+code{font-family:'JetBrains Mono',monospace;font-size:.8em;background:var(--surface2);border:1px solid var(--border);padding:.07rem .33rem;border-radius:3px;color:var(--accent);}
+
+.info-box{border-radius:6px;padding:.82rem 1rem;font-size:.84rem;margin:.75rem 0;display:flex;gap:.68rem;align-items:flex-start;}
+.info-box .icon{font-size:.92rem;flex-shrink:0;margin-top:1px;}
+.info-box.tip{background:rgba(163,230,53,.06);border:1px solid rgba(163,230,53,.2);color:#bef264;}
+.info-box.warn{background:rgba(251,146,60,.07);border:1px solid rgba(251,146,60,.25);color:#fed7aa;}
+.info-box.info{background:rgba(34,211,238,.07);border:1px solid rgba(34,211,238,.2);color:#a5f3fc;}
+.info-box.purple{background:rgba(192,132,252,.07);border:1px solid rgba(192,132,252,.2);color:#e9d5ff;}
+
+.divider{border:none;border-top:1px solid var(--border);margin:1.2rem 0;}
+
+.b-c{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.1rem .38rem;border-radius:3px;background:rgba(34,211,238,.1);color:var(--accent);border:1px solid rgba(34,211,238,.25);margin-left:.4rem;}
+.b-g{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.1rem .38rem;border-radius:3px;background:rgba(163,230,53,.1);color:var(--accent2);border:1px solid rgba(163,230,53,.25);margin-left:.4rem;}
+.b-o{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.1rem .38rem;border-radius:3px;background:rgba(251,146,60,.1);color:var(--accent3);border:1px solid rgba(251,146,60,.25);margin-left:.4rem;}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;}
+@media(max-width:680px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+.mini-card{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:1rem 1.1rem;}
+.mini-card .mc-icon{font-size:1.5rem;margin-bottom:.4rem;}
+.mini-card h4{font-size:.88rem;font-weight:700;margin-bottom:.3rem;}
+.mini-card p{font-size:.78rem;color:var(--muted);line-height:1.5;}
+.mini-card .mc-tag{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--accent);background:var(--accent-dim);border:1px solid rgba(34,211,238,.2);padding:.1rem .35rem;border-radius:3px;display:inline-block;margin-top:.5rem;}
+
+/* Label preview mockup */
+.label-preview{background:#fff;border-radius:6px;padding:1.2rem;max-width:280px;margin:.8rem auto;text-align:center;font-family:'Courier New',monospace;color:#000;box-shadow:0 4px 20px rgba(0,0,0,.5);}
+.label-preview .lp-nama{font-size:.8rem;font-weight:700;margin-bottom:.2rem;text-transform:uppercase;}
+.label-preview .lp-barcode{background:repeating-linear-gradient(90deg,#000 0,#000 2px,#fff 2px,#fff 4px);height:45px;margin:.4rem 0;}
+.label-preview .lp-kode{font-size:.7rem;letter-spacing:2px;margin-top:.2rem;}
+.label-preview .lp-harga{font-size:.85rem;font-weight:700;margin-top:.3rem;border-top:1px solid #ddd;padding-top:.3rem;}
+.label-preview .lp-app{font-size:.6rem;color:#888;margin-top:.2rem;}
+
+.tbl{width:100%;border-collapse:collapse;font-size:.82rem;}
+.tbl th{font-family:'JetBrains Mono',monospace;font-size:.62rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left;padding:.42rem .7rem;border-bottom:1px solid var(--border);}
+.tbl td{padding:.52rem .7rem;border-bottom:1px solid rgba(28,33,48,.8);vertical-align:top;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl td:first-child{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--accent3);}
+
+.done-banner{text-align:center;padding:2.5rem 2rem;border:1px solid rgba(34,211,238,.2);border-radius:10px;background:rgba(34,211,238,.04);margin-top:2rem;}
+.done-banner h3{font-size:1.3rem;font-weight:800;color:var(--accent);margin-bottom:.4rem;}
+.done-banner p{color:var(--muted);font-size:.87rem;}
+.next-btn{display:inline-block;margin-top:1.2rem;font-family:'JetBrains Mono',monospace;font-size:.74rem;letter-spacing:1px;text-transform:uppercase;background:var(--accent);color:var(--bg);padding:.68rem 1.7rem;border-radius:4px;font-weight:700;}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">CI3 · Phase 5</span>
+  <a href="#setup">Setup</a>
+  <a href="#generate-barcode">Generate Barcode</a>
+  <a href="#generate-qr">Generate QR</a>
+  <a href="#controller">Controller</a>
+  <a href="#scan-usb">Scan USB</a>
+  <a href="#scan-kamera">Scan Kamera</a>
+  <a href="#print-label">Print Label</a>
+  <a href="#multi-label">Multi Label</a>
+  <a href="#integrasi">Integrasi Form</a>
+</nav>
+
+<div class="hero">
+  <div class="phase-tag">▶ Phase 05 · Hardware Integration</div>
+  <h1><em>Barcode & QR Code</em><br>Generate, Scan & Print</h1>
+  <p>Generate barcode/QR Code PHP, scan via kamera browser atau USB scanner, print label produk, dan integrasi langsung ke form CRUD.</p>
+</div>
+
+<div class="pb">
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s cur"></div><div class="pb-s"></div><div class="pb-s"></div>
+</div>
+
+<div class="container">
+
+<div class="feat-row">
+  <span class="feat-pill fp-c">📦 Barcode Code128</span>
+  <span class="feat-pill fp-g">🔲 QR Code</span>
+  <span class="feat-pill fp-o">📷 Scan Kamera Browser</span>
+  <span class="feat-pill fp-p">⌨️ USB Scanner</span>
+  <span class="feat-pill fp-r">🖨️ Print Label</span>
+  <span class="feat-pill fp-c">🏷️ Multi Label Sekaligus</span>
+  <span class="feat-pill fp-g">⚡ Isi Form Otomatis</span>
+  <span class="feat-pill fp-o">📄 PDF Label (DOMPDF)</span>
+</div>
+
+<!-- ===== OVERVIEW ===== -->
+<div class="section" id="setup">
+  <div class="sec-top">
+    <span class="sec-n">5.1</span>
+    <h2>📦 Setup & Library</h2>
+    <span class="badge">Composer + CDN</span>
+  </div>
+  <div class="sec-body">
+
+    <div class="file-block">
+      <div class="file-lbl cmd">Install via Composer</div>
+<pre><span class="cm"># Generate barcode (Code128, Code39, EAN13, QR)</span>
+composer require picqer/php-barcode-generator
+
+<span class="cm"># QR Code — alternatif yang lebih ringan</span>
+composer require endroid/qr-code
+
+<span class="cm"># DOMPDF sudah install di Phase 4, dipakai lagi untuk PDF label</span></pre>
+    </div>
+
+    <div class="grid3" style="margin-top:.5rem">
+      <div class="mini-card">
+        <div class="mc-icon">📦</div>
+        <h4>picqer/php-barcode-generator</h4>
+        <p>Generate barcode ke SVG, PNG, HTML. Support Code128, Code39, EAN-13, EAN-8, UPC-A, dll.</p>
+        <span class="mc-tag">Server-side PHP</span>
+      </div>
+      <div class="mini-card">
+        <div class="mc-icon">📷</div>
+        <h4>html5-qrcode (CDN)</h4>
+        <p>Scan QR & barcode via kamera browser. Tidak butuh plugin, jalan di smartphone langsung.</p>
+        <span class="mc-tag">Frontend JS · CDN</span>
+      </div>
+      <div class="mini-card">
+        <div class="mc-icon">⌨️</div>
+        <h4>USB Barcode Scanner</h4>
+        <p>Tidak perlu library. Scanner USB = keyboard input. Deteksi lewat event listener keypress + timing.</p>
+        <span class="mc-tag">No Library Needed</span>
+      </div>
+    </div>
+
+    <div class="info-box info" style="margin-top:1rem">
+      <span class="icon">ℹ️</span>
+      <div>Tambahkan CDN html5-qrcode di footer.php atau inject via <code>$extra_js</code> hanya di halaman yang butuh scanner kamera — tidak perlu load di semua halaman.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== GENERATE BARCODE ===== -->
+<div class="section" id="generate-barcode">
+  <div class="sec-top">
+    <span class="sec-n">5.2</span>
+    <h2>🏷️ Generate Barcode — PHP Library</h2>
+    <span class="badge">application/libraries/</span>
+  </div>
+  <div class="sec-body">
+
+    <div class="file-block">
+      <div class="file-lbl php">application/libraries/Barcode_generator.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">use</span> Picqer\Barcode\BarcodeGeneratorSVG;
+<span class="kw">use</span> Picqer\Barcode\BarcodeGeneratorPNG;
+<span class="kw">use</span> Picqer\Barcode\BarcodeGeneratorHTML;
+
+<span class="kw">class</span> <span class="cls">Barcode_generator</span> {
+
+  <span class="kw">private</span> <span class="var">$svg_gen</span>;
+  <span class="kw">private</span> <span class="var">$png_gen</span>;
+  <span class="kw">private</span> <span class="var">$html_gen</span>;
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="var">$this</span>->svg_gen  = <span class="kw">new</span> BarcodeGeneratorSVG();
+    <span class="var">$this</span>->png_gen  = <span class="kw">new</span> BarcodeGeneratorPNG();
+    <span class="var">$this</span>->html_gen = <span class="kw">new</span> BarcodeGeneratorHTML();
+  }
+
+  <span class="cm">/**
+   * Ambil barcode sebagai SVG string (untuk embed langsung di HTML)
+   * @param string $kode    nilai yang di-encode
+   * @param string $type    TYPE_CODE_128 | TYPE_CODE_39 | TYPE_EAN_13
+   * @param int    $height  tinggi barcode dalam pixel
+   */</span>
+  <span class="kw">public function</span> <span class="fn">svg</span>(<span class="var">$kode</span>, <span class="var">$type</span> = <span class="str">'C128'</span>, <span class="var">$height</span> = <span class="num">50</span>) {
+    <span class="kw">return</span> <span class="var">$this</span>->svg_gen->getBarcode(<span class="var">$kode</span>, <span class="var">$type</span>, <span class="num">2</span>, <span class="var">$height</span>);
+  }
+
+  <span class="cm">/** Output barcode sebagai PNG ke browser (untuk &lt;img src="...barcode/kode"&gt;) */</span>
+  <span class="kw">public function</span> <span class="fn">png_output</span>(<span class="var">$kode</span>, <span class="var">$type</span> = <span class="str">'C128'</span>, <span class="var">$height</span> = <span class="num">60</span>) {
+    header(<span class="str">'Content-Type: image/png'</span>);
+    header(<span class="str">'Cache-Control: public, max-age=86400'</span>); <span class="cm">// cache 1 hari</span>
+    <span class="kw">echo</span> <span class="var">$this</span>->png_gen->getBarcode(<span class="var">$kode</span>, <span class="var">$type</span>, <span class="num">2</span>, <span class="var">$height</span>);
+  }
+
+  <span class="cm">/** Barcode sebagai base64 PNG (untuk embed di PDF / email) */</span>
+  <span class="kw">public function</span> <span class="fn">png_base64</span>(<span class="var">$kode</span>, <span class="var">$type</span> = <span class="str">'C128'</span>, <span class="var">$height</span> = <span class="num">60</span>) {
+    <span class="var">$png</span> = <span class="var">$this</span>->png_gen->getBarcode(<span class="var">$kode</span>, <span class="var">$type</span>, <span class="num">2</span>, <span class="var">$height</span>);
+    <span class="kw">return</span> <span class="str">'data:image/png;base64,'</span> . base64_encode(<span class="var">$png</span>);
+  }
+
+  <span class="cm">/** Tipe barcode yang tersedia */</span>
+  <span class="kw">public static function</span> <span class="fn">types</span>() {
+    <span class="kw">return</span> [
+      <span class="str">'C128'</span> => <span class="str">'Code 128 (Umum, alphanumeric)'</span>,
+      <span class="str">'C39'</span>  => <span class="str">'Code 39 (Huruf kapital + angka)'</span>,
+      <span class="str">'EAN13'</span>=> <span class="str">'EAN-13 (Produk retail, 13 digit)'</span>,
+      <span class="str">'EAN8'</span> => <span class="str">'EAN-8 (8 digit)'</span>,
+      <span class="str">'UPCA'</span> => <span class="str">'UPC-A (Amerika, 12 digit)'</span>,
+    ];
+  }
+}
+
+<span class="cm">/* ── Autoload di config/autoload.php ──
+   $autoload['libraries'][] = 'Barcode_generator'; */</span></pre>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== GENERATE QR ===== -->
+<div class="section" id="generate-qr">
+  <div class="sec-top">
+    <span class="sec-n">5.3</span>
+    <h2>🔲 Generate QR Code</h2>
+    <span class="badge">endroid/qr-code</span>
+  </div>
+  <div class="sec-body">
+
+    <div class="file-block">
+      <div class="file-lbl php">application/libraries/Qr_generator.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">use</span> Endroid\QrCode\QrCode;
+<span class="kw">use</span> Endroid\QrCode\Writer\PngWriter;
+<span class="kw">use</span> Endroid\QrCode\Color\Color;
+<span class="kw">use</span> Endroid\QrCode\Encoding\Encoding;
+<span class="kw">use</span> Endroid\QrCode\ErrorCorrectionLevel\ErrorCorrectionLevelHigh;
+
+<span class="kw">class</span> <span class="cls">Qr_generator</span> {
+
+  <span class="cm">/** Output QR Code sebagai PNG ke browser */</span>
+  <span class="kw">public function</span> <span class="fn">png_output</span>(<span class="var">$data</span>, <span class="var">$size</span> = <span class="num">200</span>) {
+    <span class="var">$qr</span> = QrCode::create(<span class="var">$data</span>)
+      ->setEncoding(<span class="kw">new</span> Encoding(<span class="str">'UTF-8'</span>))
+      ->setErrorCorrectionLevel(<span class="kw">new</span> ErrorCorrectionLevelHigh())
+      ->setSize(<span class="var">$size</span>)
+      ->setMargin(<span class="num">10</span>)
+      ->setForegroundColor(<span class="kw">new</span> Color(<span class="num">0</span>, <span class="num">0</span>, <span class="num">0</span>))
+      ->setBackgroundColor(<span class="kw">new</span> Color(<span class="num">255</span>, <span class="num">255</span>, <span class="num">255</span>));
+
+    <span class="var">$result</span> = (<span class="kw">new</span> PngWriter())->write(<span class="var">$qr</span>);
+    header(<span class="str">'Content-Type: '</span>.<span class="var">$result</span>->getMimeType());
+    header(<span class="str">'Cache-Control: public, max-age=86400'</span>);
+    <span class="kw">echo</span> <span class="var">$result</span>->getString();
+    exit;
+  }
+
+  <span class="cm">/** QR Code sebagai base64 (untuk embed di PDF/email) */</span>
+  <span class="kw">public function</span> <span class="fn">png_base64</span>(<span class="var">$data</span>, <span class="var">$size</span> = <span class="num">150</span>) {
+    <span class="var">$qr</span>     = QrCode::create(<span class="var">$data</span>)->setSize(<span class="var">$size</span>)->setMargin(<span class="num">5</span>);
+    <span class="var">$result</span> = (<span class="kw">new</span> PngWriter())->write(<span class="var">$qr</span>);
+    <span class="kw">return</span> <span class="str">'data:image/png;base64,'</span> . base64_encode(<span class="var">$result</span>->getString());
+  }
+}</pre>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== CONTROLLER BARCODE ===== -->
+<div class="section" id="controller">
+  <div class="sec-top">
+    <span class="sec-n">5.4</span>
+    <h2>🎮 Controller Barcode — Semua Endpoint</h2>
+    <span class="badge">application/controllers/Barcode.php</span>
+  </div>
+  <div class="sec-body">
+
+    <div class="file-block">
+      <div class="file-lbl php">application/controllers/Barcode.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">Barcode</span> <span class="kw">extends</span> MY_Controller {
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="kw">parent</span>::__construct();
+    <span class="var">$this</span>->load->library([<span class="str">'Barcode_generator'</span>, <span class="str">'Qr_generator'</span>]);
+    <span class="var">$this</span>->load->model(<span class="str">'Produk_model'</span>);
+  }
+
+  <span class="cm">/* ═══ 1. Output barcode PNG — pakai di &lt;img src&gt; ═══
+     URL: /barcode/png/PRD-001
+     URL: /barcode/png/PRD-001/EAN13  (tipe opsional) */</span>
+  <span class="kw">public function</span> <span class="fn">png</span>(<span class="var">$kode</span>, <span class="var">$type</span> = <span class="str">'C128'</span>) {
+    <span class="var">$this</span>->barcode_generator->png_output(urldecode(<span class="var">$kode</span>), <span class="var">$type</span>);
+  }
+
+  <span class="cm">/* ═══ 2. Output QR Code PNG ═══
+     URL: /barcode/qr/PRD-001 */</span>
+  <span class="kw">public function</span> <span class="fn">qr</span>(<span class="var">$data</span>, <span class="var">$size</span> = <span class="num">200</span>) {
+    <span class="var">$this</span>->qr_generator->png_output(urldecode(<span class="var">$data</span>), (int)<span class="var">$size</span>);
+  }
+
+  <span class="cm">/* ═══ 3. Halaman label tunggal (preview + print) ═══ */</span>
+  <span class="kw">public function</span> <span class="fn">label</span>(<span class="var">$id</span>) {
+    <span class="var">$produk</span> = <span class="var">$this</span>->Produk_model->find(<span class="var">$id</span>);
+    <span class="kw">if</span> (!<span class="var">$produk</span>) show_404();
+
+    <span class="var">$this</span>-><span class="fn">render</span>(<span class="str">'barcode/label_preview'</span>, [
+      <span class="str">'page_title'</span> => <span class="str">'Label Produk'</span>,
+      <span class="str">'produk'</span>     => <span class="var">$produk</span>,
+      <span class="str">'extra_js'</span>   => <span class="str">'&lt;script&gt;window.onload=function(){window.print()}&lt;/script&gt;'</span>,
+    ]);
+  }
+
+  <span class="cm">/* ═══ 4. Print multi label sekaligus ═══
+     POST: ids[] = [1, 2, 5, ...], qty[] = [2, 3, 1, ...] */</span>
+  <span class="kw">public function</span> <span class="fn">multi_label</span>() {
+    <span class="var">$ids</span>  = <span class="var">$this</span>->input->post(<span class="str">'ids'</span>);
+    <span class="var">$qtys</span> = <span class="var">$this</span>->input->post(<span class="str">'qty'</span>);
+
+    <span class="kw">if</span> (<span class="kw">empty</span>(<span class="var">$ids</span>)) {
+      <span class="var">$this</span>-><span class="fn">flash</span>(<span class="str">'error'</span>, <span class="str">'Pilih minimal 1 produk!'</span>);
+      redirect(<span class="str">'produk'</span>);
+    }
+
+    <span class="var">$items</span> = [];
+    <span class="kw">foreach</span> (<span class="var">$ids</span> <span class="kw">as</span> <span class="var">$i</span> => <span class="var">$id</span>) {
+      <span class="var">$produk</span> = <span class="var">$this</span>->Produk_model->find(<span class="var">$id</span>);
+      <span class="kw">if</span> (!<span class="var">$produk</span>) <span class="kw">continue</span>;
+      <span class="var">$qty</span> = max(<span class="num">1</span>, (int)(<span class="var">$qtys</span>[<span class="var">$i</span>] ?? <span class="num">1</span>));
+      <span class="kw">for</span> (<span class="var">$j</span> = <span class="num">0</span>; <span class="var">$j</span> < <span class="var">$qty</span>; <span class="var">$j</span>++) {
+        <span class="var">$items</span>[] = <span class="var">$produk</span>;
+      }
+    }
+
+    <span class="var">$this</span>-><span class="fn">render</span>(<span class="str">'barcode/multi_label'</span>, [
+      <span class="str">'page_title'</span> => <span class="str">'Multi Label Print'</span>,
+      <span class="str">'items'</span>      => <span class="var">$items</span>,
+      <span class="str">'extra_js'</span>   => <span class="str">'&lt;script&gt;window.onload=function(){window.print()}&lt;/script&gt;'</span>,
+    ]);
+  }
+
+  <span class="cm">/* ═══ 5. PDF Label (download file, tidak print di browser) ═══ */</span>
+  <span class="kw">public function</span> <span class="fn">pdf_label</span>(<span class="var">$id</span>) {
+    <span class="var">$produk</span> = <span class="var">$this</span>->Produk_model->find(<span class="var">$id</span>);
+    <span class="kw">if</span> (!<span class="var">$produk</span>) show_404();
+
+    <span class="var">$barcode_b64</span> = <span class="var">$this</span>->barcode_generator->png_base64(<span class="var">$produk</span>->kode);
+    <span class="var">$html</span> = <span class="var">$this</span>->load->view(<span class="str">'barcode/pdf_label_template'</span>, [
+      <span class="str">'produk'</span>      => <span class="var">$produk</span>,
+      <span class="str">'barcode_b64'</span> => <span class="var">$barcode_b64</span>,
+    ], <span class="kw">TRUE</span>);
+
+    <span class="var">$this</span>->load->library(<span class="str">'Pdf_export'</span>);
+    <span class="var">$this</span>->pdf_export->render(<span class="var">$html</span>, <span class="str">'label_'</span>.<span class="var">$produk</span>->kode, <span class="str">'A6'</span>, <span class="str">'portrait'</span>);
+  }
+
+  <span class="cm">/* ═══ 6. AJAX: cari produk dari hasil scan ═══ */</span>
+  <span class="kw">public function</span> <span class="fn">scan_lookup</span>() {
+    <span class="var">$kode</span>   = <span class="var">$this</span>->input->get(<span class="str">'kode'</span>, <span class="kw">TRUE</span>);
+    <span class="var">$produk</span> = <span class="var">$this</span>->Produk_model->find_by(<span class="str">'kode'</span>, <span class="var">$kode</span>);
+
+    <span class="kw">if</span> (!<span class="var">$produk</span>) {
+      <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([<span class="str">'status'</span>=><span class="kw">false</span>, <span class="str">'msg'</span>=><span class="str">'Produk tidak ditemukan: '</span>.<span class="var">$kode</span>], <span class="num">404</span>);
+    }
+
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([
+      <span class="str">'status'</span>  => <span class="kw">true</span>,
+      <span class="str">'produk'</span>  => <span class="var">$produk</span>,
+    ]);
+  }
+}</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl php">Routes untuk Barcode — tambah di config/routes.php</div>
+<pre><span class="var">$route</span>[<span class="str">'barcode/png/(:any)'</span>]        = <span class="str">'Barcode/png/$1'</span>;
+<span class="var">$route</span>[<span class="str">'barcode/qr/(:any)'</span>]         = <span class="str">'Barcode/qr/$1'</span>;
+<span class="var">$route</span>[<span class="str">'barcode/label/(:num)'</span>]      = <span class="str">'Barcode/label/$1'</span>;
+<span class="var">$route</span>[<span class="str">'barcode/multi_label'</span>][<span class="str">'POST'</span>] = <span class="str">'Barcode/multi_label'</span>;
+<span class="var">$route</span>[<span class="str">'barcode/pdf_label/(:num)'</span>]  = <span class="str">'Barcode/pdf_label/$1'</span>;
+<span class="var">$route</span>[<span class="str">'barcode/scan_lookup'</span>]       = <span class="str">'Barcode/scan_lookup'</span>;</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl html">Cara Tampilkan Barcode di View (inline img)</div>
+<pre><span class="cm">&lt;!-- Barcode Code128 — URL langsung ke controller --&gt;</span>
+<span class="tag">&lt;img src="</span><span class="cm">&lt;?= site_url('barcode/png/'.$produk->kode) ?&gt;</span><span class="tag">"
+     alt="</span><span class="cm">&lt;?= $produk-&gt;kode ?&gt;</span><span class="tag">"
+     style="height:50px; image-rendering:pixelated;"&gt;
+
+&lt;!-- QR Code — URL langsung ke controller --&gt;
+&lt;img src="</span><span class="cm">&lt;?= site_url('barcode/qr/'.urlencode($produk->kode)) ?&gt;</span><span class="tag">"
+     alt="QR" style="width:80px;height:80px;"&gt;
+
+&lt;!-- Teks kode di bawah barcode --&gt;
+&lt;p style="font-family:monospace;letter-spacing:3px;font-size:.75rem;text-align:center"&gt;
+  </span><span class="cm">&lt;?= $produk-&gt;kode ?&gt;</span>
+<span class="tag">&lt;/p&gt;
+
+&lt;!-- Tombol aksi label --&gt;
+&lt;a href="</span><span class="cm">&lt;?= site_url('barcode/label/'.$produk->id) ?&gt;</span><span class="tag">"
+   class="btn btn-sm btn-outline-secondary" target="_blank"&gt;
+  &lt;i class="fas fa-print"&gt;&lt;/i&gt; Print Label
+&lt;/a&gt;
+&lt;a href="</span><span class="cm">&lt;?= site_url('barcode/pdf_label/'.$produk->id) ?&gt;</span><span class="tag">"
+   class="btn btn-sm btn-outline-danger"&gt;
+  &lt;i class="fas fa-file-pdf"&gt;&lt;/i&gt; PDF Label
+&lt;/a&gt;</span></pre>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== SCAN USB ===== -->
+<div class="section" id="scan-usb">
+  <div class="sec-top">
+    <span class="sec-n">5.5</span>
+    <h2>⌨️ Scan USB Barcode Scanner</h2>
+    <span class="badge">JS Only · No Library</span>
+  </div>
+  <div class="sec-body">
+
+    <div class="info-box tip">
+      <span class="icon">✅</span>
+      <div>USB barcode scanner = keyboard virtual. Saat di-scan, karakter masuk sangat cepat diikuti Enter. Kita deteksi dengan timing antar keystroke &lt; 50ms sebagai tanda "scanner input".</div>
+    </div>
+
+    <div class="file-block" style="margin-top:.8rem">
+      <div class="file-lbl html">HTML — Input untuk USB Scanner</div>
+<pre><span class="cm">&lt;!-- Field ini menerima input dari USB scanner --&gt;</span>
+<span class="tag">&lt;div class="form-group"&gt;
+  &lt;label&gt;Scan Barcode / Kode Produk&lt;/label&gt;
+  &lt;div class="input-group"&gt;
+    &lt;div class="input-group-prepend"&gt;
+      &lt;span class="input-group-text"&gt;
+        &lt;i class="fas fa-barcode"&gt;&lt;/i&gt;
+      &lt;/span&gt;
+    &lt;/div&gt;
+    &lt;input type="text" id="scanInput" class="form-control form-control-lg"
+           placeholder="Arahkan scanner atau ketik kode..."
+           autocomplete="off" autofocus&gt;
+    &lt;div class="input-group-append"&gt;
+      &lt;button type="button" id="btnManualSearch" class="btn btn-primary"&gt;
+        &lt;i class="fas fa-search"&gt;&lt;/i&gt;
+      &lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;small class="text-muted"&gt;
+    &lt;i class="fas fa-info-circle"&gt;&lt;/i&gt;
+    Scan otomatis terdeteksi. Tekan &lt;kbd&gt;Enter&lt;/kbd&gt; atau klik 🔍 untuk cari manual.
+  &lt;/small&gt;
+&lt;/div&gt;
+
+&lt;!-- Hasil scan tampil di sini --&gt;
+&lt;div id="scanResult" class="d-none"&gt;
+  &lt;div class="alert alert-success"&gt;
+    &lt;h5 id="rNama"&gt;&lt;/h5&gt;
+    &lt;div class="row"&gt;
+      &lt;div class="col"&gt;Kode: &lt;strong id="rKode"&gt;&lt;/strong&gt;&lt;/div&gt;
+      &lt;div class="col"&gt;Harga: &lt;strong id="rHarga"&gt;&lt;/strong&gt;&lt;/div&gt;
+      &lt;div class="col"&gt;Stok: &lt;strong id="rStok"&gt;&lt;/strong&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- Hidden inputs terisi otomatis setelah scan --&gt;
+&lt;input type="hidden" id="produk_id" name="produk_id"&gt;
+&lt;input type="hidden" id="harga_jual" name="harga_jual"&gt;</span></pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl js">assets/js/scanner-usb.js — Deteksi USB Scanner + Lookup AJAX</div>
+<pre><span class="cm">/**
+ * USB Barcode Scanner Handler
+ * Logika: karakter masuk dengan interval &lt; 50ms = scanner input
+ */</span>
+$(<span class="kw">function</span>() {
+  <span class="kw">let</span> lastKeyTime = <span class="num">0</span>;
+  <span class="kw">let</span> buffer       = <span class="str">''</span>;
+  <span class="kw">let</span> isScanInput  = <span class="kw">false</span>;
+
+  $(<span class="str">'#scanInput'</span>).on(<span class="str">'keydown'</span>, <span class="kw">function</span>(e) {
+    <span class="kw">const</span> now = Date.now();
+    <span class="kw">const</span> gap = now - lastKeyTime;
+
+    <span class="cm">// Karakter masuk terlalu cepat → ini input dari scanner</span>
+    <span class="kw">if</span> (gap < <span class="num">50</span> && gap > <span class="num">0</span>) {
+      isScanInput = <span class="kw">true</span>;
+    }
+    lastKeyTime = now;
+
+    <span class="cm">// Scanner selesai kirim Enter → proses lookup</span>
+    <span class="kw">if</span> (e.key === <span class="str">'Enter'</span>) {
+      e.preventDefault();
+      <span class="kw">const</span> kode = $(<span class="kw">this</span>).val().trim();
+      <span class="kw">if</span> (kode) <span class="fn">lookupBarcode</span>(kode, isScanInput);
+      isScanInput = <span class="kw">false</span>;
+      buffer = <span class="str">''</span>;
+    }
+  });
+
+  <span class="cm">// Tombol cari manual</span>
+  $(<span class="str">'#btnManualSearch'</span>).on(<span class="str">'click'</span>, <span class="kw">function</span>() {
+    <span class="kw">const</span> kode = $(<span class="str">'#scanInput'</span>).val().trim();
+    <span class="kw">if</span> (kode) <span class="fn">lookupBarcode</span>(kode, <span class="kw">false</span>);
+  });
+
+  <span class="cm">/**
+   * Cari produk berdasarkan kode ke server
+   * @param string  kode        kode barcode hasil scan/input
+   * @param boolean fromScanner true jika dari USB scanner
+   */</span>
+  <span class="kw">function</span> <span class="fn">lookupBarcode</span>(kode, fromScanner) {
+    $(<span class="str">'#scanInput'</span>).prop(<span class="str">'disabled'</span>, <span class="kw">true</span>);
+
+    $.ajax({
+      url      : BASE_URL + <span class="str">'barcode/scan_lookup'</span>,
+      method   : <span class="str">'GET'</span>,
+      data     : { kode: kode },
+      dataType : <span class="str">'json'</span>,
+      success  : <span class="kw">function</span>(res) {
+        <span class="kw">if</span> (!res.status) {
+          showAlert(<span class="str">'error'</span>, res.msg);
+          <span class="kw">return</span>;
+        }
+
+        <span class="kw">const</span> p = res.produk;
+
+        <span class="cm">// ── Tampilkan info produk ──</span>
+        $(<span class="str">'#rNama'</span>).text(p.nama);
+        $(<span class="str">'#rKode'</span>).text(p.kode);
+        $(<span class="str">'#rHarga'</span>).text(formatRp(p.harga_jual));
+        $(<span class="str">'#rStok'</span>).text(p.stok + <span class="str">' '</span> + p.satuan);
+        $(<span class="str">'#scanResult'</span>).removeClass(<span class="str">'d-none'</span>);
+
+        <span class="cm">// ── Isi hidden inputs / field form otomatis ──</span>
+        $(<span class="str">'#produk_id'</span>).val(p.id);
+        $(<span class="str">'#harga_jual'</span>).val(p.harga_jual);
+
+        <span class="cm">// ── Feedback visual + bunyi beep (opsional) ──</span>
+        $(<span class="str">'#scanInput'</span>).addClass(<span class="str">'is-valid'</span>).val(<span class="str">''</span>);
+        <span class="kw">if</span> (fromScanner) {
+          <span class="fn">playBeep</span>(); <span class="cm">// beep tanda sukses</span>
+          <span class="cm">// Jika form transaksi: otomatis fokus ke field qty</span>
+          setTimeout(<span class="kw">function</span>() { $(<span class="str">'#qty'</span>).focus(); }, <span class="num">200</span>);
+        }
+      },
+      error    : <span class="kw">function</span>() {
+        showAlert(<span class="str">'error'</span>, <span class="str">'Koneksi bermasalah!'</span>);
+        $(<span class="str">'#scanInput'</span>).addClass(<span class="str">'is-invalid'</span>);
+      },
+      complete : <span class="kw">function</span>() {
+        $(<span class="str">'#scanInput'</span>).prop(<span class="str">'disabled'</span>, <span class="kw">false</span>).focus();
+        setTimeout(<span class="kw">function</span>() {
+          $(<span class="str">'#scanInput'</span>).removeClass(<span class="str">'is-valid is-invalid'</span>);
+        }, <span class="num">1500</span>);
+      }
+    });
+  }
+
+  <span class="cm">/* Beep menggunakan Web Audio API (tidak butuh file audio) */</span>
+  <span class="kw">function</span> <span class="fn">playBeep</span>() {
+    <span class="kw">try</span> {
+      <span class="kw">const</span> ctx  = <span class="kw">new</span> (window.AudioContext || window.webkitAudioContext)();
+      <span class="kw">const</span> osc  = ctx.createOscillator();
+      <span class="kw">const</span> gain = ctx.createGain();
+      osc.connect(gain); gain.connect(ctx.destination);
+      osc.frequency.value = <span class="num">880</span>;
+      gain.gain.setValueAtTime(<span class="num">0.3</span>, ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(<span class="num">0.001</span>, ctx.currentTime + <span class="num">0.3</span>);
+      osc.start(); osc.stop(ctx.currentTime + <span class="num">0.3</span>);
+    } <span class="kw">catch</span>(e) {}
+  }
+
+});</pre>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== SCAN KAMERA ===== -->
+<div class="section" id="scan-kamera">
+  <div class="sec-top">
+    <span class="sec-n">5.6</span>
+    <h2>📷 Scan Kamera Browser — html5-qrcode</h2>
+    <span class="badge">JS · No Plugin</span>
+  </div>
+  <div class="sec-body">
+
+    <div class="info-box purple">
+      <span class="icon">📱</span>
+      <div>html5-qrcode jalan di semua browser modern termasuk smartphone. Tidak butuh app tambahan. Support barcode Code128, QR Code, EAN, dan lainnya. Minta izin kamera ke user saat pertama kali dipakai.</div>
+    </div>
+
+    <div class="file-block" style="margin-top:.8rem">
+      <div class="file-lbl html">Embed CDN html5-qrcode (via extra_js)</div>
+<pre><span class="cm">&lt;!-- Di controller, inject via extra_js: --&gt;</span>
+<span class="str">'extra_js'</span> => <span class="str">'
+  &lt;script src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"&gt;&lt;/script&gt;
+  &lt;script src="'</span>.base_url(<span class="str">'assets/js/scanner-kamera.js'</span>).<span class="str">'"&gt;&lt;/script&gt;
+'</span></pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl html">views/barcode/scanner.php — UI Scanner Kamera</div>
+<pre><span class="tag">&lt;div class="row justify-content-center"&gt;
+  &lt;div class="col-md-6"&gt;
+    &lt;div class="card"&gt;
+      &lt;div class="card-header d-flex justify-content-between align-items-center"&gt;
+        &lt;h5 class="mb-0"&gt;&lt;i class="fas fa-camera mr-2"&gt;&lt;/i&gt;Scan Barcode / QR Code&lt;/h5&gt;
+        &lt;div&gt;
+          &lt;button id="btnStartScan" class="btn btn-success btn-sm"&gt;
+            &lt;i class="fas fa-play"&gt;&lt;/i&gt; Mulai
+          &lt;/button&gt;
+          &lt;button id="btnStopScan" class="btn btn-danger btn-sm d-none"&gt;
+            &lt;i class="fas fa-stop"&gt;&lt;/i&gt; Stop
+          &lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class="card-body"&gt;
+
+        &lt;!-- Area kamera --&gt;
+        &lt;div id="cameraReader" style="width:100%"&gt;
+          &lt;div class="text-center py-5 text-muted"&gt;
+            &lt;i class="fas fa-camera fa-3x mb-3"&gt;&lt;/i&gt;
+            &lt;p&gt;Klik "Mulai" untuk mengaktifkan kamera&lt;/p&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+        &lt;!-- Pilih kamera (depan/belakang) --&gt;
+        &lt;div class="form-group mt-3 d-none" id="cameraSelect"&gt;
+          &lt;label&gt;Pilih Kamera:&lt;/label&gt;
+          &lt;select id="cameraId" class="form-control form-control-sm"&gt;&lt;/select&gt;
+        &lt;/div&gt;
+
+        &lt;hr&gt;
+
+        &lt;!-- Hasil scan --&gt;
+        &lt;div id="scanResultBox" class="d-none"&gt;
+          &lt;div class="alert alert-success mb-0"&gt;
+            &lt;h5&gt;&lt;i class="fas fa-check-circle mr-2"&gt;&lt;/i&gt;
+              &lt;span id="rNamaProduk"&gt;&lt;/span&gt;
+            &lt;/h5&gt;
+            &lt;table class="table table-sm mb-0"&gt;
+              &lt;tr&gt;&lt;td&gt;Kode&lt;/td&gt;&lt;td&gt;&lt;strong id="rKodeProduk"&gt;&lt;/strong&gt;&lt;/td&gt;&lt;/tr&gt;
+              &lt;tr&gt;&lt;td&gt;Harga&lt;/td&gt;&lt;td&gt;&lt;strong id="rHargaProduk"&gt;&lt;/strong&gt;&lt;/td&gt;&lt;/tr&gt;
+              &lt;tr&gt;&lt;td&gt;Stok&lt;/td&gt;&lt;td&gt;&lt;strong id="rStokProduk"&gt;&lt;/strong&gt;&lt;/td&gt;&lt;/tr&gt;
+            &lt;/table&gt;
+            &lt;div class="mt-2"&gt;
+              &lt;a id="linkDetail" href="#" class="btn btn-sm btn-primary"&gt;
+                &lt;i class="fas fa-eye"&gt;&lt;/i&gt; Lihat Detail
+              &lt;/a&gt;
+              &lt;button id="btnScanLagi" class="btn btn-sm btn-secondary"&gt;
+                &lt;i class="fas fa-redo"&gt;&lt;/i&gt; Scan Lagi
+              &lt;/button&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</span></pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl js">assets/js/scanner-kamera.js <span class="b-g">BARU</span></div>
+<pre><span class="cm">/**
+ * Kamera Barcode Scanner — html5-qrcode
+ */</span>
+<span class="kw">var</span> html5QrCode;
+<span class="kw">var</span> scanPaused = <span class="kw">false</span>;
+
+$(<span class="kw">function</span>() {
+
+  <span class="cm">/* ── Mulai Scanner ── */</span>
+  $(<span class="str">'#btnStartScan'</span>).on(<span class="str">'click'</span>, <span class="kw">function</span>() {
+    $(<span class="str">'#cameraReader'</span>).html(<span class="str">''</span>); <span class="cm">// reset area kamera</span>
+    html5QrCode = <span class="kw">new</span> Html5QrcodeScanner(<span class="str">"cameraReader"</span>, {
+      fps: <span class="num">10</span>,
+      qrbox: { width: <span class="num">250</span>, height: <span class="num">150</span> },
+      aspectRatio: <span class="num">1.0</span>,
+      showTorchButtonIfSupported: <span class="kw">true</span>,       <span class="cm">// tombol senter di HP</span>
+      showZoomSliderIfSupported: <span class="kw">true</span>,        <span class="cm">// slider zoom</span>
+      defaultZoomValueIfSupported: <span class="num">2</span>,
+      rememberLastUsedCamera: <span class="kw">true</span>,
+      supportedScanTypes: [
+        Html5QrcodeScanType.SCAN_TYPE_CAMERA,  <span class="cm">// scan kamera</span>
+        Html5QrcodeScanType.SCAN_TYPE_FILE,    <span class="cm">// upload foto</span>
+      ],
+    }, <span class="cm">/* verbose= */</span> <span class="kw">false</span>);
+
+    html5QrCode.render(onScanSuccess, onScanError);
+
+    $(<span class="str">'#btnStartScan'</span>).addClass(<span class="str">'d-none'</span>);
+    $(<span class="str">'#btnStopScan'</span>).removeClass(<span class="str">'d-none'</span>);
+    $(<span class="str">'#scanResultBox'</span>).addClass(<span class="str">'d-none'</span>);
+  });
+
+  <span class="cm">/* ── Stop Scanner ── */</span>
+  $(<span class="str">'#btnStopScan'</span>).on(<span class="str">'click'</span>, <span class="kw">function</span>() {
+    <span class="kw">if</span> (html5QrCode) html5QrCode.clear();
+    $(<span class="str">'#btnStartScan'</span>).removeClass(<span class="str">'d-none'</span>);
+    $(<span class="str">'#btnStopScan'</span>).addClass(<span class="str">'d-none'</span>);
+  });
+
+  <span class="cm">/* ── Scan Lagi ── */</span>
+  $(<span class="str">'#btnScanLagi'</span>).on(<span class="str">'click'</span>, <span class="kw">function</span>() {
+    $(<span class="str">'#scanResultBox'</span>).addClass(<span class="str">'d-none'</span>);
+    scanPaused = <span class="kw">false</span>;
+  });
+});
+
+<span class="cm">/* ── Callback saat barcode/QR terdeteksi ── */</span>
+<span class="kw">function</span> <span class="fn">onScanSuccess</span>(decodedText, decodedResult) {
+  <span class="kw">if</span> (scanPaused) <span class="kw">return</span>; <span class="cm">// cegah multiple trigger</span>
+  scanPaused = <span class="kw">true</span>;
+
+  console.log(<span class="str">'Scan result:'</span>, decodedText, decodedResult);
+
+  <span class="cm">// Lookup ke server</span>
+  $.ajax({
+    url     : BASE_URL + <span class="str">'barcode/scan_lookup'</span>,
+    method  : <span class="str">'GET'</span>,
+    data    : { kode: decodedText },
+    dataType: <span class="str">'json'</span>,
+    success : <span class="kw">function</span>(res) {
+      <span class="kw">if</span> (!res.status) {
+        Swal.fire(<span class="str">'Tidak Ditemukan'</span>, <span class="str">'Kode: '</span>+decodedText+<span class="str">' tidak ada di database'</span>, <span class="str">'warning'</span>)
+            .then(<span class="kw">function</span>() { scanPaused = <span class="kw">false</span>; });
+        <span class="kw">return</span>;
+      }
+
+      <span class="kw">const</span> p = res.produk;
+
+      <span class="cm">// Tampilkan hasil</span>
+      $(<span class="str">'#rNamaProduk'</span>).text(p.nama);
+      $(<span class="str">'#rKodeProduk'</span>).text(p.kode);
+      $(<span class="str">'#rHargaProduk'</span>).text(formatRp(p.harga_jual));
+      $(<span class="str">'#rStokProduk'</span>).text(p.stok + <span class="str">' '</span> + p.satuan);
+      $(<span class="str">'#linkDetail'</span>).attr(<span class="str">'href'</span>, BASE_URL + <span class="str">'produk?id='</span> + p.id);
+      $(<span class="str">'#scanResultBox'</span>).removeClass(<span class="str">'d-none'</span>);
+
+      <span class="cm">// Beep sukses</span>
+      <span class="kw">try</span> {
+        <span class="kw">const</span> ctx = <span class="kw">new</span> AudioContext();
+        <span class="kw">const</span> osc = ctx.createOscillator();
+        osc.connect(ctx.destination);
+        osc.frequency.value = <span class="num">880</span>;
+        osc.start(); osc.stop(ctx.currentTime + <span class="num">0.15</span>);
+      } <span class="kw">catch</span>(e){}
+    },
+    error : <span class="kw">function</span>() {
+      showAlert(<span class="str">'error'</span>, <span class="str">'Gagal menghubungi server!'</span>);
+      scanPaused = <span class="kw">false</span>;
+    }
+  });
+}
+
+<span class="kw">function</span> <span class="fn">onScanError</span>(error) {
+  <span class="cm">// Silent — error biasa saat kamera belum menemukan barcode</span>
+}</pre>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== PRINT LABEL ===== -->
+<div class="section" id="print-label">
+  <div class="sec-top">
+    <span class="sec-n">5.7</span>
+    <h2>🖨️ Print Label — CSS Print Layout</h2>
+    <span class="badge">views/barcode/</span>
+  </div>
+  <div class="sec-body">
+
+    <!-- Preview mockup -->
+    <div class="label-preview">
+      <div class="lp-nama">Laptop ASUS VivoBook</div>
+      <div style="font-size:.65rem;color:#888;margin-bottom:.3rem">PRD-001</div>
+      <div class="lp-barcode"></div>
+      <div class="lp-kode">PRD-001</div>
+      <div class="lp-harga">Rp 9.000.000</div>
+      <div class="lp-app">MyApp · Stok: 15 pcs</div>
+    </div>
+    <p style="text-align:center;font-size:.75rem;color:var(--muted);margin-bottom:1rem">↑ Preview tampilan label</p>
+
+    <div class="file-block">
+      <div class="file-lbl html">application/views/barcode/label_preview.php <span class="b-g">BARU</span></div>
+<pre><span class="tag">&lt;!DOCTYPE html&gt;&lt;html&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Label — </span><span class="cm">&lt;?= $produk-&gt;kode ?&gt;</span><span class="tag">&lt;/title&gt;
+  &lt;style&gt;
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family: 'Courier New', monospace; background: #f5f5f5; }
+
+    .label-wrap {
+      display: flex; justify-content: center;
+      padding: 20px;
+    }
+
+    .label {
+      background: #fff;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+      padding: 12px 14px;
+      width: 60mm; /* ukuran label 60x40mm */
+      min-height: 40mm;
+      text-align: center;
+    }
+
+    .label .nama { font-size: 9pt; font-weight: bold; margin-bottom: 4px; line-height: 1.2; }
+    .label img   { width: 100%; max-height: 35px; image-rendering: pixelated; }
+    .label .kode { font-size: 7pt; letter-spacing: 2px; margin: 2px 0; }
+    .label .harga{ font-size: 10pt; font-weight: bold; border-top: 1px solid #eee; padding-top: 4px; margin-top: 4px; }
+    .label .info { font-size: 6pt; color: #888; }
+
+    /* Kontrol print — sembunyikan di layar saat print */
+    .no-print { padding: 15px; text-align: center; }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: #fff; }
+      .label-wrap { padding: 0; }
+      .label { border: none; box-shadow: none; }
+      @page { margin: 5mm; size: 60mm 40mm; }
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+  &lt;!-- Kontrol (hilang saat print) --&gt;
+  &lt;div class="no-print"&gt;
+    &lt;button onclick="window.print()" class="btn btn-primary mr-2"&gt;
+      &lt;i class="fas fa-print"&gt;&lt;/i&gt; Print Sekarang
+    &lt;/button&gt;
+    &lt;a href="</span><span class="cm">&lt;?= site_url('produk') ?&gt;</span><span class="tag">" class="btn btn-secondary"&gt;← Kembali&lt;/a&gt;
+  &lt;/div&gt;
+
+  &lt;div class="label-wrap"&gt;
+    &lt;div class="label"&gt;
+      &lt;div class="nama"&gt;</span><span class="cm">&lt;?= strtoupper($produk->nama) ?&gt;</span><span class="tag">&lt;/div&gt;
+      &lt;img src="</span><span class="cm">&lt;?= site_url('barcode/png/'.urlencode($produk->kode)) ?&gt;</span><span class="tag">"
+           alt="barcode"&gt;
+      &lt;div class="kode"&gt;</span><span class="cm">&lt;?= $produk-&gt;kode ?&gt;</span><span class="tag">&lt;/div&gt;
+      &lt;div class="harga"&gt;Rp </span><span class="cm">&lt;?= number_format($produk->harga_jual,0,',','.') ?&gt;</span><span class="tag">&lt;/div&gt;
+      &lt;div class="info"&gt;Stok: </span><span class="cm">&lt;?= $produk-&gt;stok.' '.$produk-&gt;satuan ?&gt;</span><span class="tag">&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+&lt;/body&gt;&lt;/html&gt;</span></pre>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== MULTI LABEL ===== -->
+<div class="section" id="multi-label">
+  <div class="sec-top">
+    <span class="sec-n">5.8</span>
+    <h2>🏷️ Multi Label — Print Banyak Sekaligus</h2>
+    <span class="badge">views/barcode/multi_label.php</span>
+  </div>
+  <div class="sec-body">
+
+    <div class="file-block">
+      <div class="file-lbl html">Form pilih produk + qty di views/produk/index.php <span class="b-o">TAMBAH</span></div>
+<pre><span class="cm">&lt;!-- Modal Multi Label --&gt;</span>
+<span class="tag">&lt;div class="modal fade" id="modalMultiLabel"&gt;
+  &lt;div class="modal-dialog"&gt;
+    &lt;div class="modal-content"&gt;
+      &lt;div class="modal-header"&gt;
+        &lt;h5 class="modal-title"&gt;&lt;i class="fas fa-print mr-2"&gt;&lt;/i&gt;Print Multi Label&lt;/h5&gt;
+        &lt;button type="button" class="close" data-dismiss="modal"&gt;&amp;times;&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;form action="</span><span class="cm">&lt;?= site_url('barcode/multi_label') ?&gt;</span><span class="tag">" method="POST" target="_blank"&gt;
+        &lt;div class="modal-body"&gt;
+          &lt;p class="text-muted"&gt;Produk yang dicentang di tabel akan dicetak:&lt;/p&gt;
+          &lt;div id="multiLabelList"&gt;
+            &lt;!-- Diisi JS dari baris yang dicheck --&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class="modal-footer"&gt;
+          &lt;button type="submit" class="btn btn-primary"&gt;
+            &lt;i class="fas fa-print"&gt;&lt;/i&gt; Print Label
+          &lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/form&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- Tombol print multi di atas tabel --&gt;
+&lt;button id="btnMultiLabel" class="btn btn-info btn-sm" data-toggle="modal"
+        data-target="#modalMultiLabel" disabled&gt;
+  &lt;i class="fas fa-tags"&gt;&lt;/i&gt; Print Label (&lt;span id="checkedCount"&gt;0&lt;/span&gt;)
+&lt;/button&gt;</span></pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl js">Checkbox + Modal Multi Label di produk.js</div>
+<pre><span class="cm">/* ── Checkbox di DataTable ──
+   Tambahkan kolom checkbox di columns DataTable:
+   { data: 'id', orderable: false, className: 'select-checkbox',
+     render: (d) => `&lt;input type="checkbox" class="check-produk" value="${d}"&gt;` } */</span>
+
+$(document).on(<span class="str">'change'</span>, <span class="str">'.check-produk'</span>, <span class="kw">function</span>() {
+  <span class="kw">const</span> count = $(<span class="str">'.check-produk:checked'</span>).length;
+  $(<span class="str">'#checkedCount'</span>).text(count);
+  $(<span class="str">'#btnMultiLabel'</span>).prop(<span class="str">'disabled'</span>, count === <span class="num">0</span>);
+});
+
+<span class="cm">// Isi modal dengan daftar produk tercheck + input qty</span>
+$(<span class="str">'#modalMultiLabel'</span>).on(<span class="str">'show.bs.modal'</span>, <span class="kw">function</span>() {
+  <span class="kw">let</span> html = <span class="str">''</span>;
+  $(<span class="str">'.check-produk:checked'</span>).each(<span class="kw">function</span>(i) {
+    <span class="kw">const</span> id   = $(<span class="kw">this</span>).val();
+    <span class="kw">const</span> nama = $(<span class="kw">this</span>).closest(<span class="str">'tr'</span>).find(<span class="str">'td:eq(2)'</span>).text();
+    html += <span class="str">`
+      &lt;input type="hidden" name="ids[]" value="${id}"&gt;
+      &lt;div class="d-flex align-items-center mb-2"&gt;
+        &lt;span class="flex-grow-1"&gt;${nama}&lt;/span&gt;
+        &lt;input type="number" name="qty[]" value="1" min="1" max="100"
+               class="form-control form-control-sm" style="width:70px"&gt;
+        &lt;small class="ml-1 text-muted"&gt;lembar&lt;/small&gt;
+      &lt;/div&gt;
+    `</span>;
+  });
+  $(<span class="str">'#multiLabelList'</span>).html(html);
+});</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl html">application/views/barcode/multi_label.php <span class="b-g">BARU</span></div>
+<pre><span class="tag">&lt;!DOCTYPE html&gt;&lt;html&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;title&gt;Multi Label Print&lt;/title&gt;
+  &lt;style&gt;
+    * { margin:0; padding:0; box-sizing:border-box; }
+    body { font-family: 'Courier New', monospace; background: #eee; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 60mm);  /* 3 label per baris */
+      gap: 3mm;
+      padding: 5mm;
+    }
+    .label {
+      background: #fff; border: 0.5pt solid #ccc;
+      padding: 3mm; text-align: center;
+      break-inside: avoid;
+    }
+    .label .nama  { font-size: 7pt; font-weight: bold; margin-bottom: 2mm; line-height:1.2; }
+    .label img    { width: 100%; max-height: 30px; image-rendering: pixelated; }
+    .label .kode  { font-size: 6pt; letter-spacing: 1px; }
+    .label .harga { font-size: 8pt; font-weight: bold; border-top:0.5pt solid #eee; padding-top:1mm; margin-top:1mm; }
+    .no-print { text-align:center; padding:15px; background:#333; }
+    .no-print button { padding:8px 20px; font-size:14px; cursor:pointer; }
+    @media print {
+      .no-print { display: none; }
+      body { background: #fff; }
+      .grid { padding: 0; }
+      @page { margin: 5mm; }
+    }
+  &lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+&lt;div class="no-print"&gt;
+  &lt;button onclick="window.print()" style="background:#28a745;color:#fff;border:none;border-radius:4px"&gt;
+    🖨️ Print Semua (</span><span class="cm">&lt;?= count($items) ?&gt;</span><span class="tag"> label)
+  &lt;/button&gt;
+&lt;/div&gt;
+
+&lt;div class="grid"&gt;
+  </span><span class="cm">&lt;?php foreach ($items as $p): ?&gt;</span>
+  <span class="tag">&lt;div class="label"&gt;
+    &lt;div class="nama"&gt;</span><span class="cm">&lt;?= strtoupper(substr($p->nama, 0, 30)) ?&gt;</span><span class="tag">&lt;/div&gt;
+    &lt;img src="</span><span class="cm">&lt;?= site_url('barcode/png/'.urlencode($p->kode)) ?&gt;</span><span class="tag">" alt=""&gt;
+    &lt;div class="kode"&gt;</span><span class="cm">&lt;?= $p-&gt;kode ?&gt;</span><span class="tag">&lt;/div&gt;
+    &lt;div class="harga"&gt;Rp </span><span class="cm">&lt;?= number_format($p->harga_jual,0,',','.') ?&gt;</span><span class="tag">&lt;/div&gt;
+  &lt;/div&gt;
+  </span><span class="cm">&lt;?php endforeach; ?&gt;</span>
+<span class="tag">&lt;/div&gt;
+
+&lt;/body&gt;&lt;/html&gt;</span></pre>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== INTEGRASI FORM ===== -->
+<div class="section" id="integrasi">
+  <div class="sec-top">
+    <span class="sec-n">5.9</span>
+    <h2>⚡ Integrasi Scanner ke Form Transaksi</h2>
+    <span class="badge">Best Practice</span>
+  </div>
+  <div class="sec-body">
+
+    <div class="info-box tip">
+      <span class="icon">💡</span>
+      <div>Pola terbaik untuk form transaksi (penjualan, pembelian): scan barcode → auto-isi baris item → fokus ke qty → tekan Enter → scan produk berikutnya. Semua tanpa sentuh keyboard/mouse.</div>
+    </div>
+
+    <div class="file-block" style="margin-top:.8rem">
+      <div class="file-lbl js">Flow lengkap: Scan → Tambah Item ke Tabel Transaksi</div>
+<pre><span class="cm">/**
+ * Pola: Form Transaksi dengan Barcode Scanner
+ * Setiap scan barcode otomatis tambah baris ke tabel
+ */</span>
+<span class="kw">var</span> itemIndex = <span class="num">0</span>;
+<span class="kw">var</span> items     = {}; <span class="cm">// cache produk untuk cegah lookup dobel</span>
+
+$(<span class="str">'#scanInput'</span>).on(<span class="str">'keydown'</span>, <span class="kw">function</span>(e) {
+  <span class="kw">if</span> (e.key !== <span class="str">'Enter'</span>) <span class="kw">return</span>;
+  e.preventDefault();
+  <span class="kw">const</span> kode = $(<span class="kw">this</span>).val().trim();
+  <span class="kw">if</span> (!kode) <span class="kw">return</span>;
+
+  <span class="cm">// Jika produk sudah ada di tabel → tambah qty saja</span>
+  <span class="kw">if</span> (items[kode]) {
+    <span class="kw">const</span> qtyInput = $(<span class="str">`#qty_${items[kode].idx}`</span>);
+    qtyInput.val(parseInt(qtyInput.val()) + <span class="num">1</span>).trigger(<span class="str">'change'</span>);
+    $(<span class="kw">this</span>).val(<span class="str">''</span>).focus();
+    <span class="kw">return</span>;
+  }
+
+  <span class="cm">// Lookup produk baru dari server</span>
+  $.getJSON(BASE_URL + <span class="str">'barcode/scan_lookup?kode='</span> + encodeURIComponent(kode), <span class="kw">function</span>(res) {
+    <span class="kw">if</span> (!res.status) { showAlert(<span class="str">'error'</span>, res.msg); <span class="kw">return</span>; }
+
+    <span class="kw">const</span> p = res.produk;
+    <span class="kw">const</span> i = itemIndex++;
+    items[kode] = { idx: i, produk: p };
+
+    <span class="cm">// Tambah baris ke tabel</span>
+    <span class="kw">const</span> row = <span class="str">`
+      &lt;tr id="row_${i}"&gt;
+        &lt;td&gt;
+          &lt;input type="hidden" name="items[${i}][produk_id]" value="${p.id}"&gt;
+          ${p.kode} — ${p.nama}
+        &lt;/td&gt;
+        &lt;td&gt;${formatRp(p.harga_jual)}&lt;/td&gt;
+        &lt;td&gt;
+          &lt;input type="number" id="qty_${i}" name="items[${i}][qty]"
+                 value="1" min="1" class="form-control form-control-sm qty-input"
+                 data-harga="${p.harga_jual}" data-idx="${i}"
+                 style="width:70px"&gt;
+        &lt;/td&gt;
+        &lt;td id="subtotal_${i}"&gt;${formatRp(p.harga_jual)}&lt;/td&gt;
+        &lt;td&gt;
+          &lt;button type="button" class="btn btn-danger btn-xs"
+                  onclick="hapusItem(${i},'${kode}')"&gt;✕&lt;/button&gt;
+        &lt;/td&gt;
+      &lt;/tr&gt;
+    `</span>;
+    $(<span class="str">'#itemTable tbody'</span>).append(row);
+    <span class="fn">hitungTotal</span>();
+
+    $(<span class="str">'#scanInput'</span>).val(<span class="str">''</span>).focus();
+  });
+});
+
+<span class="cm">/* Update subtotal saat qty berubah */</span>
+$(document).on(<span class="str">'change input'</span>, <span class="str">'.qty-input'</span>, <span class="kw">function</span>() {
+  <span class="kw">const</span> idx    = $(<span class="kw">this</span>).data(<span class="str">'idx'</span>);
+  <span class="kw">const</span> harga  = parseFloat($(<span class="kw">this</span>).data(<span class="str">'harga'</span>));
+  <span class="kw">const</span> qty    = parseInt($(<span class="kw">this</span>).val()) || <span class="num">0</span>;
+  $(<span class="str">`#subtotal_${idx}`</span>).text(formatRp(harga * qty));
+  <span class="fn">hitungTotal</span>();
+});
+
+<span class="kw">function</span> <span class="fn">hapusItem</span>(idx, kode) {
+  $(<span class="str">`#row_${idx}`</span>).remove();
+  <span class="kw">delete</span> items[kode];
+  <span class="fn">hitungTotal</span>();
+}
+
+<span class="kw">function</span> <span class="fn">hitungTotal</span>() {
+  <span class="kw">let</span> total = <span class="num">0</span>;
+  $(<span class="str">'.qty-input'</span>).each(<span class="kw">function</span>() {
+    total += parseFloat($(<span class="kw">this</span>).data(<span class="str">'harga'</span>)) * (parseInt($(<span class="kw">this</span>).val()) || <span class="num">0</span>);
+  });
+  $(<span class="str">'#grandTotal'</span>).text(formatRp(total));
+}</pre>
+    </div>
+
+  </div>
+</div>
+
+<!-- CHECKLIST -->
+<div class="section">
+  <div class="sec-top">
+    <span class="sec-n">✅</span>
+    <h2>Checklist Phase 5</h2>
+    <span class="badge">Verifikasi</span>
+  </div>
+  <div class="sec-body">
+    <table class="tbl">
+      <tr><th>#</th><th>Task</th></tr>
+      <tr><td>01</td><td><code>composer require picqer/php-barcode-generator endroid/qr-code</code> berhasil</td></tr>
+      <tr><td>02</td><td>Barcode PNG muncul di <code>/barcode/png/PRD-001</code> tanpa error</td></tr>
+      <tr><td>03</td><td>QR Code muncul di <code>/barcode/qr/PRD-001</code></td></tr>
+      <tr><td>04</td><td>Barcode & QR tampil di view produk via tag <code>&lt;img src&gt;</code></td></tr>
+      <tr><td>05</td><td>USB scanner: scan produk → field terisi otomatis → info produk muncul</td></tr>
+      <tr><td>06</td><td>USB scanner: scan produk yang sama → qty +1 bukan baris baru</td></tr>
+      <tr><td>07</td><td>Beep Web Audio API terdengar saat scan sukses</td></tr>
+      <tr><td>08</td><td>Kamera scanner: minta izin kamera → deteksi barcode → lookup produk</td></tr>
+      <tr><td>09</td><td>Kamera scanner: "Scan Lagi" mereset dan siap scan berikutnya</td></tr>
+      <tr><td>10</td><td>Label tunggal: tampil rapi, <code>window.print()</code> otomatis terbuka</td></tr>
+      <tr><td>11</td><td>Multi label: checkbox di tabel, pilih qty per produk, print membuka halaman baru</td></tr>
+      <tr><td>12</td><td>PDF Label: download file PDF ukuran A6</td></tr>
+      <tr><td>13</td><td>Form transaksi: scan → baris item otomatis ditambah → hitung total real-time</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="done-banner">
+  <div style="font-size:2.5rem;margin-bottom:.75rem">📱</div>
+  <h3>Phase 5 Selesai!</h3>
+  <p>Barcode generate, QR Code, USB scanner, kamera browser, print label, dan integrasi form transaksi sudah lengkap.<br>Selanjutnya: Integrasi WhatsApp, Gmail SMTP, dan Telegram Bot!</p>
+  <div class="next-btn">→ Phase 6: WhatsApp · Gmail · Telegram</div>
+</div>
+
+</div>
+</body>
+</html>

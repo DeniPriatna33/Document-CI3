@@ -1,0 +1,1137 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 6 — WhatsApp · Gmail · Telegram</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Familjen+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #070a0f;
+  --surface: #0c1018;
+  --surface2: #131a24;
+  --border: #1e2a38;
+  --accent:  #25d366; /* WA green */
+  --accent-dim: rgba(37,211,102,0.09);
+  --accent2: #ea4335; /* Gmail red */
+  --accent3: #2ca5e0; /* Telegram blue */
+  --accent4: #f59e0b;
+  --text: #c8d6e5;
+  --muted: #4a5f75;
+  --code-bg: #040609;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Familjen Grotesk',sans-serif;line-height:1.65;}
+
+nav{position:sticky;top:0;z-index:100;background:rgba(7,10,15,0.96);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:.65rem 2rem;display:flex;align-items:center;gap:1.2rem;overflow-x:auto;}
+nav .logo{font-family:'JetBrains Mono',monospace;font-size:.68rem;font-weight:700;color:var(--accent);letter-spacing:2px;text-transform:uppercase;white-space:nowrap;border:1px solid rgba(37,211,102,.3);padding:.26rem .62rem;border-radius:3px;}
+nav a{font-family:'JetBrains Mono',monospace;font-size:.66rem;color:var(--muted);text-decoration:none;white-space:nowrap;transition:color .2s;}
+nav a:hover{color:var(--accent);}
+
+.hero{padding:4.5rem 2rem 3rem;max-width:1020px;margin:0 auto;position:relative;overflow:hidden;}
+.hero::after{content:'06';position:absolute;right:0;top:2rem;font-family:'Familjen Grotesk',sans-serif;font-size:11rem;font-weight:800;color:rgba(37,211,102,0.04);line-height:1;pointer-events:none;user-select:none;}
+.phase-tag{display:inline-flex;align-items:center;gap:.5rem;font-family:'JetBrains Mono',monospace;font-size:.67rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent);border:1px solid rgba(37,211,102,.3);background:var(--accent-dim);padding:.28rem .75rem;border-radius:2px;margin-bottom:1.2rem;}
+h1{font-size:clamp(2rem,5vw,3rem);font-weight:800;line-height:1.1;margin-bottom:.8rem;}
+h1 em{font-style:normal;color:var(--accent);}
+.hero p{color:var(--muted);font-size:.95rem;max-width:580px;}
+
+.pb{display:flex;gap:.35rem;padding:0 2rem 2rem;max-width:1020px;margin:0 auto;}
+.pb-s{flex:1;height:4px;border-radius:2px;background:var(--border);}
+.pb-s.done{background:var(--accent);}
+.pb-s.cur{background:linear-gradient(90deg,var(--accent4) 70%,var(--border));}
+
+.container{max-width:1020px;margin:0 auto;padding:0 2rem 5rem;}
+
+/* Channel tabs */
+.ch-tabs{display:flex;gap:0;margin-bottom:0;border-bottom:1px solid var(--border);}
+.ch-tab{font-family:'JetBrains Mono',monospace;font-size:.7rem;font-weight:700;letter-spacing:.5px;text-transform:uppercase;padding:.8rem 1.4rem;color:var(--muted);cursor:pointer;border:1px solid transparent;border-bottom:none;border-radius:6px 6px 0 0;margin-bottom:-1px;background:transparent;transition:all .2s;display:flex;align-items:center;gap:.4rem;}
+.ch-tab.wa.active{color:var(--accent);background:var(--surface);border-color:rgba(37,211,102,.3);border-bottom-color:var(--surface);}
+.ch-tab.gm.active{color:var(--accent2);background:var(--surface);border-color:rgba(234,67,53,.3);border-bottom-color:var(--surface);}
+.ch-tab.tg.active{color:var(--accent3);background:var(--surface);border-color:rgba(44,165,224,.3);border-bottom-color:var(--surface);}
+.ch-tab.sv.active{color:var(--accent4);background:var(--surface);border-color:rgba(245,158,11,.3);border-bottom-color:var(--surface);}
+.ch-tab:hover:not(.active){color:var(--text);}
+.ch-panel{display:none;}
+.ch-panel.active{display:block;}
+
+.section{background:var(--surface);border:1px solid var(--border);border-radius:0 8px 8px 8px;margin-bottom:2rem;overflow:hidden;}
+.sec-top{display:flex;align-items:center;gap:.8rem;padding:1rem 1.4rem;background:var(--surface2);border-bottom:1px solid var(--border);}
+.sec-n{font-family:'JetBrains Mono',monospace;font-size:.6rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);background:var(--accent-dim);border:1px solid rgba(37,211,102,.2);padding:.16rem .48rem;border-radius:3px;}
+.sec-top h2{font-size:.95rem;font-weight:700;flex:1;}
+.sec-top .badge{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted);border:1px solid var(--border);padding:.16rem .42rem;border-radius:3px;}
+
+.section.wa-s{border-left:3px solid var(--accent);}
+.section.gm-s{border-left:3px solid var(--accent2);}
+.section.tg-s{border-left:3px solid var(--accent3);}
+.section.sv-s{border-left:3px solid var(--accent4);}
+.sec-n.wa{color:var(--accent);background:rgba(37,211,102,.08);border-color:rgba(37,211,102,.2);}
+.sec-n.gm{color:var(--accent2);background:rgba(234,67,53,.08);border-color:rgba(234,67,53,.2);}
+.sec-n.tg{color:var(--accent3);background:rgba(44,165,224,.08);border-color:rgba(44,165,224,.2);}
+.sec-n.sv{color:var(--accent4);background:rgba(245,158,11,.08);border-color:rgba(245,158,11,.2);}
+
+.sec-body{padding:1.4rem;}
+
+.file-block{margin-bottom:1.6rem;}
+.file-block:last-child{margin-bottom:0;}
+.file-lbl{display:flex;align-items:center;gap:.5rem;font-family:'JetBrains Mono',monospace;font-size:.73rem;color:var(--accent4);margin-bottom:.4rem;}
+.file-lbl::before{content:'📄';font-size:.8rem;}
+.file-lbl.php::before{content:'🐘';}
+.file-lbl.html::before{content:'🌐';}
+.file-lbl.cmd::before{content:'💻';}
+.file-lbl.sql::before{content:'🗄️';}
+.file-lbl.env::before{content:'🔑';}
+
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:7px;padding:1.1rem 1.3rem;font-family:'JetBrains Mono',monospace;font-size:.77rem;overflow-x:auto;line-height:1.85;}
+.kw{color:#ff79c6;}.fn{color:#8be9fd;}.str{color:#f1fa8c;}.cm{color:#2d3d50;font-style:italic;}.var{color:#ffb86c;}.num{color:#bd93f9;}.cls{color:#50fa7b;}.tag{color:#ff79c6;}.val{color:#f1fa8c;}
+
+code{font-family:'JetBrains Mono',monospace;font-size:.8em;background:var(--surface2);border:1px solid var(--border);padding:.07rem .33rem;border-radius:3px;color:var(--accent);}
+
+.info-box{border-radius:6px;padding:.82rem 1rem;font-size:.84rem;margin:.75rem 0;display:flex;gap:.68rem;align-items:flex-start;}
+.info-box .icon{font-size:.92rem;flex-shrink:0;margin-top:1px;}
+.info-box.tip{background:rgba(37,211,102,.06);border:1px solid rgba(37,211,102,.2);color:#6ee7b7;}
+.info-box.warn{background:rgba(245,158,11,.07);border:1px solid rgba(245,158,11,.25);color:#fde68a;}
+.info-box.info{background:rgba(44,165,224,.07);border:1px solid rgba(44,165,224,.2);color:#93c5fd;}
+.info-box.red{background:rgba(234,67,53,.07);border:1px solid rgba(234,67,53,.2);color:#fca5a5;}
+
+.divider{border:none;border-top:1px solid var(--border);margin:1.2rem 0;}
+.b-g{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.1rem .38rem;border-radius:3px;background:rgba(37,211,102,.1);color:var(--accent);border:1px solid rgba(37,211,102,.25);margin-left:.4rem;}
+.b-o{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.1rem .38rem;border-radius:3px;background:rgba(245,158,11,.1);color:var(--accent4);border:1px solid rgba(245,158,11,.25);margin-left:.4rem;}
+.b-b{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.1rem .38rem;border-radius:3px;background:rgba(44,165,224,.1);color:var(--accent3);border:1px solid rgba(44,165,224,.25);margin-left:.4rem;}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;}
+@media(max-width:680px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+.mini-card{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:1rem 1.1rem;}
+.mini-card .mc-icon{font-size:1.4rem;margin-bottom:.4rem;}
+.mini-card h4{font-size:.88rem;font-weight:700;margin-bottom:.3rem;}
+.mini-card p{font-size:.78rem;color:var(--muted);line-height:1.5;}
+.mini-card .mc-tag{font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.1rem .35rem;border-radius:3px;display:inline-block;margin-top:.5rem;}
+.mt-green{background:rgba(37,211,102,.1);color:var(--accent);border:1px solid rgba(37,211,102,.25);}
+.mt-red{background:rgba(234,67,53,.1);color:var(--accent2);border:1px solid rgba(234,67,53,.25);}
+.mt-blue{background:rgba(44,165,224,.1);color:var(--accent3);border:1px solid rgba(44,165,224,.25);}
+
+.tbl{width:100%;border-collapse:collapse;font-size:.82rem;}
+.tbl th{font-family:'JetBrains Mono',monospace;font-size:.62rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left;padding:.42rem .7rem;border-bottom:1px solid var(--border);}
+.tbl td{padding:.52rem .7rem;border-bottom:1px solid rgba(30,42,56,.8);vertical-align:top;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl td:first-child{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--accent4);}
+
+.done-banner{text-align:center;padding:3rem 2rem;border:1px solid rgba(37,211,102,.2);border-radius:10px;background:rgba(37,211,102,.04);margin-top:2rem;}
+.done-banner h3{font-size:1.4rem;font-weight:800;color:var(--accent);margin-bottom:.5rem;}
+.done-banner p{color:var(--muted);font-size:.88rem;}
+.next-btn{display:inline-block;margin-top:1.3rem;font-family:'JetBrains Mono',monospace;font-size:.74rem;letter-spacing:1px;text-transform:uppercase;background:var(--accent);color:var(--bg);padding:.7rem 1.8rem;border-radius:4px;font-weight:700;}
+
+/* Standalone sections (luar tab) */
+.standalone-section{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:2rem;overflow:hidden;}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">CI3 · Phase 6</span>
+  <a href="#overview">Overview</a>
+  <a href="#config-notif">Config</a>
+  <a href="#wa">WhatsApp</a>
+  <a href="#gmail">Gmail</a>
+  <a href="#telegram">Telegram</a>
+  <a href="#notif-service">Notif Service</a>
+  <a href="#queue">Queue</a>
+  <a href="#template">Template</a>
+  <a href="#log">Log</a>
+</nav>
+
+<div class="hero">
+  <div class="phase-tag">▶ Phase 06 · Notification</div>
+  <h1>Integrasi <em>WhatsApp,</em><br><em>Gmail</em> & <em>Telegram</em></h1>
+  <p>Kirim notifikasi otomatis ke semua channel: WhatsApp via Fonnte API, email via Gmail SMTP, dan Telegram Bot — dari satu Notification Service terpusat.</p>
+</div>
+
+<div class="pb">
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s cur"></div>
+  <div class="pb-s"></div>
+</div>
+
+<div class="container">
+
+<!-- ===== OVERVIEW ===== -->
+<div class="standalone-section" id="overview">
+  <div class="sec-top" style="border-radius:10px 10px 0 0">
+    <span class="sec-n">6.1</span>
+    <h2>📡 Overview — Arsitektur Notifikasi</h2>
+    <span class="badge">Design</span>
+  </div>
+  <div class="sec-body">
+    <div class="grid3">
+      <div class="mini-card">
+        <div class="mc-icon">🟢</div>
+        <h4>WhatsApp</h4>
+        <p>Via <strong>Fonnte API</strong> (lokal Indonesia). Free tier tersedia. Kirim teks, OTP, invoice, reminder. Support media/gambar.</p>
+        <span class="mc-tag mt-green">fonnte.com</span>
+      </div>
+      <div class="mini-card">
+        <div class="mc-icon">📧</div>
+        <h4>Gmail / Email</h4>
+        <p>Via <strong>PHPMailer + Gmail SMTP</strong>. Kirim email HTML, attachment PDF, template cantik. Gratis sampai batas tertentu.</p>
+        <span class="mc-tag mt-red">PHPMailer</span>
+      </div>
+      <div class="mini-card">
+        <div class="mc-icon">✈️</div>
+        <h4>Telegram Bot</h4>
+        <p>Via <strong>Telegram Bot API</strong>. Gratis tanpa batas. Cocok untuk notif admin/developer: error, stok habis, order baru.</p>
+        <span class="mc-tag mt-blue">Telegram API</span>
+      </div>
+    </div>
+
+    <div class="info-box tip" style="margin-top:1rem">
+      <span class="icon">🏗️</span>
+      <div><strong>Pola yang dipakai:</strong> Semua channel dibungkus dalam satu <code>Notification_service</code>. Controller/model hanya memanggil <code>$this->notif->send('order_confirmed', $data)</code> — service yang mengurus channel mana yang aktif, template mana yang dipakai, dan error handling.</div>
+    </div>
+
+    <div class="file-block" style="margin-top:1rem">
+      <div class="file-lbl cmd">Install dependencies</div>
+<pre><span class="cm"># PHPMailer untuk Gmail SMTP</span>
+composer require phpmailer/phpmailer
+
+<span class="cm"># Telegram & WA hanya butuh curl — sudah ada di PHP</span>
+<span class="cm"># Pastikan allow_url_fopen = On di php.ini</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CONFIG NOTIFIKASI ===== -->
+<div class="standalone-section" id="config-notif">
+  <div class="sec-top" style="border-radius:10px 10px 0 0">
+    <span class="sec-n">6.2</span>
+    <h2>⚙️ Konfigurasi — Semua Credential</h2>
+    <span class="badge">Config</span>
+  </div>
+  <div class="sec-body">
+    <div class="info-box warn">
+      <span class="icon">⚠️</span>
+      <div>Jangan hardcode credential di controller. Simpan di <code>application/config/notification.php</code> dan <strong>exclude dari git</strong> via <code>.gitignore</code>.</div>
+    </div>
+
+    <div class="file-block" style="margin-top:.8rem">
+      <div class="file-lbl php">application/config/notification.php <span class="b-g">BARU</span></div>
+<pre><span class="cm">/*
+|-----------------------------------------------------------
+| Konfigurasi Notifikasi — Semua Channel
+| JANGAN commit file ini ke repository publik!
+|-----------------------------------------------------------
+*/</span>
+
+<span class="cm">// ── WhatsApp (Fonnte) ──────────────────────────</span>
+<span class="var">$config</span>[<span class="str">'wa_enabled'</span>]   = <span class="kw">TRUE</span>;
+<span class="var">$config</span>[<span class="str">'wa_token'</span>]     = <span class="str">'YOUR_FONNTE_TOKEN'</span>;  <span class="cm">// dari dashboard fonnte.com</span>
+<span class="var">$config</span>[<span class="str">'wa_endpoint'</span>]  = <span class="str">'https://api.fonnte.com/send'</span>;
+<span class="var">$config</span>[<span class="str">'wa_delay'</span>]     = <span class="num">0</span>;  <span class="cm">// delay antar pesan (detik)</span>
+
+<span class="cm">// ── Email (Gmail SMTP) ─────────────────────────</span>
+<span class="var">$config</span>[<span class="str">'mail_enabled'</span>]    = <span class="kw">TRUE</span>;
+<span class="var">$config</span>[<span class="str">'mail_host'</span>]       = <span class="str">'smtp.gmail.com'</span>;
+<span class="var">$config</span>[<span class="str">'mail_port'</span>]       = <span class="num">587</span>;
+<span class="var">$config</span>[<span class="str">'mail_username'</span>]   = <span class="str">'youremail@gmail.com'</span>;
+<span class="var">$config</span>[<span class="str">'mail_password'</span>]   = <span class="str">'YOUR_APP_PASSWORD'</span>;  <span class="cm">// Google Account → App Passwords</span>
+<span class="var">$config</span>[<span class="str">'mail_from'</span>]       = <span class="str">'youremail@gmail.com'</span>;
+<span class="var">$config</span>[<span class="str">'mail_from_name'</span>]  = <span class="str">'MyApp Notification'</span>;
+<span class="var">$config</span>[<span class="str">'mail_encryption'</span>] = <span class="str">'tls'</span>;  <span class="cm">// 'tls' atau 'ssl'</span>
+
+<span class="cm">// ── Telegram ──────────────────────────────────</span>
+<span class="var">$config</span>[<span class="str">'tg_enabled'</span>]   = <span class="kw">TRUE</span>;
+<span class="var">$config</span>[<span class="str">'tg_bot_token'</span>] = <span class="str">'123456:ABC-DEF...'</span>;  <span class="cm">// dari @BotFather</span>
+<span class="var">$config</span>[<span class="str">'tg_chat_id'</span>]   = <span class="str">'-100xxxxxxxxx'</span>;   <span class="cm">// channel/grup admin</span>
+<span class="var">$config</span>[<span class="str">'tg_api_url'</span>]   = <span class="str">'https://api.telegram.org/bot'</span>;
+
+<span class="cm">// ── Pengaturan umum ───────────────────────────</span>
+<span class="var">$config</span>[<span class="str">'notif_app_name'</span>] = <span class="str">'MyApp'</span>;
+<span class="var">$config</span>[<span class="str">'notif_app_url'</span>]  = <span class="str">'http://localhost/myapp'</span>;</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl env">.gitignore — Lindungi credential</div>
+<pre><span class="cm"># Jangan commit file konfigurasi sensitif</span>
+application/config/notification.php
+application/config/database.php
+vendor/
+.env</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl php">Cara Buat Gmail App Password</div>
+<pre><span class="cm">/*
+  1. Buka: myaccount.google.com/security
+  2. Aktifkan "2-Step Verification" (wajib)
+  3. Cari "App passwords" → Create
+  4. Pilih app: Mail, device: Other → tulis "MyApp"
+  5. Copy 16 karakter password yang muncul
+  6. Paste ke $config['mail_password'] di atas
+  
+  CATATAN: "Less secure app access" sudah deprecated Google.
+  Harus pakai App Password!
+*/</span></pre>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== CHANNEL TABS ===== -->
+<div class="ch-tabs" style="margin-top:2rem" id="wa">
+  <button class="ch-tab wa active" onclick="switchCh('ch-wa',this)">🟢 WhatsApp</button>
+  <button class="ch-tab gm" onclick="switchCh('ch-gmail',this)" id="gmail">📧 Gmail</button>
+  <button class="ch-tab tg" onclick="switchCh('ch-tg',this)" id="telegram">✈️ Telegram</button>
+  <button class="ch-tab sv" onclick="switchCh('ch-sv',this)">🔧 Notif Service</button>
+</div>
+
+<!-- ============ WHATSAPP ============ -->
+<div id="ch-wa" class="ch-panel active">
+
+<div class="section wa-s">
+  <div class="sec-top">
+    <span class="sec-n wa">6.3</span>
+    <h2>🟢 WhatsApp — Fonnte API</h2>
+    <span class="badge">application/libraries/Whatsapp.php</span>
+  </div>
+  <div class="sec-body">
+
+    <div class="info-box info">
+      <span class="icon">ℹ️</span>
+      <div><strong>Fonnte</strong> adalah WA gateway lokal Indonesia. Registrasi gratis di <strong>fonnte.com</strong>, scan QR untuk sambungkan nomor WA, dapat token API. Free tier: ~100 pesan/hari. Alternatif: <strong>Wablas</strong>, <strong>Dripsender</strong>.</div>
+    </div>
+
+    <div class="file-block" style="margin-top:1rem">
+      <div class="file-lbl php">application/libraries/Whatsapp.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">Whatsapp</span> {
+
+  <span class="kw">private</span> <span class="var">$CI</span>;
+  <span class="kw">private</span> <span class="var">$token</span>;
+  <span class="kw">private</span> <span class="var">$endpoint</span>;
+  <span class="kw">private</span> <span class="var">$enabled</span>;
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="var">$this</span>->CI =& get_instance();
+    <span class="var">$this</span>->CI->config->load(<span class="str">'notification'</span>);
+    <span class="var">$this</span>->token    = <span class="var">$this</span>->CI->config->item(<span class="str">'wa_token'</span>);
+    <span class="var">$this</span>->endpoint = <span class="var">$this</span>->CI->config->item(<span class="str">'wa_endpoint'</span>);
+    <span class="var">$this</span>->enabled  = <span class="var">$this</span>->CI->config->item(<span class="str">'wa_enabled'</span>);
+  }
+
+  <span class="cm">/**
+   * Kirim pesan WhatsApp teks
+   * @param  string       $nomor   nomor tujuan, format: 08xxx atau 628xxx
+   * @param  string       $pesan   isi pesan (support *bold*, _italic_)
+   * @return array|false          response dari Fonnte atau false jika disabled
+   */</span>
+  <span class="kw">public function</span> <span class="fn">send</span>(<span class="var">$nomor</span>, <span class="var">$pesan</span>) {
+    <span class="kw">if</span> (!<span class="var">$this</span>->enabled) <span class="kw">return false</span>;
+
+    <span class="cm">// Normalisasi nomor: 08xxx → 628xxx</span>
+    <span class="var">$nomor</span> = <span class="var">$this</span>-><span class="fn">normalize_phone</span>(<span class="var">$nomor</span>);
+
+    <span class="var">$ch</span> = curl_init();
+    curl_setopt_array(<span class="var">$ch</span>, [
+      CURLOPT_URL            => <span class="var">$this</span>->endpoint,
+      CURLOPT_RETURNTRANSFER => <span class="kw">true</span>,
+      CURLOPT_POST           => <span class="kw">true</span>,
+      CURLOPT_TIMEOUT        => <span class="num">30</span>,
+      CURLOPT_HTTPHEADER     => [<span class="str">'Authorization: '</span> . <span class="var">$this</span>->token],
+      CURLOPT_POSTFIELDS     => [
+        <span class="str">'target'</span>       => <span class="var">$nomor</span>,
+        <span class="str">'message'</span>      => <span class="var">$pesan</span>,
+        <span class="str">'countryCode'</span>  => <span class="str">'62'</span>, <span class="cm">// Indonesia</span>
+      ],
+    ]);
+
+    <span class="var">$response</span> = curl_exec(<span class="var">$ch</span>);
+    <span class="var">$err</span>      = curl_error(<span class="var">$ch</span>);
+    curl_close(<span class="var">$ch</span>);
+
+    <span class="kw">if</span> (<span class="var">$err</span>) {
+      log_message(<span class="str">'error'</span>, <span class="str">'WhatsApp cURL error: '</span> . <span class="var">$err</span>);
+      <span class="kw">return false</span>;
+    }
+
+    <span class="var">$result</span> = json_decode(<span class="var">$response</span>, <span class="kw">true</span>);
+    <span class="var">$this</span>-><span class="fn">_log</span>(<span class="str">'whatsapp'</span>, <span class="var">$nomor</span>, <span class="var">$pesan</span>, <span class="var">$result</span>);
+    <span class="kw">return</span> <span class="var">$result</span>;
+  }
+
+  <span class="cm">/**
+   * Kirim ke banyak nomor sekaligus
+   * @param array  $nomors  array nomor tujuan
+   */</span>
+  <span class="kw">public function</span> <span class="fn">send_bulk</span>(<span class="var">$nomors</span>, <span class="var">$pesan</span>) {
+    <span class="var">$results</span> = [];
+    <span class="kw">foreach</span> (<span class="var">$nomors</span> <span class="kw">as</span> <span class="var">$nomor</span>) {
+      <span class="var">$results</span>[<span class="var">$nomor</span>] = <span class="var">$this</span>-><span class="fn">send</span>(<span class="var">$nomor</span>, <span class="var">$pesan</span>);
+      <span class="kw">if</span> (count(<span class="var">$nomors</span>) > <span class="num">1</span>) sleep(<span class="num">1</span>); <span class="cm">// jeda 1 detik antar pesan</span>
+    }
+    <span class="kw">return</span> <span class="var">$results</span>;
+  }
+
+  <span class="cm">/** Kirim pesan dengan gambar/dokumen */</span>
+  <span class="kw">public function</span> <span class="fn">send_media</span>(<span class="var">$nomor</span>, <span class="var">$pesan</span>, <span class="var">$url_file</span>) {
+    <span class="kw">if</span> (!<span class="var">$this</span>->enabled) <span class="kw">return false</span>;
+    <span class="var">$ch</span> = curl_init();
+    curl_setopt_array(<span class="var">$ch</span>, [
+      CURLOPT_URL            => <span class="var">$this</span>->endpoint,
+      CURLOPT_RETURNTRANSFER => <span class="kw">true</span>,
+      CURLOPT_POST           => <span class="kw">true</span>,
+      CURLOPT_HTTPHEADER     => [<span class="str">'Authorization: '</span> . <span class="var">$this</span>->token],
+      CURLOPT_POSTFIELDS     => [
+        <span class="str">'target'</span>  => <span class="var">$this</span>-><span class="fn">normalize_phone</span>(<span class="var">$nomor</span>),
+        <span class="str">'message'</span> => <span class="var">$pesan</span>,
+        <span class="str">'url'</span>     => <span class="var">$url_file</span>,  <span class="cm">// URL gambar/PDF yang bisa diakses publik</span>
+      ],
+    ]);
+    <span class="var">$response</span> = curl_exec(<span class="var">$ch</span>);
+    curl_close(<span class="var">$ch</span>);
+    <span class="kw">return</span> json_decode(<span class="var">$response</span>, <span class="kw">true</span>);
+  }
+
+  <span class="kw">private function</span> <span class="fn">normalize_phone</span>(<span class="var">$nomor</span>) {
+    <span class="var">$nomor</span> = preg_replace(<span class="str">'/[^0-9]/'</span>, <span class="str">''</span>, <span class="var">$nomor</span>);
+    <span class="kw">if</span> (substr(<span class="var">$nomor</span>, <span class="num">0</span>, <span class="num">1</span>) === <span class="str">'0'</span>) <span class="var">$nomor</span> = <span class="str">'62'</span> . substr(<span class="var">$nomor</span>, <span class="num">1</span>);
+    <span class="kw">return</span> <span class="var">$nomor</span>;
+  }
+
+  <span class="kw">private function</span> <span class="fn">_log</span>(<span class="var">$channel</span>, <span class="var">$target</span>, <span class="var">$message</span>, <span class="var">$response</span>) {
+    <span class="var">$this</span>->CI->db->insert(<span class="str">'notif_logs'</span>, [
+      <span class="str">'channel'</span>    => <span class="var">$channel</span>,
+      <span class="str">'target'</span>     => <span class="var">$target</span>,
+      <span class="str">'message'</span>    => substr(<span class="var">$message</span>, <span class="num">0</span>, <span class="num">500</span>),
+      <span class="str">'status'</span>     => (!empty(<span class="var">$response</span>[<span class="str">'status'</span>]) && <span class="var">$response</span>[<span class="str">'status'</span>]) ? <span class="str">'sent'</span> : <span class="str">'failed'</span>,
+      <span class="str">'response'</span>   => json_encode(<span class="var">$response</span>),
+      <span class="str">'created_at'</span> => date(<span class="str">'Y-m-d H:i:s'</span>),
+    ]);
+  }
+}</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl php">Template Pesan WhatsApp — Format Teks</div>
+<pre><span class="cm">// ── Contoh template pesan WA ──────────────────────
+// *teks* = bold, _teks_ = italic, ~teks~ = strikethrough</span>
+
+<span class="cm">// 1. Konfirmasi Order</span>
+<span class="var">$pesan_order</span> = <span class="str">"🛒 *Konfirmasi Order #"</span>.<span class="var">$order_id</span>.<span class="str">"*\n\n"</span>
+             . <span class="str">"Halo, "</span>.<span class="var">$nama_customer</span>.<span class="str">"!\n"</span>
+             . <span class="str">"Pesanan Anda telah kami terima.\n\n"</span>
+             . <span class="str">"📦 *Detail Pesanan:*\n"</span>
+             . <span class="var">$detail_items</span>.<span class="str">"\n"</span>
+             . <span class="str">"💰 *Total: "</span>.rupiah(<span class="var">$total</span>).<span class="str">"*\n\n"</span>
+             . <span class="str">"Terima kasih telah berbelanja di *MyApp*! 🙏"</span>;
+
+<span class="cm">// 2. OTP / Kode Verifikasi</span>
+<span class="var">$pesan_otp</span> = <span class="str">"🔐 *Kode Verifikasi MyApp*\n\n"</span>
+           . <span class="str">"Kode OTP Anda: *"</span>.<span class="var">$otp</span>.<span class="str">"*\n\n"</span>
+           . <span class="str">"⏱️ Berlaku selama *5 menit*.\n"</span>
+           . <span class="str">"Jangan bagikan kode ini ke siapapun!"</span>;
+
+<span class="cm">// 3. Notif Stok Habis (ke admin)</span>
+<span class="var">$pesan_stok</span> = <span class="str">"⚠️ *PERINGATAN STOK*\n\n"</span>
+            . <span class="str">"Produk berikut stoknya menipis:\n"</span>
+            . <span class="str">"📦 "</span>.<span class="var">$nama_produk</span>.<span class="str">"\n"</span>
+            . <span class="str">"Stok tersisa: *"</span>.<span class="var">$stok</span>.<span class="str">" "</span>.<span class="var">$satuan</span>.<span class="str">"*\n\n"</span>
+            . <span class="str">"Segera lakukan pembelian! 🛒"</span>;</pre>
+    </div>
+
+  </div>
+</div>
+
+</div>
+<!-- /ch-wa -->
+
+<!-- ============ GMAIL ============ -->
+<div id="ch-gmail" class="ch-panel">
+
+<div class="section gm-s">
+  <div class="sec-top">
+    <span class="sec-n gm">6.4</span>
+    <h2>📧 Gmail — PHPMailer SMTP</h2>
+    <span class="badge">application/libraries/Mailer.php</span>
+  </div>
+  <div class="sec-body">
+
+    <div class="file-block">
+      <div class="file-lbl php">application/libraries/Mailer.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">use</span> PHPMailer\PHPMailer\PHPMailer;
+<span class="kw">use</span> PHPMailer\PHPMailer\SMTP;
+<span class="kw">use</span> PHPMailer\PHPMailer\Exception;
+
+<span class="kw">class</span> <span class="cls">Mailer</span> {
+
+  <span class="kw">private</span> <span class="var">$CI</span>;
+  <span class="kw">private</span> <span class="var">$mail</span>;
+  <span class="kw">private</span> <span class="var">$enabled</span>;
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="var">$this</span>->CI =& get_instance();
+    <span class="var">$this</span>->CI->config->load(<span class="str">'notification'</span>);
+    <span class="var">$this</span>->enabled = <span class="var">$this</span>->CI->config->item(<span class="str">'mail_enabled'</span>);
+    <span class="var">$this</span>-><span class="fn">_init</span>();
+  }
+
+  <span class="kw">private function</span> <span class="fn">_init</span>() {
+    <span class="var">$this</span>->mail = <span class="kw">new</span> PHPMailer(<span class="kw">true</span>);
+    <span class="var">$this</span>->mail->isSMTP();
+    <span class="var">$this</span>->mail->CharSet    = <span class="str">'UTF-8'</span>;
+    <span class="var">$this</span>->mail->Host       = <span class="var">$this</span>->CI->config->item(<span class="str">'mail_host'</span>);
+    <span class="var">$this</span>->mail->SMTPAuth   = <span class="kw">true</span>;
+    <span class="var">$this</span>->mail->Username   = <span class="var">$this</span>->CI->config->item(<span class="str">'mail_username'</span>);
+    <span class="var">$this</span>->mail->Password   = <span class="var">$this</span>->CI->config->item(<span class="str">'mail_password'</span>);
+    <span class="var">$this</span>->mail->SMTPSecure = <span class="var">$this</span>->CI->config->item(<span class="str">'mail_encryption'</span>);
+    <span class="var">$this</span>->mail->Port       = <span class="var">$this</span>->CI->config->item(<span class="str">'mail_port'</span>);
+    <span class="var">$this</span>->mail->setFrom(
+      <span class="var">$this</span>->CI->config->item(<span class="str">'mail_from'</span>),
+      <span class="var">$this</span>->CI->config->item(<span class="str">'mail_from_name'</span>)
+    );
+  }
+
+  <span class="cm">/**
+   * Kirim email HTML
+   * @param  string|array $to       email tujuan (string atau array)
+   * @param  string       $subject  judul email
+   * @param  string       $body     konten HTML
+   * @param  array        $attach   file yang dilampirkan (path lokal)
+   * @param  array        $cc       cc email (opsional)
+   * @return bool
+   */</span>
+  <span class="kw">public function</span> <span class="fn">send</span>(<span class="var">$to</span>, <span class="var">$subject</span>, <span class="var">$body</span>, <span class="var">$attach</span> = [], <span class="var">$cc</span> = []) {
+    <span class="kw">if</span> (!<span class="var">$this</span>->enabled) <span class="kw">return false</span>;
+
+    <span class="kw">try</span> {
+      <span class="var">$this</span>->mail->clearAddresses();
+      <span class="var">$this</span>->mail->clearAttachments();
+
+      <span class="cm">// Penerima (support array)</span>
+      <span class="kw">foreach</span> ((<span class="kw">array</span>) <span class="var">$to</span> <span class="kw">as</span> <span class="var">$email</span>) {
+        <span class="var">$this</span>->mail->addAddress(<span class="var">$email</span>);
+      }
+      <span class="kw">foreach</span> (<span class="var">$cc</span> <span class="kw">as</span> <span class="var">$c</span>) {
+        <span class="var">$this</span>->mail->addCC(<span class="var">$c</span>);
+      }
+
+      <span class="cm">// Lampiran</span>
+      <span class="kw">foreach</span> (<span class="var">$attach</span> <span class="kw">as</span> <span class="var">$file</span>) {
+        <span class="kw">if</span> (file_exists(<span class="var">$file</span>)) <span class="var">$this</span>->mail->addAttachment(<span class="var">$file</span>);
+      }
+
+      <span class="var">$this</span>->mail->isHTML(<span class="kw">true</span>);
+      <span class="var">$this</span>->mail->Subject = <span class="var">$subject</span>;
+      <span class="var">$this</span>->mail->Body    = <span class="var">$body</span>;
+      <span class="var">$this</span>->mail->AltBody = strip_tags(<span class="var">$body</span>); <span class="cm">// fallback plain text</span>
+
+      <span class="var">$this</span>->mail->send();
+
+      <span class="var">$this</span>-><span class="fn">_log</span>(<span class="str">'email'</span>, implode(<span class="str">','</span>,(<span class="kw">array</span>)<span class="var">$to</span>), <span class="var">$subject</span>, <span class="str">'sent'</span>);
+      <span class="kw">return true</span>;
+
+    } <span class="kw">catch</span> (Exception <span class="var">$e</span>) {
+      log_message(<span class="str">'error'</span>, <span class="str">'Mailer error: '</span> . <span class="var">$this</span>->mail->ErrorInfo);
+      <span class="var">$this</span>-><span class="fn">_log</span>(<span class="str">'email'</span>, implode(<span class="str">','</span>,(<span class="kw">array</span>)<span class="var">$to</span>), <span class="var">$subject</span>, <span class="str">'failed'</span>, <span class="var">$this</span>->mail->ErrorInfo);
+      <span class="kw">return false</span>;
+    }
+  }
+
+  <span class="kw">private function</span> <span class="fn">_log</span>(<span class="var">$channel</span>, <span class="var">$target</span>, <span class="var">$subject</span>, <span class="var">$status</span>, <span class="var">$error</span> = <span class="str">''</span>) {
+    <span class="var">$this</span>->CI->db->insert(<span class="str">'notif_logs'</span>, [
+      <span class="str">'channel'</span>    => <span class="var">$channel</span>,
+      <span class="str">'target'</span>     => <span class="var">$target</span>,
+      <span class="str">'message'</span>    => <span class="var">$subject</span>,
+      <span class="str">'status'</span>     => <span class="var">$status</span>,
+      <span class="str">'response'</span>   => <span class="var">$error</span>,
+      <span class="str">'created_at'</span> => date(<span class="str">'Y-m-d H:i:s'</span>),
+    ]);
+  }
+}</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl html">application/views/email/template_base.php — Template HTML Email</div>
+<pre><span class="cm">&lt;!-- Template email HTML cantik — di-render via $this-&gt;load-&gt;view() --&gt;</span>
+<span class="tag">&lt;!DOCTYPE html&gt;
+&lt;html&gt;&lt;head&gt;
+&lt;meta charset="UTF-8"&gt;
+&lt;meta name="viewport" content="width=device-width"&gt;
+&lt;style&gt;
+  body      { margin:0; background:#f4f4f4; font-family:'Segoe UI',sans-serif; }
+  .wrap     { max-width:600px; margin:20px auto; background:#fff;
+              border-radius:8px; overflow:hidden;
+              box-shadow:0 2px 10px rgba(0,0,0,.1); }
+  .header   { background:#1F497D; color:#fff; padding:30px 30px 20px; }
+  .header h1{ margin:0; font-size:22px; }
+  .header p { margin:5px 0 0; opacity:.8; font-size:13px; }
+  .body     { padding:30px; color:#333; line-height:1.7; }
+  .body h2  { color:#1F497D; margin-top:0; }
+  .info-box { background:#f0f7ff; border-left:4px solid #1F497D;
+              padding:15px 20px; border-radius:4px; margin:20px 0; }
+  .btn      { display:inline-block; background:#1F497D; color:#fff;
+              padding:12px 28px; border-radius:4px; text-decoration:none;
+              font-weight:600; margin:15px 0; }
+  .footer   { background:#f9f9f9; padding:20px 30px;
+              text-align:center; font-size:12px; color:#999;
+              border-top:1px solid #eee; }
+  table.dt  { width:100%; border-collapse:collapse; margin:15px 0; }
+  table.dt th{ background:#1F497D; color:#fff; padding:8px 12px; text-align:left; font-size:13px; }
+  table.dt td{ padding:8px 12px; border-bottom:1px solid #eee; font-size:13px; }
+  table.dt tr:nth-child(even) td{ background:#f8f9ff; }
+  .total    { font-size:18px; font-weight:bold; color:#1F497D; text-align:right; margin-top:10px; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;div class="wrap"&gt;
+  &lt;div class="header"&gt;
+    &lt;h1&gt;</span><span class="cm">&lt;?= config_item('notif_app_name') ?&gt;</span><span class="tag">&lt;/h1&gt;
+    &lt;p&gt;</span><span class="cm">&lt;?= date('d F Y H:i') ?&gt;</span><span class="tag">&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;div class="body"&gt;
+    </span><span class="cm">&lt;?= $content ?&gt;</span><span class="tag"> &lt;!-- konten spesifik per event --&gt;
+  &lt;/div&gt;
+  &lt;div class="footer"&gt;
+    Email ini dikirim otomatis oleh sistem &lt;strong&gt;</span><span class="cm">&lt;?= config_item('notif_app_name') ?&gt;</span><span class="tag">&lt;/strong&gt;.
+    Mohon tidak membalas email ini.
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;/body&gt;&lt;/html&gt;</span></pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl php">Helper: render_email() — Bungkus konten ke template</div>
+<pre><span class="cm">// di application/helpers/app_helper.php — tambahkan:</span>
+<span class="kw">if</span> (!function_exists(<span class="str">'render_email'</span>)) {
+  <span class="kw">function</span> <span class="fn">render_email</span>(<span class="var">$view</span>, <span class="var">$data</span> = []) {
+    <span class="var">$CI</span>      =& get_instance();
+    <span class="var">$content</span> = <span class="var">$CI</span>->load->view(<span class="str">'email/'</span>.<span class="var">$view</span>, <span class="var">$data</span>, <span class="kw">TRUE</span>);
+    <span class="kw">return</span> <span class="var">$CI</span>->load->view(<span class="str">'email/template_base'</span>, [<span class="str">'content'</span>=><span class="var">$content</span>], <span class="kw">TRUE</span>);
+  }
+}
+
+<span class="cm">// Penggunaan di controller:
+// $html = render_email('order_confirmed', ['order' => $order]);
+// $this->mailer->send($customer_email, 'Konfirmasi Order #'.$id, $html);</span></pre>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- /ch-gmail -->
+
+<!-- ============ TELEGRAM ============ -->
+<div id="ch-tg" class="ch-panel">
+
+<div class="section tg-s">
+  <div class="sec-top">
+    <span class="sec-n tg">6.5</span>
+    <h2>✈️ Telegram Bot</h2>
+    <span class="badge">application/libraries/Telegram.php</span>
+  </div>
+  <div class="sec-body">
+
+    <div class="info-box info">
+      <span class="icon">🤖</span>
+      <div><strong>Cara setup Telegram Bot:</strong> Chat <code>@BotFather</code> → /newbot → isi nama → dapat token. Buat grup/channel admin → tambahkan bot → get chat_id via <code>getUpdates</code> API.</div>
+    </div>
+
+    <div class="file-block" style="margin-top:.8rem">
+      <div class="file-lbl cmd">Cara dapat Chat ID Grup/Channel</div>
+<pre><span class="cm"># 1. Tambahkan bot ke grup/channel admin
+# 2. Kirim 1 pesan di grup
+# 3. Buka URL berikut di browser (ganti TOKEN dengan token bot):</span>
+https://api.telegram.org/botTOKEN/getUpdates
+
+<span class="cm"># 4. Cari field "chat": {"id": -100xxxxxxxxx}
+# 5. Salin angka itu ke $config['tg_chat_id']
+# Prefix "-100" artinya supergroup/channel</span></pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl php">application/libraries/Telegram.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">Telegram</span> {
+
+  <span class="kw">private</span> <span class="var">$CI</span>;
+  <span class="kw">private</span> <span class="var">$token</span>;
+  <span class="kw">private</span> <span class="var">$default_chat</span>;
+  <span class="kw">private</span> <span class="var">$api_url</span>;
+  <span class="kw">private</span> <span class="var">$enabled</span>;
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="var">$this</span>->CI =& get_instance();
+    <span class="var">$this</span>->CI->config->load(<span class="str">'notification'</span>);
+    <span class="var">$this</span>->token        = <span class="var">$this</span>->CI->config->item(<span class="str">'tg_bot_token'</span>);
+    <span class="var">$this</span>->default_chat = <span class="var">$this</span>->CI->config->item(<span class="str">'tg_chat_id'</span>);
+    <span class="var">$this</span>->api_url      = <span class="var">$this</span>->CI->config->item(<span class="str">'tg_api_url'</span>);
+    <span class="var">$this</span>->enabled      = <span class="var">$this</span>->CI->config->item(<span class="str">'tg_enabled'</span>);
+  }
+
+  <span class="cm">/**
+   * Kirim pesan teks (support HTML formatting)
+   * @param string $pesan   isi pesan, support &lt;b&gt;, &lt;i&gt;, &lt;code&gt;, &lt;a href&gt;
+   * @param string $chat_id chat ID tujuan (default: channel admin)
+   */</span>
+  <span class="kw">public function</span> <span class="fn">send</span>(<span class="var">$pesan</span>, <span class="var">$chat_id</span> = <span class="kw">null</span>) {
+    <span class="kw">if</span> (!<span class="var">$this</span>->enabled) <span class="kw">return false</span>;
+
+    <span class="var">$chat_id</span> = <span class="var">$chat_id</span> ?: <span class="var">$this</span>->default_chat;
+    <span class="var">$url</span>     = <span class="var">$this</span>->api_url . <span class="var">$this</span>->token . <span class="str">'/sendMessage'</span>;
+
+    <span class="var">$data</span> = [
+      <span class="str">'chat_id'</span>                  => <span class="var">$chat_id</span>,
+      <span class="str">'text'</span>                     => <span class="var">$pesan</span>,
+      <span class="str">'parse_mode'</span>               => <span class="str">'HTML'</span>,
+      <span class="str">'disable_web_page_preview'</span> => <span class="kw">true</span>,
+    ];
+
+    <span class="var">$response</span> = <span class="var">$this</span>-><span class="fn">_request</span>(<span class="var">$url</span>, <span class="var">$data</span>);
+    <span class="var">$this</span>-><span class="fn">_log</span>(<span class="var">$chat_id</span>, <span class="var">$pesan</span>, <span class="var">$response</span>);
+    <span class="kw">return</span> <span class="var">$response</span>;
+  }
+
+  <span class="cm">/** Kirim foto dengan caption */</span>
+  <span class="kw">public function</span> <span class="fn">send_photo</span>(<span class="var">$url_foto</span>, <span class="var">$caption</span> = <span class="str">''</span>, <span class="var">$chat_id</span> = <span class="kw">null</span>) {
+    <span class="kw">if</span> (!<span class="var">$this</span>->enabled) <span class="kw">return false</span>;
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">_request</span>(
+      <span class="var">$this</span>->api_url . <span class="var">$this</span>->token . <span class="str">'/sendPhoto'</span>,
+      [<span class="str">'chat_id'</span>=><span class="var">$chat_id</span>??<span class="var">$this</span>->default_chat, <span class="str">'photo'</span>=><span class="var">$url_foto</span>,
+       <span class="str">'caption'</span>=><span class="var">$caption</span>, <span class="str">'parse_mode'</span>=><span class="str">'HTML'</span>]
+    );
+  }
+
+  <span class="cm">/** Kirim dokumen (PDF, Excel, dll) */</span>
+  <span class="kw">public function</span> <span class="fn">send_document</span>(<span class="var">$url_doc</span>, <span class="var">$caption</span> = <span class="str">''</span>, <span class="var">$chat_id</span> = <span class="kw">null</span>) {
+    <span class="kw">if</span> (!<span class="var">$this</span>->enabled) <span class="kw">return false</span>;
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">_request</span>(
+      <span class="var">$this</span>->api_url . <span class="var">$this</span>->token . <span class="str">'/sendDocument'</span>,
+      [<span class="str">'chat_id'</span>=><span class="var">$chat_id</span>??<span class="var">$this</span>->default_chat,
+       <span class="str">'document'</span>=><span class="var">$url_doc</span>, <span class="str">'caption'</span>=><span class="var">$caption</span>]
+    );
+  }
+
+  <span class="cm">/** Kirim pesan dengan tombol inline keyboard */</span>
+  <span class="kw">public function</span> <span class="fn">send_with_buttons</span>(<span class="var">$pesan</span>, <span class="var">$buttons</span>, <span class="var">$chat_id</span> = <span class="kw">null</span>) {
+    <span class="cm">/*
+     * Format $buttons:
+     * [
+     *   [['text'=>'Lihat Detail', 'url'=>'http://...']]
+     *   [['text'=>'Setujui', 'callback_data'=>'approve_123'],
+     *    ['text'=>'Tolak',   'callback_data'=>'reject_123']]
+     * ]
+     */</span>
+    <span class="kw">if</span> (!<span class="var">$this</span>->enabled) <span class="kw">return false</span>;
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">_request</span>(
+      <span class="var">$this</span>->api_url . <span class="var">$this</span>->token . <span class="str">'/sendMessage'</span>,
+      [<span class="str">'chat_id'</span>=><span class="var">$chat_id</span>??<span class="var">$this</span>->default_chat, <span class="str">'text'</span>=><span class="var">$pesan</span>,
+       <span class="str">'parse_mode'</span>=><span class="str">'HTML'</span>,
+       <span class="str">'reply_markup'</span>=>json_encode([<span class="str">'inline_keyboard'</span>=><span class="var">$buttons</span>])]
+    );
+  }
+
+  <span class="kw">private function</span> <span class="fn">_request</span>(<span class="var">$url</span>, <span class="var">$data</span>) {
+    <span class="var">$ch</span> = curl_init(<span class="var">$url</span>);
+    curl_setopt_array(<span class="var">$ch</span>, [
+      CURLOPT_RETURNTRANSFER => <span class="kw">true</span>,
+      CURLOPT_POST           => <span class="kw">true</span>,
+      CURLOPT_POSTFIELDS     => http_build_query(<span class="var">$data</span>),
+      CURLOPT_TIMEOUT        => <span class="num">20</span>,
+      CURLOPT_SSL_VERIFYPEER => <span class="kw">false</span>,
+    ]);
+    <span class="var">$resp</span> = json_decode(curl_exec(<span class="var">$ch</span>), <span class="kw">true</span>);
+    curl_close(<span class="var">$ch</span>);
+    <span class="kw">return</span> <span class="var">$resp</span>;
+  }
+
+  <span class="kw">private function</span> <span class="fn">_log</span>(<span class="var">$chat_id</span>, <span class="var">$pesan</span>, <span class="var">$resp</span>) {
+    <span class="var">$this</span>->CI->db->insert(<span class="str">'notif_logs'</span>, [
+      <span class="str">'channel'</span>    => <span class="str">'telegram'</span>,
+      <span class="str">'target'</span>     => <span class="var">$chat_id</span>,
+      <span class="str">'message'</span>    => substr(strip_tags(<span class="var">$pesan</span>), <span class="num">0</span>, <span class="num">300</span>),
+      <span class="str">'status'</span>     => !empty(<span class="var">$resp</span>[<span class="str">'ok'</span>]) ? <span class="str">'sent'</span> : <span class="str">'failed'</span>,
+      <span class="str">'response'</span>   => json_encode(<span class="var">$resp</span>),
+      <span class="str">'created_at'</span> => date(<span class="str">'Y-m-d H:i:s'</span>),
+    ]);
+  }
+}
+
+<span class="cm">/* ── Template Pesan Telegram ──────────────────────────
+   Telegram support: &lt;b&gt;, &lt;i&gt;, &lt;code&gt;, &lt;pre&gt;, &lt;a href&gt; */</span>
+
+<span class="cm">// Notif order baru untuk admin:</span>
+<span class="var">$pesan_tg</span> = <span class="str">"🛒 &lt;b&gt;ORDER BARU #"</span>.<span class="var">$order_id</span>.<span class="str">"&lt;/b&gt;\n\n"</span>
+          . <span class="str">"👤 Customer: &lt;b&gt;"</span>.<span class="var">$nama</span>.<span class="str">"&lt;/b&gt;\n"</span>
+          . <span class="str">"💰 Total: &lt;b&gt;"</span>.rupiah(<span class="var">$total</span>).<span class="str">"&lt;/b&gt;\n"</span>
+          . <span class="str">"📅 Waktu: "</span>.date(<span class="str">'d/m/Y H:i'</span>).<span class="str">"\n\n"</span>
+          . <span class="str">"&lt;a href='"</span>.site_url(<span class="str">'order/'</span>.<span class="var">$order_id</span>).<span class="str">"'&gt;🔗 Lihat Detail Order&lt;/a&gt;"</span>;</pre>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- /ch-tg -->
+
+<!-- ============ NOTIFICATION SERVICE ============ -->
+<div id="ch-sv" class="ch-panel">
+
+<div class="section sv-s">
+  <div class="sec-top">
+    <span class="sec-n sv">6.6</span>
+    <h2>🔧 Notification Service — Terpusat</h2>
+    <span class="badge">application/libraries/Notification_service.php</span>
+  </div>
+  <div class="sec-body">
+
+    <div class="info-box warn">
+      <span class="icon">💡</span>
+      <div>Dengan <strong>Notification Service</strong>, controller tidak perlu tahu channel mana yang dipakai. Cukup panggil <code>$this->notif->trigger('order_confirmed', $data)</code> — service yang mengurus sisanya.</div>
+    </div>
+
+    <div class="file-block" style="margin-top:.8rem">
+      <div class="file-lbl php">application/libraries/Notification_service.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">Notification_service</span> {
+
+  <span class="kw">private</span> <span class="var">$CI</span>;
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="var">$this</span>->CI =& get_instance();
+    <span class="var">$this</span>->CI->load->library([<span class="str">'Whatsapp'</span>, <span class="str">'Mailer'</span>, <span class="str">'Telegram'</span>]);
+  }
+
+  <span class="cm">/**
+   * Trigger event notifikasi
+   * @param string $event   nama event: 'order_confirmed', 'stok_habis', dll
+   * @param array  $data    data yang diperlukan event tersebut
+   */</span>
+  <span class="kw">public function</span> <span class="fn">trigger</span>(<span class="var">$event</span>, <span class="var">$data</span> = []) {
+    <span class="kw">switch</span> (<span class="var">$event</span>) {
+
+      <span class="kw">case</span> <span class="str">'order_confirmed'</span>:
+        <span class="var">$this</span>-><span class="fn">_order_confirmed</span>(<span class="var">$data</span>);
+        <span class="kw">break</span>;
+
+      <span class="kw">case</span> <span class="str">'user_registered'</span>:
+        <span class="var">$this</span>-><span class="fn">_user_registered</span>(<span class="var">$data</span>);
+        <span class="kw">break</span>;
+
+      <span class="kw">case</span> <span class="str">'stok_habis'</span>:
+        <span class="var">$this</span>-><span class="fn">_stok_habis</span>(<span class="var">$data</span>);
+        <span class="kw">break</span>;
+
+      <span class="kw">case</span> <span class="str">'password_reset'</span>:
+        <span class="var">$this</span>-><span class="fn">_password_reset</span>(<span class="var">$data</span>);
+        <span class="kw">break</span>;
+
+      <span class="kw">case</span> <span class="str">'otp'</span>:
+        <span class="var">$this</span>-><span class="fn">_send_otp</span>(<span class="var">$data</span>);
+        <span class="kw">break</span>;
+    }
+  }
+
+  <span class="cm">/* ═══ EVENT: Order Dikonfirmasi ═══ */</span>
+  <span class="kw">private function</span> <span class="fn">_order_confirmed</span>(<span class="var">$d</span>) {
+    <span class="var">$order</span> = <span class="var">$d</span>[<span class="str">'order'</span>];
+    <span class="var">$items</span> = <span class="var">$d</span>[<span class="str">'items'</span>];
+
+    <span class="cm">// Format items untuk WA</span>
+    <span class="var">$item_lines</span> = <span class="str">''</span>;
+    <span class="kw">foreach</span> (<span class="var">$items</span> <span class="kw">as</span> <span class="var">$item</span>) {
+      <span class="var">$item_lines</span> .= <span class="str">"• "</span>.<span class="var">$item</span>->nama.<span class="str">" x"</span>.<span class="var">$item</span>->qty.<span class="str">" = "</span>.rupiah(<span class="var">$item</span>->subtotal).<span class="str">"\n"</span>;
+    }
+
+    <span class="cm">// ── WA ke customer ──</span>
+    <span class="kw">if</span> (!<span class="kw">empty</span>(<span class="var">$order</span>->wa_customer)) {
+      <span class="var">$this</span>->CI->whatsapp->send(<span class="var">$order</span>->wa_customer,
+        <span class="str">"✅ *Order #"</span>.<span class="var">$order</span>->id.<span class="str">" Dikonfirmasi!*\n\n"</span>.
+        <span class="str">"Detail:\n"</span>.<span class="var">$item_lines</span>.
+        <span class="str">"\n💰 *Total: "</span>.rupiah(<span class="var">$order</span>->total).<span class="str">"*\n\n"</span>.
+        <span class="str">"Terima kasih telah berbelanja! 🙏"</span>
+      );
+    }
+
+    <span class="cm">// ── Email ke customer ──</span>
+    <span class="kw">if</span> (!<span class="kw">empty</span>(<span class="var">$order</span>->email_customer)) {
+      <span class="var">$html</span> = render_email(<span class="str">'order_confirmed'</span>, [<span class="str">'order'</span>=><span class="var">$order</span>, <span class="str">'items'</span>=><span class="var">$items</span>]);
+      <span class="var">$this</span>->CI->mailer->send(
+        <span class="var">$order</span>->email_customer,
+        <span class="str">'Konfirmasi Order #'</span>.<span class="var">$order</span>->id,
+        <span class="var">$html</span>
+      );
+    }
+
+    <span class="cm">// ── Telegram ke admin ──</span>
+    <span class="var">$this</span>->CI->telegram->send_with_buttons(
+      <span class="str">"🛒 &lt;b&gt;ORDER BARU #"</span>.<span class="var">$order</span>->id.<span class="str">"&lt;/b&gt;\n"</span>.
+      <span class="str">"👤 "</span>.<span class="var">$order</span>->nama_customer.<span class="str">"\n"</span>.
+      <span class="str">"💰 &lt;b&gt;"</span>.rupiah(<span class="var">$order</span>->total).<span class="str">"&lt;/b&gt;"</span>,
+      [[
+        [<span class="str">'text'</span>=><span class="str">'🔗 Lihat Detail'</span>, <span class="str">'url'</span>=>site_url(<span class="str">'order/'</span>.<span class="var">$order</span>->id)],
+      ]]
+    );
+  }
+
+  <span class="cm">/* ═══ EVENT: User Baru Register ═══ */</span>
+  <span class="kw">private function</span> <span class="fn">_user_registered</span>(<span class="var">$d</span>) {
+    <span class="var">$user</span> = <span class="var">$d</span>[<span class="str">'user'</span>];
+
+    <span class="cm">// Email aktivasi ke user</span>
+    <span class="var">$html</span> = render_email(<span class="str">'welcome'</span>, [<span class="str">'user'</span>=><span class="var">$user</span>]);
+    <span class="var">$this</span>->CI->mailer->send(<span class="var">$user</span>->email, <span class="str">'Selamat Datang di MyApp!'</span>, <span class="var">$html</span>);
+
+    <span class="cm">// Notif admin via Telegram</span>
+    <span class="var">$this</span>->CI->telegram->send(
+      <span class="str">"👤 &lt;b&gt;User Baru!&lt;/b&gt;\n"</span>.
+      <span class="str">"Nama: "</span>.<span class="var">$user</span>->name.<span class="str">"\n"</span>.
+      <span class="str">"Email: &lt;code&gt;"</span>.<span class="var">$user</span>->email.<span class="str">"&lt;/code&gt;"</span>
+    );
+  }
+
+  <span class="cm">/* ═══ EVENT: Stok Habis/Menipis ═══ */</span>
+  <span class="kw">private function</span> <span class="fn">_stok_habis</span>(<span class="var">$d</span>) {
+    <span class="var">$produk</span> = <span class="var">$d</span>[<span class="str">'produk'</span>];
+    <span class="var">$admins</span> = <span class="var">$this</span>->CI->db->where(<span class="str">'role'</span>, <span class="str">'admin'</span>)->get(<span class="str">'users'</span>)->result();
+
+    <span class="cm">// WA ke semua admin</span>
+    <span class="var">$wa_nums</span> = array_column((array)<span class="var">$admins</span>, <span class="str">'no_hp'</span>);
+    <span class="var">$wa_nums</span> = array_filter(<span class="var">$wa_nums</span>);
+    <span class="kw">if</span> (<span class="var">$wa_nums</span>) {
+      <span class="var">$this</span>->CI->whatsapp->send_bulk(<span class="var">$wa_nums</span>,
+        <span class="str">"⚠️ *STOK MENIPIS!*\n\n"</span>.
+        <span class="str">"Produk: *"</span>.<span class="var">$produk</span>->nama.<span class="str">"*\n"</span>.
+        <span class="str">"Kode: "</span>.<span class="var">$produk</span>->kode.<span class="str">"\n"</span>.
+        <span class="str">"Stok tersisa: *"</span>.<span class="var">$produk</span>->stok.<span class="str">" "</span>.<span class="var">$produk</span>->satuan.<span class="str">"*\n\n"</span>.
+        <span class="str">"Segera lakukan pembelian! 🛒"</span>
+      );
+    }
+
+    <span class="cm">// Telegram ke channel admin</span>
+    <span class="var">$this</span>->CI->telegram->send(
+      <span class="str">"⚠️ &lt;b&gt;STOK MENIPIS&lt;/b&gt;\n"</span>.
+      <span class="str">"📦 &lt;b&gt;"</span>.<span class="var">$produk</span>->nama.<span class="str">"&lt;/b&gt;\n"</span>.
+      <span class="str">"Kode: &lt;code&gt;"</span>.<span class="var">$produk</span>->kode.<span class="str">"&lt;/code&gt;\n"</span>.
+      <span class="str">"Sisa stok: &lt;b&gt;"</span>.<span class="var">$produk</span>->stok.<span class="str">" "</span>.<span class="var">$produk</span>->satuan.<span class="str">"&lt;/b&gt;"</span>
+    );
+  }
+
+  <span class="cm">/* ═══ EVENT: Reset Password ═══ */</span>
+  <span class="kw">private function</span> <span class="fn">_password_reset</span>(<span class="var">$d</span>) {
+    <span class="var">$user</span>  = <span class="var">$d</span>[<span class="str">'user'</span>];
+    <span class="var">$token</span> = <span class="var">$d</span>[<span class="str">'token'</span>];
+    <span class="var">$url</span>   = site_url(<span class="str">'auth/reset/'</span>.<span class="var">$token</span>);
+
+    <span class="var">$html</span> = render_email(<span class="str">'password_reset'</span>, [<span class="str">'user'</span>=><span class="var">$user</span>, <span class="str">'url'</span>=><span class="var">$url</span>]);
+    <span class="var">$this</span>->CI->mailer->send(<span class="var">$user</span>->email, <span class="str">'Reset Password MyApp'</span>, <span class="var">$html</span>);
+
+    <span class="kw">if</span> (!<span class="kw">empty</span>(<span class="var">$user</span>->no_hp)) {
+      <span class="var">$this</span>->CI->whatsapp->send(<span class="var">$user</span>->no_hp,
+        <span class="str">"🔐 *Reset Password MyApp*\n\n"</span>.
+        <span class="str">"Klik link berikut untuk reset password:\n"</span>.<span class="var">$url</span>.<span class="str">"\n\n"</span>.
+        <span class="str">"⏱️ Link berlaku 1 jam.\n"</span>.
+        <span class="str">"Abaikan jika Anda tidak meminta reset."</span>
+      );
+    }
+  }
+
+  <span class="cm">/* ═══ EVENT: Kirim OTP ═══ */</span>
+  <span class="kw">private function</span> <span class="fn">_send_otp</span>(<span class="var">$d</span>) {
+    <span class="var">$nomor</span> = <span class="var">$d</span>[<span class="str">'nomor'</span>];
+    <span class="var">$otp</span>   = <span class="var">$d</span>[<span class="str">'otp'</span>];
+
+    <span class="var">$this</span>->CI->whatsapp->send(<span class="var">$nomor</span>,
+      <span class="str">"🔐 *Kode OTP MyApp*\n\n"</span>.
+      <span class="str">"Kode Anda: *"</span>.<span class="var">$otp</span>.<span class="str">"*\n\n"</span>.
+      <span class="str">"⏱️ Berlaku 5 menit.\n"</span>.
+      <span class="str">"Jangan berikan kode ini ke siapapun!"</span>
+    );
+  }
+}</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl php">Contoh penggunaan di Controller</div>
+<pre><span class="cm">// Di controller mana saja — cukup 1 baris</span>
+<span class="kw">class</span> <span class="cls">Order</span> <span class="kw">extends</span> MY_Controller {
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="kw">parent</span>::__construct();
+    <span class="var">$this</span>->load->library(<span class="str">'Notification_service'</span>, [], <span class="str">'notif'</span>);
+  }
+
+  <span class="kw">public function</span> <span class="fn">konfirmasi</span>(<span class="var">$id</span>) {
+    <span class="var">$order</span> = <span class="var">$this</span>->Order_model->find(<span class="var">$id</span>);
+    <span class="var">$items</span> = <span class="var">$this</span>->Order_model->get_items(<span class="var">$id</span>);
+
+    <span class="var">$this</span>->Order_model->update(<span class="var">$id</span>, [<span class="str">'status'</span>=><span class="str">'confirmed'</span>]);
+
+    <span class="cm">// Kirim semua notifikasi sekaligus — WA + Email + Telegram</span>
+    <span class="var">$this</span>->notif->trigger(<span class="str">'order_confirmed'</span>, [
+      <span class="str">'order'</span> => <span class="var">$order</span>,
+      <span class="str">'items'</span> => <span class="var">$items</span>,
+    ]);
+
+    <span class="var">$this</span>-><span class="fn">flash</span>(<span class="str">'success'</span>, <span class="str">'Order dikonfirmasi & notifikasi terkirim!'</span>);
+    redirect(<span class="str">'order'</span>);
+  }
+}
+
+<span class="cm">// Cek stok — panggil setelah transaksi keluar barang</span>
+<span class="kw">public function</span> <span class="fn">_check_stok</span>(<span class="var">$produk_id</span>) {
+  <span class="var">$produk</span> = <span class="var">$this</span>->Produk_model->find(<span class="var">$produk_id</span>);
+  <span class="kw">if</span> (<span class="var">$produk</span>->stok <= <span class="num">5</span>) {  <span class="cm">// threshold stok menipis</span>
+    <span class="var">$this</span>->notif->trigger(<span class="str">'stok_habis'</span>, [<span class="str">'produk'</span> => <span class="var">$produk</span>]);
+  }
+}</pre>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- /ch-sv -->
+
+<!-- ===== SQL LOG ===== -->
+<div class="standalone-section" id="log" style="border-radius:10px;margin-top:2rem">
+  <div class="sec-top" style="border-radius:10px 10px 0 0">
+    <span class="sec-n">6.7</span>
+    <h2>🗄️ SQL — Tabel Log & Queue Notifikasi</h2>
+    <span class="badge">MySQL</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl sql">Tambahkan ke db_myapp.sql</div>
+<pre><span class="cm">-- Log semua notifikasi yang terkirim</span>
+<span class="kw">CREATE TABLE</span> <span class="fn">notif_logs</span> (
+  <span class="var">id</span>          INT AUTO_INCREMENT PRIMARY KEY,
+  <span class="var">channel</span>     ENUM(<span class="str">'whatsapp'</span>,<span class="str">'email'</span>,<span class="str">'telegram'</span>) NOT NULL,
+  <span class="var">target</span>      VARCHAR(200),    <span class="cm">-- nomor WA / email / chat_id</span>
+  <span class="var">message</span>     TEXT,            <span class="cm">-- isi pesan (potong 500 char)</span>
+  <span class="var">status</span>      ENUM(<span class="str">'sent'</span>,<span class="str">'failed'</span>,<span class="str">'pending'</span>) DEFAULT <span class="str">'pending'</span>,
+  <span class="var">response</span>    TEXT,            <span class="cm">-- response JSON dari API</span>
+  <span class="var">retry_count</span> TINYINT DEFAULT <span class="num">0</span>,
+  <span class="var">created_at</span>  DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX (<span class="var">channel</span>),
+  INDEX (<span class="var">status</span>),
+  INDEX (<span class="var">created_at</span>)
+);
+
+<span class="cm">-- Queue untuk notifikasi yang dikirim background (opsional)
+-- Berguna jika ingin kirim async agar tidak delay response user</span>
+<span class="kw">CREATE TABLE</span> <span class="fn">notif_queue</span> (
+  <span class="var">id</span>          INT AUTO_INCREMENT PRIMARY KEY,
+  <span class="var">channel</span>     ENUM(<span class="str">'whatsapp'</span>,<span class="str">'email'</span>,<span class="str">'telegram'</span>) NOT NULL,
+  <span class="var">target</span>      VARCHAR(200),
+  <span class="var">subject</span>     VARCHAR(300),
+  <span class="var">message</span>     TEXT,
+  <span class="var">status</span>      ENUM(<span class="str">'pending'</span>,<span class="str">'processing'</span>,<span class="str">'sent'</span>,<span class="str">'failed'</span>) DEFAULT <span class="str">'pending'</span>,
+  <span class="var">retry_count</span> TINYINT DEFAULT <span class="num">0</span>,
+  <span class="var">scheduled_at</span> DATETIME DEFAULT CURRENT_TIMESTAMP,
+  <span class="var">sent_at</span>     DATETIME,
+  <span class="var">created_at</span>  DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+<span class="cm">-- Password reset tokens</span>
+<span class="kw">CREATE TABLE</span> <span class="fn">password_resets</span> (
+  <span class="var">id</span>         INT AUTO_INCREMENT PRIMARY KEY,
+  <span class="var">email</span>      VARCHAR(150),
+  <span class="var">token</span>      VARCHAR(100) UNIQUE,
+  <span class="var">expired_at</span> DATETIME,
+  <span class="var">created_at</span> DATETIME DEFAULT CURRENT_TIMESTAMP
+);</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl php">Cron Job — Proses Queue Notifikasi (opsional)</div>
+<pre><span class="cm">// application/controllers/Cron.php
+// Jalankan via: php index.php cron send_queue
+// Atau via crontab: */5 * * * * php /path/myapp/index.php cron send_queue</span>
+
+<span class="kw">class</span> <span class="cls">Cron</span> <span class="kw">extends</span> CI_Controller {
+
+  <span class="kw">public function</span> <span class="fn">send_queue</span>() {
+    <span class="cm">// Hanya bisa diakses dari CLI</span>
+    <span class="kw">if</span> (!<span class="var">$this</span>->input->is_cli_request()) die(<span class="str">'CLI only'</span>);
+
+    <span class="var">$this</span>->load->library([<span class="str">'Whatsapp'</span>, <span class="str">'Mailer'</span>, <span class="str">'Telegram'</span>]);
+
+    <span class="var">$queue</span> = <span class="var">$this</span>->db
+      ->where(<span class="str">'status'</span>, <span class="str">'pending'</span>)
+      ->where(<span class="str">'retry_count &lt;'</span>, <span class="num">3</span>)
+      ->where(<span class="str">'scheduled_at &lt;='</span>, date(<span class="str">'Y-m-d H:i:s'</span>))
+      ->order_by(<span class="str">'id'</span>, <span class="str">'ASC'</span>)
+      ->limit(<span class="num">20</span>)
+      ->get(<span class="str">'notif_queue'</span>)->result();
+
+    <span class="kw">foreach</span> (<span class="var">$queue</span> <span class="kw">as</span> <span class="var">$q</span>) {
+      <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$q</span>->id)->update(<span class="str">'notif_queue'</span>, [<span class="str">'status'</span>=><span class="str">'processing'</span>]);
+
+      <span class="var">$ok</span> = <span class="kw">false</span>;
+      <span class="kw">switch</span> (<span class="var">$q</span>->channel) {
+        <span class="kw">case</span> <span class="str">'whatsapp'</span>: <span class="var">$ok</span> = !empty(<span class="var">$this</span>->whatsapp->send(<span class="var">$q</span>->target, <span class="var">$q</span>->message)); <span class="kw">break</span>;
+        <span class="kw">case</span> <span class="str">'email'</span>:    <span class="var">$ok</span> = <span class="var">$this</span>->mailer->send(<span class="var">$q</span>->target, <span class="var">$q</span>->subject, <span class="var">$q</span>->message); <span class="kw">break</span>;
+        <span class="kw">case</span> <span class="str">'telegram'</span>: <span class="var">$ok</span> = !empty(<span class="var">$this</span>->telegram->send(<span class="var">$q</span>->message)[<span class="str">'ok'</span>]); <span class="kw">break</span>;
+      }
+
+      <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$q</span>->id)->update(<span class="str">'notif_queue'</span>, [
+        <span class="str">'status'</span>      => <span class="var">$ok</span> ? <span class="str">'sent'</span> : <span class="str">'failed'</span>,
+        <span class="str">'retry_count'</span> => <span class="var">$q</span>->retry_count + (<span class="var">$ok</span> ? <span class="num">0</span> : <span class="num">1</span>),
+        <span class="str">'sent_at'</span>     => <span class="var">$ok</span> ? date(<span class="str">'Y-m-d H:i:s'</span>) : <span class="kw">null</span>,
+      ]);
+    }
+    <span class="kw">echo</span> count(<span class="var">$queue</span>) . <span class="str">" item diproses.\n"</span>;
+  }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKLIST -->
+<div class="standalone-section" style="border-radius:10px;margin-top:2rem">
+  <div class="sec-top" style="border-radius:10px 10px 0 0">
+    <span class="sec-n">✅</span>
+    <h2>Checklist Phase 6</h2>
+    <span class="badge">Verifikasi</span>
+  </div>
+  <div class="sec-body">
+    <table class="tbl">
+      <tr><th>#</th><th>Task</th></tr>
+      <tr><td>01</td><td><code>composer require phpmailer/phpmailer</code> berhasil</td></tr>
+      <tr><td>02</td><td>Daftar & dapatkan token Fonnte di fonnte.com, nomor WA tersambung</td></tr>
+      <tr><td>03</td><td>Buat Gmail App Password (bukan password biasa Gmail)</td></tr>
+      <tr><td>04</td><td>Buat Telegram Bot via @BotFather, dapatkan token & chat_id</td></tr>
+      <tr><td>05</td><td>Semua credential tersimpan di <code>notification.php</code> (bukan hardcode di controller)</td></tr>
+      <tr><td>06</td><td>WA library: kirim pesan uji ke nomor sendiri → terima di WA</td></tr>
+      <tr><td>07</td><td>Mailer: kirim email uji → masuk inbox (cek spam juga)</td></tr>
+      <tr><td>08</td><td>Telegram: kirim pesan uji → muncul di channel/grup admin</td></tr>
+      <tr><td>09</td><td>Template email HTML tampil rapi di Gmail, Outlook, Yahoo</td></tr>
+      <tr><td>10</td><td>Notification Service: trigger 'order_confirmed' → WA + Email + TG terkirim semua</td></tr>
+      <tr><td>11</td><td>Tabel <code>notif_logs</code>: setiap notifikasi tercatat dengan status sent/failed</td></tr>
+      <tr><td>12</td><td>Stok ≤ 5 → notif WA ke admin + Telegram otomatis</td></tr>
+      <tr><td>13</td><td>Reset password: email + WA berisi link yang valid</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="done-banner">
+  <div style="font-size:2.5rem;margin-bottom:.75rem">🎊</div>
+  <h3>Phase 6 Selesai! Semua Phase Lengkap!</h3>
+  <p>
+    WhatsApp, Gmail SMTP, dan Telegram Bot sudah terintegrasi dengan baik.<br>
+    Semua channel dibungkus dalam Notification Service yang rapi dan mudah di-maintain.
+  </p>
+  <p style="margin-top:.5rem">
+    ✅ Phase 1: Setup &nbsp;·&nbsp; ✅ Phase 2: Template &nbsp;·&nbsp; ✅ Phase 3: CRUD &nbsp;·&nbsp;
+    ✅ Phase 4: Features &nbsp;·&nbsp; ✅ Phase 5: Barcode &nbsp;·&nbsp; ✅ Phase 6: Notifikasi
+  </p>
+  <div class="next-btn">🚀 Blueprint CI3 Selesai! Selamat Coding!</div>
+</div>
+
+</div>
+
+<script>
+function switchCh(id, btn) {
+  document.querySelectorAll('.ch-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.ch-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+</body>
+</html>

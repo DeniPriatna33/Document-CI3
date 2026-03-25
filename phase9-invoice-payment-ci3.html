@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 9 — Invoice · Payment · Dokumen</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #06070b;
+  --surface: #0b0d14;
+  --surface2: #11141f;
+  --border: #1a1e2e;
+  --accent: #34d399;
+  --accent-dim: rgba(52,211,153,0.09);
+  --accent2: #818cf8;
+  --accent3: #fb923c;
+  --accent4: #f472b6;
+  --accent5: #facc15;
+  --accent6: #38bdf8;
+  --text: #c8d0e8;
+  --muted: #445070;
+  --code-bg: #030408;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Bricolage Grotesque',sans-serif;line-height:1.65;}
+
+nav{position:sticky;top:0;z-index:100;background:rgba(6,7,11,0.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:.6rem 2rem;display:flex;align-items:center;gap:1rem;overflow-x:auto;}
+nav .logo{font-family:'JetBrains Mono',monospace;font-size:.66rem;font-weight:700;color:var(--accent);letter-spacing:2px;text-transform:uppercase;white-space:nowrap;border:1px solid rgba(52,211,153,.3);padding:.24rem .6rem;border-radius:3px;}
+nav a{font-family:'JetBrains Mono',monospace;font-size:.63rem;color:var(--muted);text-decoration:none;white-space:nowrap;transition:color .2s;}
+nav a:hover{color:var(--accent);}
+
+.hero{padding:4.5rem 2rem 3rem;max-width:1020px;margin:0 auto;position:relative;overflow:hidden;}
+.hero::after{content:'09';position:absolute;right:0;top:2rem;font-size:11rem;font-weight:800;color:rgba(52,211,153,0.04);line-height:1;pointer-events:none;user-select:none;}
+.phase-tag{display:inline-flex;align-items:center;gap:.5rem;font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent);border:1px solid rgba(52,211,153,.3);background:var(--accent-dim);padding:.28rem .75rem;border-radius:2px;margin-bottom:1.2rem;}
+h1{font-size:clamp(2rem,5vw,3rem);font-weight:800;line-height:1.1;margin-bottom:.8rem;}
+h1 em{font-style:normal;color:var(--accent);}
+.hero p{color:var(--muted);font-size:.95rem;max-width:600px;}
+
+.pb{display:flex;gap:.35rem;padding:0 2rem 2rem;max-width:1020px;margin:0 auto;}
+.pb-s{flex:1;height:4px;border-radius:2px;background:var(--border);}
+.pb-s.done{background:var(--accent);}
+.pb-s.cur{background:linear-gradient(90deg,var(--accent2) 70%,var(--border));}
+.pb-s.todo{background:var(--border);}
+
+.container{max-width:1020px;margin:0 auto;padding:0 2rem 5rem;}
+
+.feat-row{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:2rem;}
+.feat-pill{font-family:'JetBrains Mono',monospace;font-size:.68rem;padding:.3rem .8rem;border-radius:999px;border:1px solid;font-weight:600;}
+.fp-g{background:rgba(52,211,153,.1);color:var(--accent);border-color:rgba(52,211,153,.3);}
+.fp-v{background:rgba(129,140,248,.1);color:var(--accent2);border-color:rgba(129,140,248,.3);}
+.fp-o{background:rgba(251,146,60,.1);color:var(--accent3);border-color:rgba(251,146,60,.3);}
+.fp-p{background:rgba(244,114,182,.1);color:var(--accent4);border-color:rgba(244,114,182,.3);}
+.fp-y{background:rgba(250,204,21,.1);color:var(--accent5);border-color:rgba(250,204,21,.3);}
+.fp-c{background:rgba(56,189,248,.1);color:var(--accent6);border-color:rgba(56,189,248,.3);}
+
+.sub-phase{display:flex;align-items:center;gap:.8rem;margin:2.5rem 0 1rem;padding:.75rem 1.1rem;background:var(--surface2);border:1px solid var(--border);border-radius:8px;}
+.sub-phase.sp-a{border-left:3px solid var(--accent);}
+.sub-phase.sp-b{border-left:3px solid var(--accent2);}
+.sub-phase.sp-c{border-left:3px solid var(--accent3);}
+.sp-badge{font-family:'JetBrains Mono',monospace;font-size:.65rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:.2rem .55rem;border-radius:3px;}
+.sp-a .sp-badge{background:rgba(52,211,153,.12);color:var(--accent);border:1px solid rgba(52,211,153,.25);}
+.sp-b .sp-badge{background:rgba(129,140,248,.1);color:var(--accent2);border:1px solid rgba(129,140,248,.25);}
+.sp-c .sp-badge{background:rgba(251,146,60,.1);color:var(--accent3);border:1px solid rgba(251,146,60,.25);}
+.sub-phase h2{font-size:1rem;font-weight:700;flex:1;}
+.sub-phase .sp-desc{font-size:.8rem;color:var(--muted);}
+
+.section{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:2rem;overflow:hidden;}
+.sec-top{display:flex;align-items:center;gap:.8rem;padding:1rem 1.4rem;background:var(--surface2);border-bottom:1px solid var(--border);}
+.sec-n{font-family:'JetBrains Mono',monospace;font-size:.6rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);background:var(--accent-dim);border:1px solid rgba(52,211,153,.2);padding:.16rem .48rem;border-radius:3px;}
+.sec-top h2{font-size:.95rem;font-weight:700;flex:1;}
+.sec-top .badge{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted);border:1px solid var(--border);padding:.16rem .42rem;border-radius:3px;}
+.sec-body{padding:1.4rem;}
+
+.file-block{margin-bottom:1.6rem;}
+.file-block:last-child{margin-bottom:0;}
+.file-lbl{display:flex;align-items:center;gap:.5rem;font-family:'JetBrains Mono',monospace;font-size:.73rem;color:var(--accent3);margin-bottom:.4rem;}
+.file-lbl::before{content:'📄';font-size:.8rem;}
+.file-lbl.php::before{content:'🐘';}
+.file-lbl.js::before{content:'⚡';}
+.file-lbl.html::before{content:'🌐';}
+.file-lbl.sql::before{content:'🗄️';}
+.file-lbl.cmd::before{content:'💻';}
+.file-lbl.env::before{content:'🔑';}
+
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:7px;padding:1.1rem 1.3rem;font-family:'JetBrains Mono',monospace;font-size:.77rem;overflow-x:auto;line-height:1.85;}
+.kw{color:#6ee7b7;}.fn{color:#67e8f9;}.str{color:#fde68a;}.cm{color:#252d42;font-style:italic;}.var{color:#fcd34d;}.num{color:#a78bfa;}.cls{color:#fde68a;}.tag{color:#6ee7b7;}.val{color:#fde68a;}
+
+code{font-family:'JetBrains Mono',monospace;font-size:.8em;background:var(--surface2);border:1px solid var(--border);padding:.07rem .33rem;border-radius:3px;color:var(--accent);}
+
+.info-box{border-radius:6px;padding:.82rem 1rem;font-size:.84rem;margin:.75rem 0;display:flex;gap:.68rem;align-items:flex-start;}
+.info-box .icon{font-size:.92rem;flex-shrink:0;margin-top:1px;}
+.info-box.tip{background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.2);color:#6ee7b7;}
+.info-box.warn{background:rgba(250,204,21,.07);border:1px solid rgba(250,204,21,.25);color:#fef08a;}
+.info-box.info{background:rgba(129,140,248,.07);border:1px solid rgba(129,140,248,.2);color:#c7d2fe;}
+.info-box.danger{background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.2);color:#fca5a5;}
+
+.divider{border:none;border-top:1px solid var(--border);margin:1.2rem 0;}
+
+.b-g{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.1rem .38rem;border-radius:3px;background:rgba(52,211,153,.1);color:var(--accent);border:1px solid rgba(52,211,153,.25);margin-left:.4rem;}
+.b-v{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.1rem .38rem;border-radius:3px;background:rgba(129,140,248,.1);color:var(--accent2);border:1px solid rgba(129,140,248,.25);margin-left:.4rem;}
+.b-o{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.1rem .38rem;border-radius:3px;background:rgba(251,146,60,.1);color:var(--accent3);border:1px solid rgba(251,146,60,.25);margin-left:.4rem;}
+.b-y{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.1rem .38rem;border-radius:3px;background:rgba(250,204,21,.1);color:var(--accent5);border:1px solid rgba(250,204,21,.25);margin-left:.4rem;}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;}
+@media(max-width:700px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+.mini-card{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:1rem 1.1rem;}
+.mini-card .mc-icon{font-size:1.4rem;margin-bottom:.4rem;}
+.mini-card h4{font-size:.88rem;font-weight:700;margin-bottom:.3rem;}
+.mini-card p{font-size:.78rem;color:var(--muted);line-height:1.5;}
+.mini-card .mc-tag{font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.1rem .35rem;border-radius:3px;display:inline-block;margin-top:.5rem;}
+
+/* Payment flow diagram */
+.flow{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.75rem 0;padding:.9rem 1rem;background:var(--surface2);border:1px solid var(--border);border-radius:7px;}
+.flow-step{font-family:'JetBrains Mono',monospace;font-size:.7rem;font-weight:700;padding:.28rem .65rem;border-radius:4px;white-space:nowrap;}
+.fs-g{background:rgba(52,211,153,.12);color:var(--accent);border:1px solid rgba(52,211,153,.3);}
+.fs-v{background:rgba(129,140,248,.1);color:var(--accent2);border:1px solid rgba(129,140,248,.3);}
+.fs-o{background:rgba(251,146,60,.1);color:var(--accent3);border:1px solid rgba(251,146,60,.3);}
+.fs-y{background:rgba(250,204,21,.1);color:var(--accent5);border:1px solid rgba(250,204,21,.3);}
+.fs-c{background:rgba(56,189,248,.1);color:var(--accent6);border:1px solid rgba(56,189,248,.3);}
+.flow-arrow{color:var(--muted);font-size:1rem;}
+
+.tbl{width:100%;border-collapse:collapse;font-size:.82rem;}
+.tbl th{font-family:'JetBrains Mono',monospace;font-size:.62rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left;padding:.42rem .7rem;border-bottom:1px solid var(--border);}
+.tbl td{padding:.52rem .7rem;border-bottom:1px solid rgba(26,30,46,.8);vertical-align:top;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl td:first-child{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--accent3);}
+
+.done-banner{text-align:center;padding:2.5rem 2rem;border:1px solid rgba(52,211,153,.2);border-radius:10px;background:rgba(52,211,153,.04);margin-top:2rem;}
+.done-banner h3{font-size:1.35rem;font-weight:800;color:var(--accent);margin-bottom:.4rem;}
+.done-banner p{color:var(--muted);font-size:.88rem;line-height:1.8;}
+.next-btn{display:inline-block;margin-top:1.2rem;font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:1px;text-transform:uppercase;background:var(--accent);color:var(--bg);padding:.68rem 1.7rem;border-radius:4px;font-weight:700;}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">CI3 · Phase 9</span>
+  <a href="#sql">SQL</a>
+  <a href="#invoice-model">Invoice Model</a>
+  <a href="#invoice-pdf">Invoice PDF</a>
+  <a href="#invoice-email">Kirim Email</a>
+  <a href="#payment-overview">Payment Overview</a>
+  <a href="#midtrans">Midtrans</a>
+  <a href="#xendit">Xendit</a>
+  <a href="#webhook">Webhook</a>
+  <a href="#dokumen">Dokumen</a>
+  <a href="#checklist">Checklist</a>
+</nav>
+
+<div class="hero">
+  <div class="phase-tag">▶ Phase 09 · Finance</div>
+  <h1><em>Invoice PDF,</em><br>Payment Gateway &amp; Dokumen</h1>
+  <p>Generate invoice PDF otomatis dengan nomor urut &amp; QR code, integrasi Midtrans dan Xendit untuk pembayaran online, webhook otomatis update status, dan manajemen dokumen terlampir.</p>
+</div>
+
+<div class="pb">
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s cur"></div><div class="pb-s todo"></div>
+  <div class="pb-s todo"></div><div class="pb-s todo"></div>
+  <div class="pb-s todo"></div><div class="pb-s todo"></div>
+  <div class="pb-s todo"></div>
+</div>
+
+<div class="container">
+
+<div class="feat-row">
+  <span class="feat-pill fp-g">🧾 Invoice PDF Auto</span>
+  <span class="feat-pill fp-v">💳 Midtrans (QRIS/VA/CC)</span>
+  <span class="feat-pill fp-o">💰 Xendit (e-wallet)</span>
+  <span class="feat-pill fp-p">🔔 Webhook Otomatis</span>
+  <span class="feat-pill fp-y">📧 Kirim Invoice via Email</span>
+  <span class="feat-pill fp-c">📁 Document Management</span>
+  <span class="feat-pill fp-g">🔲 QR Code Verifikasi</span>
+  <span class="feat-pill fp-v">📱 WhatsApp Invoice</span>
+</div>
+
+<!-- ===== SQL ===== -->
+<div class="section" id="sql">
+  <div class="sec-top">
+    <span class="sec-n">9.1</span>
+    <h2>🗄️ SQL — Tabel Invoice, Payment &amp; Dokumen</h2>
+    <span class="badge">MySQL</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl sql">Tambahkan ke db_myapp.sql</div>
+<pre><span class="cm">-- ════════════════════════════════════════
+   9A: INVOICE
+   ════════════════════════════════════════</span>
+<span class="kw">CREATE TABLE</span> <span class="fn">invoices</span> (
+  <span class="var">id</span>             INT AUTO_INCREMENT PRIMARY KEY,
+  <span class="var">nomor_invoice</span>  VARCHAR(<span class="num">30</span>)  NOT NULL UNIQUE,  <span class="cm">-- INV/2025/03/0001</span>
+  <span class="var">penjualan_id</span>   INT          NOT NULL,
+  <span class="var">customer_name</span>  VARCHAR(<span class="num">150</span>),
+  <span class="var">customer_email</span> VARCHAR(<span class="num">150</span>),
+  <span class="var">customer_phone</span> VARCHAR(<span class="num">20</span>),
+  <span class="var">customer_addr</span>  TEXT,
+  <span class="var">subtotal</span>       DECIMAL(<span class="num">14</span>,<span class="num">2</span>) DEFAULT <span class="num">0</span>,
+  <span class="var">diskon</span>         DECIMAL(<span class="num">14</span>,<span class="num">2</span>) DEFAULT <span class="num">0</span>,
+  <span class="var">pajak_pct</span>      DECIMAL(<span class="num">5</span>,<span class="num">2</span>)  DEFAULT <span class="num">0</span>,    <span class="cm">-- persentase PPN</span>
+  <span class="var">pajak_nominal</span>  DECIMAL(<span class="num">14</span>,<span class="num">2</span>) DEFAULT <span class="num">0</span>,
+  <span class="var">total</span>          DECIMAL(<span class="num">14</span>,<span class="num">2</span>) DEFAULT <span class="num">0</span>,
+  <span class="var">status</span>         ENUM(<span class="str">'draft'</span>,<span class="str">'sent'</span>,<span class="str">'paid'</span>,<span class="str">'overdue'</span>,<span class="str">'cancelled'</span>) DEFAULT <span class="str">'draft'</span>,
+  <span class="var">due_date</span>       DATE,
+  <span class="var">paid_at</span>        DATETIME DEFAULT NULL,
+  <span class="var">notes</span>          TEXT,
+  <span class="var">qr_token</span>       VARCHAR(<span class="num">64</span>) UNIQUE,  <span class="cm">-- untuk verifikasi keaslian</span>
+  <span class="var">created_by</span>     INT,
+  <span class="var">created_at</span>     DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (<span class="var">penjualan_id</span>) REFERENCES <span class="fn">penjualan</span>(<span class="var">id</span>)
+);
+
+<span class="cm">-- ════════════════════════════════════════
+   9B: PAYMENT GATEWAY
+   ════════════════════════════════════════</span>
+<span class="kw">CREATE TABLE</span> <span class="fn">payments</span> (
+  <span class="var">id</span>              INT AUTO_INCREMENT PRIMARY KEY,
+  <span class="var">invoice_id</span>      INT NOT NULL,
+  <span class="var">provider</span>        ENUM(<span class="str">'midtrans'</span>,<span class="str">'xendit'</span>,<span class="str">'manual'</span>) NOT NULL,
+  <span class="var">method</span>          VARCHAR(<span class="num">50</span>),   <span class="cm">-- 'qris', 'bca_va', 'gopay', 'ovo'</span>
+  <span class="var">external_id</span>     VARCHAR(<span class="num">100</span>),  <span class="cm">-- order_id dari gateway</span>
+  <span class="var">payment_url</span>     TEXT,          <span class="cm">-- link ke halaman bayar</span>
+  <span class="var">amount</span>          DECIMAL(<span class="num">14</span>,<span class="num">2</span>),
+  <span class="var">status</span>          ENUM(<span class="str">'pending'</span>,<span class="str">'paid'</span>,<span class="str">'failed'</span>,<span class="str">'expired'</span>,<span class="str">'refunded'</span>) DEFAULT <span class="str">'pending'</span>,
+  <span class="var">gateway_response</span> JSON,         <span class="cm">-- simpan raw response dari gateway</span>
+  <span class="var">paid_at</span>         DATETIME DEFAULT NULL,
+  <span class="var">expired_at</span>      DATETIME DEFAULT NULL,
+  <span class="var">created_at</span>      DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (<span class="var">invoice_id</span>) REFERENCES <span class="fn">invoices</span>(<span class="var">id</span>)
+);
+
+<span class="cm">-- ════════════════════════════════════════
+   9C: DOCUMENT MANAGEMENT
+   ════════════════════════════════════════</span>
+<span class="kw">CREATE TABLE</span> <span class="fn">documents</span> (
+  <span class="var">id</span>           INT AUTO_INCREMENT PRIMARY KEY,
+  <span class="var">ref_type</span>     VARCHAR(<span class="num">50</span>),   <span class="cm">-- 'invoice', 'produk', 'supplier', 'user'</span>
+  <span class="var">ref_id</span>       INT,           <span class="cm">-- id record yang berkaitan</span>
+  <span class="var">filename</span>     VARCHAR(<span class="num">200</span>) NOT NULL,
+  <span class="var">original_name</span> VARCHAR(<span class="num">200</span>),
+  <span class="var">mime_type</span>    VARCHAR(<span class="num">100</span>),
+  <span class="var">file_size</span>    INT,           <span class="cm">-- bytes</span>
+  <span class="var">category</span>     VARCHAR(<span class="num">50</span>),   <span class="cm">-- 'invoice', 'kontrak', 'foto', 'lainnya'</span>
+  <span class="var">description</span>  VARCHAR(<span class="num">200</span>),
+  <span class="var">is_public</span>    TINYINT(<span class="num">1</span>) DEFAULT <span class="num">0</span>,
+  <span class="var">share_token</span>  VARCHAR(<span class="num">64</span>) DEFAULT NULL,  <span class="cm">-- untuk shared link</span>
+  <span class="var">uploaded_by</span>  INT,
+  <span class="var">created_at</span>   DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX (<span class="var">ref_type</span>, <span class="var">ref_id</span>)
+);</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ 9A: INVOICE ════════ -->
+<div class="sub-phase sp-a" id="invoice-model">
+  <span class="sp-badge">9A</span>
+  <div>
+    <h2>🧾 Invoice PDF — Generate &amp; Kirim</h2>
+    <span class="sp-desc">Nomor urut otomatis · Template HTML · DOMPDF · QR Code verifikasi · Email &amp; WA</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-top">
+    <span class="sec-n">9.2</span>
+    <h2>🗃️ Invoice_model.php</h2>
+    <span class="badge">application/models/</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl php">application/models/Invoice_model.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">Invoice_model</span> <span class="kw">extends</span> Base_model {
+
+  <span class="kw">protected</span> <span class="var">$table</span>   = <span class="str">'invoices'</span>;
+  <span class="kw">protected</span> <span class="var">$primary</span> = <span class="str">'id'</span>;
+
+  <span class="cm">/**
+   * Generate nomor invoice otomatis: INV/2025/03/0001
+   * Format: INV/{TAHUN}/{BULAN}/{URUTAN 4 DIGIT}
+   */</span>
+  <span class="kw">public function</span> <span class="fn">generate_nomor</span>() {
+    <span class="var">$prefix</span> = <span class="str">'INV/'</span>.date(<span class="str">'Y'</span>).<span class="str">'/'</span>.str_pad(date(<span class="str">'n'</span>), <span class="num">2</span>, <span class="str">'0'</span>, STR_PAD_LEFT).<span class="str">'/'</span>;
+    <span class="var">$last</span>   = <span class="var">$this</span>->db->like(<span class="str">'nomor_invoice'</span>, <span class="var">$prefix</span>, <span class="str">'after'</span>)
+                        ->order_by(<span class="str">'id'</span>, <span class="str">'DESC'</span>)
+                        ->limit(<span class="num">1</span>)
+                        ->get(<span class="var">$this</span>->table)->row();
+    <span class="var">$urutan</span> = <span class="var">$last</span> ? ((int) substr(<span class="var">$last</span>->nomor_invoice, -<span class="num">4</span>) + <span class="num">1</span>) : <span class="num">1</span>;
+    <span class="kw">return</span> <span class="var">$prefix</span> . str_pad(<span class="var">$urutan</span>, <span class="num">4</span>, <span class="str">'0'</span>, STR_PAD_LEFT);
+  }
+
+  <span class="cm">/** Buat invoice dari data penjualan */</span>
+  <span class="kw">public function</span> <span class="fn">create_from_penjualan</span>(<span class="var">$penjualan_id</span>, <span class="var">$extra</span> = []) {
+    <span class="var">$penjualan</span> = <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$penjualan_id</span>)->get(<span class="str">'penjualan'</span>)->row();
+    <span class="kw">if</span> (!<span class="var">$penjualan</span>) <span class="kw">return false</span>;
+
+    <span class="var">$data</span> = array_merge([
+      <span class="str">'nomor_invoice'</span>  => <span class="var">$this</span>-><span class="fn">generate_nomor</span>(),
+      <span class="str">'penjualan_id'</span>   => <span class="var">$penjualan_id</span>,
+      <span class="str">'customer_name'</span>  => <span class="var">$penjualan</span>->customer,
+      <span class="str">'subtotal'</span>       => <span class="var">$penjualan</span>->total,
+      <span class="str">'diskon'</span>         => <span class="var">$penjualan</span>->diskon,
+      <span class="str">'total'</span>          => <span class="var">$penjualan</span>->total - <span class="var">$penjualan</span>->diskon,
+      <span class="str">'status'</span>         => <span class="str">'draft'</span>,
+      <span class="str">'due_date'</span>       => date(<span class="str">'Y-m-d'</span>, strtotime(<span class="str">'+7 days'</span>)),
+      <span class="str">'qr_token'</span>       => bin2hex(random_bytes(<span class="num">16</span>)),
+      <span class="str">'created_by'</span>     => get_instance()->session->userdata(<span class="str">'user'</span>)[<span class="str">'id'</span>] ?? <span class="kw">null</span>,
+    ], <span class="var">$extra</span>);
+
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">insert</span>(<span class="var">$data</span>);
+  }
+
+  <span class="cm">/** Ambil invoice beserta detail item penjualan */</span>
+  <span class="kw">public function</span> <span class="fn">get_with_items</span>(<span class="var">$id</span>) {
+    <span class="var">$invoice</span> = <span class="var">$this</span>->db->query(<span class="str">"
+      SELECT i.*, p.tanggal, u.name AS kasir
+      FROM invoices i
+      JOIN penjualan p ON p.id = i.penjualan_id
+      LEFT JOIN users u ON u.id = i.created_by
+      WHERE i.id = ?
+    "</span>, [<span class="var">$id</span>])->row();
+    <span class="kw">if</span> (!<span class="var">$invoice</span>) <span class="kw">return null</span>;
+
+    <span class="var">$invoice</span>->items = <span class="var">$this</span>->db->query(<span class="str">"
+      SELECT pd.*, p.kode
+      FROM penjualan_detail pd
+      LEFT JOIN produk p ON p.id = pd.produk_id
+      WHERE pd.penjualan_id = ?
+    "</span>, [<span class="var">$invoice</span>->penjualan_id])->result();
+
+    <span class="kw">return</span> <span class="var">$invoice</span>;
+  }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="invoice-pdf">
+  <div class="sec-top">
+    <span class="sec-n">9.3</span>
+    <h2>📄 Controller Invoice + Generate PDF</h2>
+    <span class="badge">application/controllers/Invoice.php</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl php">application/controllers/Invoice.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">Invoice</span> <span class="kw">extends</span> MY_Controller {
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="kw">parent</span>::__construct();
+    <span class="var">$this</span>->load->model(<span class="str">'Invoice_model'</span>);
+    <span class="var">$this</span>->load->library([<span class="str">'Pdf_export'</span>, <span class="str">'Qr_generator'</span>]);
+  }
+
+  <span class="cm">/** Daftar semua invoice */</span>
+  <span class="kw">public function</span> <span class="fn">index</span>() {
+    <span class="var">$this</span>-><span class="fn">render</span>(<span class="str">'invoice/index'</span>, [
+      <span class="str">'page_title'</span> => <span class="str">'Daftar Invoice'</span>,
+      <span class="str">'invoices'</span>   => <span class="var">$this</span>->db->order_by(<span class="str">'id'</span>,<span class="str">'DESC'</span>)->get(<span class="str">'invoices'</span>)->result(),
+    ]);
+  }
+
+  <span class="cm">/** Buat invoice dari transaksi penjualan */</span>
+  <span class="kw">public function</span> <span class="fn">create</span>(<span class="var">$penjualan_id</span>) {
+    <span class="var">$this</span>-><span class="fn">require_permission</span>(<span class="str">'penjualan'</span>, <span class="str">'create'</span>);
+    <span class="var">$id</span> = <span class="var">$this</span>->Invoice_model->create_from_penjualan(<span class="var">$penjualan_id</span>, [
+      <span class="str">'customer_email'</span> => <span class="var">$this</span>->input->post(<span class="str">'email'</span>, <span class="kw">TRUE</span>),
+      <span class="str">'customer_phone'</span> => <span class="var">$this</span>->input->post(<span class="str">'phone'</span>, <span class="kw">TRUE</span>),
+      <span class="str">'notes'</span>          => <span class="var">$this</span>->input->post(<span class="str">'notes'</span>, <span class="kw">TRUE</span>),
+      <span class="str">'pajak_pct'</span>      => (float)<span class="var">$this</span>->input->post(<span class="str">'pajak_pct'</span>) ?: <span class="num">0</span>,
+    ]);
+    <span class="var">$this</span>-><span class="fn">flash</span>(<span class="str">'success'</span>, <span class="str">'Invoice berhasil dibuat!'</span>);
+    redirect(<span class="str">'invoice/download/'</span>.<span class="var">$id</span>);
+  }
+
+  <span class="cm">/** Preview invoice di browser */</span>
+  <span class="kw">public function</span> <span class="fn">preview</span>(<span class="var">$id</span>) {
+    <span class="var">$invoice</span> = <span class="var">$this</span>->Invoice_model->get_with_items(<span class="var">$id</span>);
+    <span class="kw">if</span> (!<span class="var">$invoice</span>) show_404();
+    <span class="var">$this</span>-><span class="fn">render</span>(<span class="str">'invoice/preview'</span>, [
+      <span class="str">'page_title'</span> => <span class="var">$invoice</span>->nomor_invoice,
+      <span class="str">'invoice'</span>    => <span class="var">$invoice</span>,
+      <span class="str">'qr_svg'</span>     => <span class="var">$this</span>->qr_generator->png_base64(
+                         site_url(<span class="str">'invoice/verify/'</span>.<span class="var">$invoice</span>->qr_token)
+                       ),
+    ]);
+  }
+
+  <span class="cm">/** Download invoice sebagai PDF */</span>
+  <span class="kw">public function</span> <span class="fn">download</span>(<span class="var">$id</span>) {
+    <span class="var">$invoice</span> = <span class="var">$this</span>->Invoice_model->get_with_items(<span class="var">$id</span>);
+    <span class="kw">if</span> (!<span class="var">$invoice</span>) show_404();
+
+    <span class="cm">// Ambil QR Code sebagai base64 (untuk embed di PDF)</span>
+    <span class="var">$qr_b64</span> = <span class="var">$this</span>->qr_generator->png_base64(
+      site_url(<span class="str">'invoice/verify/'</span>.<span class="var">$invoice</span>->qr_token), <span class="num">120</span>
+    );
+
+    <span class="var">$html</span> = <span class="var">$this</span>->load->view(<span class="str">'invoice/pdf_template'</span>, [
+      <span class="str">'invoice'</span> => <span class="var">$invoice</span>,
+      <span class="str">'qr_b64'</span>  => <span class="var">$qr_b64</span>,
+    ], <span class="kw">TRUE</span>);
+
+    <span class="cm">// Simpan file PDF ke server (untuk lampiran email)</span>
+    <span class="var">$filename</span> = <span class="str">'invoices/'</span>.str_replace(<span class="str">'/'</span>, <span class="str">'-'</span>, <span class="var">$invoice</span>->nomor_invoice).<span class="str">'.pdf'</span>;
+    <span class="var">$fullpath</span> = FCPATH.<span class="str">'uploads/'</span>.<span class="var">$filename</span>;
+
+    <span class="kw">if</span> (!file_exists(FCPATH.<span class="str">'uploads/invoices'</span>)) mkdir(FCPATH.<span class="str">'uploads/invoices'</span>, <span class="num">0755</span>, <span class="kw">true</span>);
+    <span class="var">$this</span>->pdf_export->save_to_file(<span class="var">$html</span>, <span class="var">$fullpath</span>);
+
+    <span class="var">$this</span>->pdf_export->render(<span class="var">$html</span>, str_replace(<span class="str">'/'</span>, <span class="str">'-'</span>, <span class="var">$invoice</span>->nomor_invoice), <span class="str">'A4'</span>);
+  }
+
+  <span class="cm">/** Verifikasi keaslian invoice via QR Code */</span>
+  <span class="kw">public function</span> <span class="fn">verify</span>(<span class="var">$token</span>) {
+    <span class="var">$invoice</span> = <span class="var">$this</span>->db->where(<span class="str">'qr_token'</span>, <span class="var">$token</span>)->get(<span class="str">'invoices'</span>)->row();
+    <span class="var">$this</span>->load->view(<span class="str">'invoice/verify'</span>, [<span class="str">'invoice'</span>=><span class="var">$invoice</span>]);
+  }
+
+  <span class="cm">/** Kirim invoice via email + WA */</span>
+  <span class="kw">public function</span> <span class="fn">send</span>(<span class="var">$id</span>) {
+    <span class="var">$invoice</span> = <span class="var">$this</span>->Invoice_model->get_with_items(<span class="var">$id</span>);
+    <span class="var">$this</span>->load->library([<span class="str">'Mailer'</span>, <span class="str">'Whatsapp'</span>]);
+
+    <span class="cm">// Generate PDF dulu</span>
+    <span class="var">$qr_b64</span>   = <span class="var">$this</span>->qr_generator->png_base64(site_url(<span class="str">'invoice/verify/'</span>.<span class="var">$invoice</span>->qr_token));
+    <span class="var">$html</span>     = <span class="var">$this</span>->load->view(<span class="str">'invoice/pdf_template'</span>, [<span class="str">'invoice'</span>=><span class="var">$invoice</span>,<span class="str">'qr_b64'</span>=><span class="var">$qr_b64</span>], <span class="kw">TRUE</span>);
+    <span class="var">$filename</span> = <span class="str">'invoices/'</span>.str_replace(<span class="str">'/'</span>,<span class="str">'-'</span>,<span class="var">$invoice</span>->nomor_invoice).<span class="str">'.pdf'</span>;
+    <span class="var">$fullpath</span> = FCPATH.<span class="str">'uploads/'</span>.<span class="var">$filename</span>;
+    <span class="var">$this</span>->pdf_export->save_to_file(<span class="var">$html</span>, <span class="var">$fullpath</span>);
+
+    <span class="cm">// Kirim via Email</span>
+    <span class="kw">if</span> (<span class="var">$invoice</span>->customer_email) {
+      <span class="var">$email_html</span> = render_email(<span class="str">'invoice_sent'</span>, [<span class="str">'invoice'</span>=><span class="var">$invoice</span>]);
+      <span class="var">$this</span>->mailer->send(
+        <span class="var">$invoice</span>->customer_email,
+        <span class="str">'Invoice '</span>.<span class="var">$invoice</span>->nomor_invoice,
+        <span class="var">$email_html</span>,
+        [<span class="var">$fullpath</span>]  <span class="cm">// lampirkan PDF</span>
+      );
+    }
+
+    <span class="cm">// Kirim ringkasan via WhatsApp</span>
+    <span class="kw">if</span> (<span class="var">$invoice</span>->customer_phone) {
+      <span class="var">$this</span>->whatsapp->send(<span class="var">$invoice</span>->customer_phone,
+        <span class="str">"🧾 *Invoice "  </span>.<span class="var">$invoice</span>->nomor_invoice.<span class="str">"*\n\n"</span>.
+        <span class="str">"Total: *Rp "</span>.number_format(<span class="var">$invoice</span>->total,<span class="num">0</span>,<span class="str">','</span>,<span class="str">'.'</span>).<span class="str">"*\n"</span>.
+        <span class="str">"Jatuh tempo: "</span>.date(<span class="str">'d/m/Y'</span>, strtotime(<span class="var">$invoice</span>->due_date)).<span class="str">"\n\n"</span>.
+        <span class="str">"Bayar online: "</span>.site_url(<span class="str">'payment/pay/'</span>.<span class="var">$id</span>).<span class="str">"\n"</span>.
+        <span class="str">"Lihat invoice: "</span>.site_url(<span class="str">'invoice/verify/'</span>.<span class="var">$invoice</span>->qr_token)
+      );
+    }
+
+    <span class="var">$this</span>->Invoice_model->update(<span class="var">$id</span>, [<span class="str">'status'</span>=><span class="str">'sent'</span>]);
+    <span class="var">$this</span>-><span class="fn">flash</span>(<span class="str">'success'</span>, <span class="str">'Invoice berhasil dikirim!'</span>);
+    redirect(<span class="str">'invoice'</span>);
+  }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="invoice-email">
+  <div class="sec-top">
+    <span class="sec-n">9.4</span>
+    <h2>🌐 Template PDF Invoice</h2>
+    <span class="badge">views/invoice/pdf_template.php</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl html">views/invoice/pdf_template.php — HTML untuk DOMPDF <span class="b-g">BARU</span></div>
+<pre><span class="tag">&lt;!DOCTYPE html&gt;&lt;html&gt;&lt;head&gt;&lt;meta charset="UTF-8"&gt;
+&lt;style&gt;
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body  { font-family:'DejaVu Sans',sans-serif; font-size:10px; color:#333; }
+
+  .header { display:table; width:100%; margin-bottom:20px; }
+  .header .left  { display:table-cell; width:60%; vertical-align:top; }
+  .header .right { display:table-cell; width:40%; text-align:right; vertical-align:top; }
+
+  .company-name { font-size:18px; font-weight:bold; color:#059669; }
+  .company-sub  { color:#666; font-size:9px; margin-top:2px; }
+
+  .inv-title  { font-size:22px; font-weight:bold; color:#059669; }
+  .inv-number { font-size:11px; color:#555; margin-top:3px; }
+  .inv-status { display:inline-block; background:#dcfce7; color:#166534;
+                padding:3px 10px; border-radius:3px; font-size:9px;
+                font-weight:bold; margin-top:5px; }
+
+  .info-section { display:table; width:100%; margin-bottom:15px; }
+  .info-box { display:table-cell; width:50%; padding-right:15px; vertical-align:top; }
+  .info-box h4 { font-size:9px; text-transform:uppercase; color:#666;
+                 letter-spacing:1px; margin-bottom:5px; border-bottom:1px solid #eee; padding-bottom:3px; }
+  .info-box p  { font-size:9px; line-height:1.6; }
+
+  table.items { width:100%; border-collapse:collapse; margin-bottom:15px; }
+  table.items thead th { background:#059669; color:#fff; padding:6px 8px;
+                          text-align:left; font-size:9px; }
+  table.items thead th.num { text-align:right; }
+  table.items tbody td { padding:5px 8px; border-bottom:1px solid #eee; font-size:9px; }
+  table.items tbody td.num { text-align:right; }
+  table.items tbody tr:nth-child(even) td { background:#f0fdf4; }
+
+  .totals { float:right; width:45%; }
+  .totals table { width:100%; border-collapse:collapse; }
+  .totals td { padding:4px 8px; font-size:9px; }
+  .totals td:last-child { text-align:right; }
+  .totals .grand-total td { background:#059669; color:#fff;
+                             font-weight:bold; font-size:11px; }
+
+  .footer-section { clear:both; margin-top:30px; display:table; width:100%; }
+  .footer-section .qr-col { display:table-cell; width:100px; vertical-align:top; }
+  .footer-section .notes-col { display:table-cell; vertical-align:top; padding-left:15px; }
+  .footer-section h4 { font-size:9px; font-weight:bold; margin-bottom:4px; }
+  .footer-section p  { font-size:8px; color:#666; line-height:1.5; }
+
+  .verify-text { font-size:7px; color:#666; margin-top:3px; text-align:center; }
+  .page-footer { position:fixed; bottom:10px; left:0; right:0; text-align:center;
+                 font-size:7px; color:#999; border-top:1px solid #eee; padding-top:5px; }
+&lt;/style&gt;
+&lt;/head&gt;
+&lt;body&gt;
+
+&lt;div class="header"&gt;
+  &lt;div class="left"&gt;
+    &lt;div class="company-name"&gt;MyApp Store&lt;/div&gt;
+    &lt;div class="company-sub"&gt;Jl. Contoh No.1, Jakarta · info@myapp.com · (021) 1234-5678&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="right"&gt;
+    &lt;div class="inv-title"&gt;INVOICE&lt;/div&gt;
+    &lt;div class="inv-number"&gt;</span><span class="cm">&lt;?= $invoice-&gt;nomor_invoice ?&gt;</span><span class="tag">&lt;/div&gt;
+    &lt;div class="inv-status"&gt;</span><span class="cm">&lt;?= strtoupper($invoice->status) ?&gt;</span><span class="tag">&lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class="info-section"&gt;
+  &lt;div class="info-box"&gt;
+    &lt;h4&gt;Tagihan Kepada&lt;/h4&gt;
+    &lt;p&gt;&lt;strong&gt;</span><span class="cm">&lt;?= $invoice-&gt;customer_name ?: 'Umum' ?&gt;</span><span class="tag">&lt;/strong&gt;&lt;br&gt;
+       </span><span class="cm">&lt;?= $invoice-&gt;customer_email ?&gt;</span><span class="tag">&lt;br&gt;</span><span class="cm">&lt;?= $invoice-&gt;customer_phone ?&gt;</span><span class="tag">&lt;br&gt;
+       </span><span class="cm">&lt;?= nl2br($invoice->customer_addr ?? '') ?&gt;</span><span class="tag">&lt;/p&gt;
+  &lt;/div&gt;
+  &lt;div class="info-box" style="text-align:right"&gt;
+    &lt;h4&gt;Detail Invoice&lt;/h4&gt;
+    &lt;p&gt;Tanggal: </span><span class="cm">&lt;?= date('d/m/Y', strtotime($invoice->tanggal)) ?&gt;</span><span class="tag">&lt;br&gt;
+       Jatuh Tempo: &lt;strong&gt;</span><span class="cm">&lt;?= date('d/m/Y', strtotime($invoice->due_date)) ?&gt;</span><span class="tag">&lt;/strong&gt;&lt;br&gt;
+       Kasir: </span><span class="cm">&lt;?= $invoice-&gt;kasir ?&gt;</span><span class="tag">&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;table class="items"&gt;
+  &lt;thead&gt;&lt;tr&gt;
+    &lt;th&gt;#&lt;/th&gt;&lt;th&gt;Produk&lt;/th&gt;&lt;th&gt;Kode&lt;/th&gt;&lt;th class="num"&gt;Harga&lt;/th&gt;
+    &lt;th class="num"&gt;Qty&lt;/th&gt;&lt;th class="num"&gt;Subtotal&lt;/th&gt;
+  &lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;</span>
+<span class="cm">&lt;?php foreach ($invoice-&gt;items as $i =&gt; $item): ?&gt;</span>
+  <span class="tag">&lt;tr&gt;
+    &lt;td&gt;</span><span class="cm">&lt;?= $i+1 ?&gt;</span><span class="tag">&lt;/td&gt;
+    &lt;td&gt;</span><span class="cm">&lt;?= $item-&gt;nama_produk ?&gt;</span><span class="tag">&lt;/td&gt;
+    &lt;td&gt;</span><span class="cm">&lt;?= $item-&gt;kode ?&gt;</span><span class="tag">&lt;/td&gt;
+    &lt;td class="num"&gt;</span><span class="cm">&lt;?= 'Rp '.number_format($item->harga,0,',','.') ?&gt;</span><span class="tag">&lt;/td&gt;
+    &lt;td class="num"&gt;</span><span class="cm">&lt;?= $item-&gt;qty ?&gt;</span><span class="tag">&lt;/td&gt;
+    &lt;td class="num"&gt;</span><span class="cm">&lt;?= 'Rp '.number_format($item->subtotal,0,',','.') ?&gt;</span><span class="tag">&lt;/td&gt;
+  &lt;/tr&gt;</span>
+<span class="cm">&lt;?php endforeach; ?&gt;</span>
+<span class="tag">&lt;/tbody&gt;&lt;/table&gt;
+
+&lt;div class="totals"&gt;
+  &lt;table&gt;
+    &lt;tr&gt;&lt;td&gt;Subtotal&lt;/td&gt;&lt;td&gt;Rp </span><span class="cm">&lt;?= number_format($invoice-&gt;subtotal,0,',','.') ?&gt;</span><span class="tag">&lt;/td&gt;&lt;/tr&gt;</span>
+    <span class="cm">&lt;?php if ($invoice-&gt;diskon &gt; 0): ?&gt;</span>
+    <span class="tag">&lt;tr&gt;&lt;td&gt;Diskon&lt;/td&gt;&lt;td&gt;- Rp </span><span class="cm">&lt;?= number_format($invoice-&gt;diskon,0,',','.') ?&gt;</span><span class="tag">&lt;/td&gt;&lt;/tr&gt;</span>
+    <span class="cm">&lt;?php endif; ?&gt;</span>
+    <span class="cm">&lt;?php if ($invoice-&gt;pajak_nominal &gt; 0): ?&gt;</span>
+    <span class="tag">&lt;tr&gt;&lt;td&gt;PPN (</span><span class="cm">&lt;?= $invoice-&gt;pajak_pct ?&gt;</span><span class="tag">%)&lt;/td&gt;&lt;td&gt;Rp </span><span class="cm">&lt;?= number_format($invoice-&gt;pajak_nominal,0,',','.') ?&gt;</span><span class="tag">&lt;/td&gt;&lt;/tr&gt;</span>
+    <span class="cm">&lt;?php endif; ?&gt;</span>
+    <span class="tag">&lt;tr class="grand-total"&gt;&lt;td&gt;TOTAL&lt;/td&gt;&lt;td&gt;Rp </span><span class="cm">&lt;?= number_format($invoice-&gt;total,0,',','.') ?&gt;</span><span class="tag">&lt;/td&gt;&lt;/tr&gt;
+  &lt;/table&gt;
+&lt;/div&gt;
+
+&lt;div class="footer-section"&gt;
+  &lt;div class="qr-col"&gt;
+    &lt;img src="</span><span class="cm">&lt;?= $qr_b64 ?&gt;</span><span class="tag">" width="90" height="90"&gt;
+    &lt;div class="verify-text"&gt;Scan untuk verifikasi&lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="notes-col"&gt;
+    &lt;h4&gt;Catatan:&lt;/h4&gt;
+    &lt;p&gt;</span><span class="cm">&lt;?= nl2br($invoice-&gt;notes ?: 'Terima kasih atas kepercayaan Anda.') ?&gt;</span><span class="tag">&lt;/p&gt;
+    &lt;p style="margin-top:8px"&gt;Dokumen ini dibuat otomatis oleh sistem MyApp.&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;div class="page-footer"&gt;
+  </span><span class="cm">&lt;?= $invoice-&gt;nomor_invoice ?&gt;</span><span class="tag"> · Dicetak: </span><span class="cm">&lt;?= date('d/m/Y H:i') ?&gt;</span><span class="tag"> · MyApp
+&lt;/div&gt;
+&lt;/body&gt;&lt;/html&gt;</span></pre>
+    </div>
+
+    <div class="info-box tip" style="margin-top:.5rem">
+      <span class="icon">💡</span>
+      <div>Tambahkan method <code>save_to_file()</code> ke library <code>Pdf_export.php</code> dari Phase 4: <code>$this->dompdf->render(); file_put_contents($path, $this->dompdf->output());</code></div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ 9B: PAYMENT GATEWAY ════════ -->
+<div class="sub-phase sp-b" id="payment-overview">
+  <span class="sp-badge">9B</span>
+  <div>
+    <h2>💳 Payment Gateway — Midtrans &amp; Xendit</h2>
+    <span class="sp-desc">QRIS · Virtual Account · e-Wallet · Webhook otomatis update status</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-top">
+    <span class="sec-n">9.5</span>
+    <h2>🗺️ Overview Flow Pembayaran</h2>
+    <span class="badge">Architecture</span>
+  </div>
+  <div class="sec-body">
+    <div class="grid2">
+      <div class="mini-card">
+        <div class="mc-icon">💳</div>
+        <h4>Midtrans</h4>
+        <p>Gateway terpopuler Indonesia. Support QRIS, Virtual Account (semua bank), GoPay, OVO, ShopeePay, Kartu Kredit/Debit. Snap UI siap pakai.</p>
+        <span class="mc-tag" style="background:rgba(52,211,153,.1);color:var(--accent);border:1px solid rgba(52,211,153,.2);">midtrans.com</span>
+      </div>
+      <div class="mini-card">
+        <div class="mc-icon">💰</div>
+        <h4>Xendit</h4>
+        <p>Alternatif Midtrans. Lebih sederhana, dokumentasi lebih baik, proses onboarding lebih cepat. Support VA, QRIS, e-wallet, dana, LinkAja.</p>
+        <span class="mc-tag" style="background:rgba(129,140,248,.1);color:var(--accent2);border:1px solid rgba(129,140,248,.2);">xendit.co</span>
+      </div>
+    </div>
+
+    <div class="info-box info" style="margin-top:1rem">
+      <span class="icon">🔄</span>
+      <div><strong>Alur pembayaran:</strong></div>
+    </div>
+    <div class="flow">
+      <span class="flow-step fs-g">User klik Bayar</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step fs-v">CI3 buat transaksi di gateway</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step fs-o">User bayar di halaman gateway</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step fs-y">Gateway kirim webhook ke server</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step fs-g">CI3 update status invoice → Paid ✅</span>
+    </div>
+
+    <div class="file-block" style="margin-top:1rem">
+      <div class="file-lbl env">Tambahkan ke .env</div>
+<pre><span class="cm"># Midtrans</span>
+MIDTRANS_SERVER_KEY=SB-Mid-server-xxxxxxxxxxxx
+MIDTRANS_CLIENT_KEY=SB-Mid-client-xxxxxxxxxxxx
+MIDTRANS_IS_PRODUCTION=false       <span class="cm"># true untuk production</span>
+
+<span class="cm"># Xendit</span>
+XENDIT_SECRET_KEY=xnd_development_xxxxxxxxxxxx
+XENDIT_WEBHOOK_TOKEN=xxxxxxxxxxxx   <span class="cm"># dari dashboard Xendit</span></pre>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="midtrans">
+  <div class="sec-top">
+    <span class="sec-n">9.6</span>
+    <h2>💳 Integrasi Midtrans — Snap</h2>
+    <span class="badge">application/libraries/Midtrans_payment.php</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl cmd">Install Midtrans PHP SDK</div>
+<pre>composer require midtrans/midtrans-php</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl php">application/libraries/Midtrans_payment.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">use</span> Midtrans\Config;
+<span class="kw">use</span> Midtrans\Snap;
+
+<span class="kw">class</span> <span class="cls">Midtrans_payment</span> {
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    Config::$serverKey        = getenv(<span class="str">'MIDTRANS_SERVER_KEY'</span>);
+    Config::$isProduction     = getenv(<span class="str">'MIDTRANS_IS_PRODUCTION'</span>) === <span class="str">'true'</span>;
+    Config::$isSanitized      = <span class="kw">true</span>;
+    Config::$is3ds            = <span class="kw">true</span>;
+  }
+
+  <span class="cm">/**
+   * Buat transaksi Snap dan dapatkan token + redirect URL
+   * @param  object $invoice  data invoice
+   * @return array ['snap_token', 'redirect_url']
+   */</span>
+  <span class="kw">public function</span> <span class="fn">create_snap</span>(<span class="var">$invoice</span>) {
+    <span class="var">$params</span> = [
+      <span class="str">'transaction_details'</span> => [
+        <span class="str">'order_id'</span>     => <span class="str">'MT-'</span>.<span class="var">$invoice</span>->id.<span class="str">'-'</span>.time(),
+        <span class="str">'gross_amount'</span> => (int)<span class="var">$invoice</span>->total,
+      ],
+      <span class="str">'customer_details'</span> => [
+        <span class="str">'first_name'</span> => <span class="var">$invoice</span>->customer_name ?: <span class="str">'Customer'</span>,
+        <span class="str">'email'</span>      => <span class="var">$invoice</span>->customer_email ?: <span class="str">''</span>,
+        <span class="str">'phone'</span>      => <span class="var">$invoice</span>->customer_phone ?: <span class="str">''</span>,
+      ],
+      <span class="str">'item_details'</span> => array_map(<span class="kw">fn</span>(<span class="var">$item</span>) => [
+        <span class="str">'id'</span>       => (string)<span class="var">$item</span>->produk_id,
+        <span class="str">'price'</span>    => (int)<span class="var">$item</span>->harga,
+        <span class="str">'quantity'</span> => (int)<span class="var">$item</span>->qty,
+        <span class="str">'name'</span>     => substr(<span class="var">$item</span>->nama_produk, <span class="num">0</span>, <span class="num">50</span>),
+      ], (array)<span class="var">$invoice</span>->items),
+      <span class="str">'callbacks'</span> => [
+        <span class="str">'finish'</span> => site_url(<span class="str">'payment/finish?inv='</span>.<span class="var">$invoice</span>->id),
+        <span class="str">'error'</span>  => site_url(<span class="str">'payment/failed?inv='</span>.<span class="var">$invoice</span>->id),
+      ],
+    ];
+
+    <span class="var">$snap</span> = Snap::createTransaction(<span class="var">$params</span>);
+    <span class="kw">return</span> [
+      <span class="str">'snap_token'</span>   => <span class="var">$snap</span>->token,
+      <span class="str">'redirect_url'</span> => <span class="var">$snap</span>->redirect_url,
+    ];
+  }
+}
+</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl php">application/controllers/Payment.php — Buat &amp; Redirect ke Midtrans</div>
+<pre><span class="kw">class</span> <span class="cls">Payment</span> <span class="kw">extends</span> MY_Controller {
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="kw">parent</span>::__construct();
+    <span class="var">$this</span>->load->model(<span class="str">'Invoice_model'</span>);
+  }
+
+  <span class="cm">/** Halaman bayar — pilih gateway dan buat transaksi */</span>
+  <span class="kw">public function</span> <span class="fn">pay</span>(<span class="var">$invoice_id</span>) {
+    <span class="var">$invoice</span>  = <span class="var">$this</span>->Invoice_model->get_with_items(<span class="var">$invoice_id</span>);
+    <span class="kw">if</span> (!<span class="var">$invoice</span> || <span class="var">$invoice</span>->status === <span class="str">'paid'</span>) {
+      <span class="var">$this</span>-><span class="fn">flash</span>(<span class="str">'info'</span>, <span class="str">'Invoice sudah lunas!'</span>); redirect(<span class="str">'invoice'</span>); <span class="kw">return</span>;
+    }
+
+    <span class="var">$this</span>->load->library(<span class="str">'Midtrans_payment'</span>);
+    <span class="var">$snap</span> = <span class="var">$this</span>->midtrans_payment->create_snap(<span class="var">$invoice</span>);
+
+    <span class="cm">// Simpan data payment ke DB</span>
+    <span class="var">$this</span>->db->insert(<span class="str">'payments'</span>, [
+      <span class="str">'invoice_id'</span>  => <span class="var">$invoice_id</span>,
+      <span class="str">'provider'</span>    => <span class="str">'midtrans'</span>,
+      <span class="str">'external_id'</span> => <span class="str">'MT-'</span>.<span class="var">$invoice_id</span>.<span class="str">'-'</span>.time(),
+      <span class="str">'payment_url'</span> => <span class="var">$snap</span>[<span class="str">'redirect_url'</span>],
+      <span class="str">'amount'</span>      => <span class="var">$invoice</span>->total,
+      <span class="str">'status'</span>      => <span class="str">'pending'</span>,
+      <span class="str">'expired_at'</span>  => date(<span class="str">'Y-m-d H:i:s'</span>, strtotime(<span class="str">'+24 hours'</span>)),
+    ]);
+
+    <span class="var">$this</span>-><span class="fn">render</span>(<span class="str">'payment/checkout'</span>, [
+      <span class="str">'page_title'</span>   => <span class="str">'Pembayaran Invoice'</span>,
+      <span class="str">'invoice'</span>      => <span class="var">$invoice</span>,
+      <span class="str">'snap_token'</span>   => <span class="var">$snap</span>[<span class="str">'snap_token'</span>],
+      <span class="str">'client_key'</span>   => getenv(<span class="str">'MIDTRANS_CLIENT_KEY'</span>),
+      <span class="str">'redirect_url'</span> => <span class="var">$snap</span>[<span class="str">'redirect_url'</span>],
+    ]);
+  }
+}</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl html">views/payment/checkout.php — Snap Popup</div>
+<pre><span class="tag">&lt;div class="text-center py-5"&gt;
+  &lt;h3&gt;Tagihan </span><span class="cm">&lt;?= $invoice-&gt;nomor_invoice ?&gt;</span><span class="tag">&lt;/h3&gt;
+  &lt;h2 class="text-success mt-2"&gt;Rp </span><span class="cm">&lt;?= number_format($invoice-&gt;total, 0, ',', '.') ?&gt;</span><span class="tag">&lt;/h2&gt;
+  &lt;p class="text-muted"&gt;Klik tombol di bawah untuk melanjutkan pembayaran&lt;/p&gt;
+  &lt;button id="payBtn" class="btn btn-success btn-lg mt-3"&gt;
+    &lt;i class="fas fa-credit-card"&gt;&lt;/i&gt; Bayar Sekarang
+  &lt;/button&gt;
+  &lt;p class="mt-2"&gt;&lt;a href="</span><span class="cm">&lt;?= $redirect_url ?&gt;</span><span class="tag">" class="text-muted"&gt;
+    Atau klik di sini jika popup tidak muncul
+  &lt;/a&gt;&lt;/p&gt;
+&lt;/div&gt;
+
+&lt;!-- Midtrans Snap JS --&gt;
+&lt;script src="https://app.sandbox.midtrans.com/snap/snap.js"
+        data-client-key="</span><span class="cm">&lt;?= $client_key ?&gt;</span><span class="tag">"&gt;&lt;/script&gt;
+&lt;script&gt;
+document.getElementById('payBtn').addEventListener('click', function() {
+  snap.pay('</span><span class="cm">&lt;?= $snap_token ?&gt;</span><span class="tag">', {
+    onSuccess: function(result) {
+      window.location.href = BASE_URL + 'payment/finish?inv=</span><span class="cm">&lt;?= $invoice-&gt;id ?&gt;</span><span class="tag">';
+    },
+    onPending: function(result) {
+      window.location.href = BASE_URL + 'payment/pending?inv=</span><span class="cm">&lt;?= $invoice-&gt;id ?&gt;</span><span class="tag">';
+    },
+    onError: function(result) {
+      alert('Pembayaran gagal: ' + result.status_message);
+    },
+    onClose: function() {
+      console.log('Popup ditutup user');
+    }
+  });
+});
+// Auto-open popup
+setTimeout(function(){ document.getElementById('payBtn').click(); }, 500);
+&lt;/script&gt;</span></pre>
+    </div>
+  </div>
+</div>
+
+<div class="section" id="xendit">
+  <div class="sec-top">
+    <span class="sec-n">9.7</span>
+    <h2>💰 Integrasi Xendit — Invoice &amp; QRIS</h2>
+    <span class="badge">application/libraries/Xendit_payment.php</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl cmd">Install Xendit PHP SDK</div>
+<pre>composer require xendit/xendit-php</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl php">application/libraries/Xendit_payment.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">Xendit_payment</span> {
+
+  <span class="kw">private</span> <span class="var">$secret_key</span>;
+  <span class="kw">private</span> <span class="var">$base_url</span> = <span class="str">'https://api.xendit.co'</span>;
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="var">$this</span>->secret_key = getenv(<span class="str">'XENDIT_SECRET_KEY'</span>);
+  }
+
+  <span class="cm">/**
+   * Buat Invoice Xendit — landing page pembayaran otomatis
+   * Support semua metode (VA, QRIS, e-wallet) dalam 1 link
+   */</span>
+  <span class="kw">public function</span> <span class="fn">create_invoice</span>(<span class="var">$invoice</span>) {
+    <span class="var">$payload</span> = [
+      <span class="str">'external_id'</span>      => <span class="str">'XND-'</span>.<span class="var">$invoice</span>->id.<span class="str">'-'</span>.time(),
+      <span class="str">'payer_email'</span>       => <span class="var">$invoice</span>->customer_email ?: <span class="str">'customer@email.com'</span>,
+      <span class="str">'description'</span>      => <span class="str">'Pembayaran '</span>.<span class="var">$invoice</span>->nomor_invoice,
+      <span class="str">'amount'</span>           => (int)<span class="var">$invoice</span>->total,
+      <span class="str">'invoice_duration'</span> => <span class="num">86400</span>,   <span class="cm">// 24 jam</span>
+      <span class="str">'success_redirect_url'</span> => site_url(<span class="str">'payment/finish?inv='</span>.<span class="var">$invoice</span>->id),
+      <span class="str">'failure_redirect_url'</span> => site_url(<span class="str">'payment/failed?inv='</span>.<span class="var">$invoice</span>->id),
+      <span class="str">'customer'</span>         => [
+        <span class="str">'given_names'</span>  => <span class="var">$invoice</span>->customer_name ?: <span class="str">'Customer'</span>,
+        <span class="str">'email'</span>        => <span class="var">$invoice</span>->customer_email ?: <span class="str">''</span>,
+        <span class="str">'mobile_number'</span>=> <span class="var">$invoice</span>->customer_phone ?: <span class="str">''</span>,
+      ],
+      <span class="str">'items'</span> => array_map(<span class="kw">fn</span>(<span class="var">$item</span>) => [
+        <span class="str">'name'</span>     => substr(<span class="var">$item</span>->nama_produk, <span class="num">0</span>, <span class="num">256</span>),
+        <span class="str">'quantity'</span> => (int)<span class="var">$item</span>->qty,
+        <span class="str">'price'</span>    => (int)<span class="var">$item</span>->harga,
+      ], (array)<span class="var">$invoice</span>->items),
+    ];
+
+    <span class="var">$response</span> = <span class="var">$this</span>-><span class="fn">_request</span>(<span class="str">'POST'</span>, <span class="str">'/v2/invoices'</span>, <span class="var">$payload</span>);
+    <span class="kw">return</span> <span class="var">$response</span>;
+  }
+
+  <span class="cm">/** Buat QRIS statis untuk pembayaran */</span>
+  <span class="kw">public function</span> <span class="fn">create_qris</span>(<span class="var">$invoice</span>) {
+    <span class="var">$payload</span> = [
+      <span class="str">'external_id'</span>      => <span class="str">'QRIS-'</span>.<span class="var">$invoice</span>->id.<span class="str">'-'</span>.time(),
+      <span class="str">'type'</span>             => <span class="str">'DYNAMIC'</span>,
+      <span class="str">'callback_url'</span>     => site_url(<span class="str">'webhook/xendit'</span>),
+      <span class="str">'amount'</span>           => (int)<span class="var">$invoice</span>->total,
+      <span class="str">'currency'</span>         => <span class="str">'IDR'</span>,
+      <span class="str">'expires_at'</span>       => date(<span class="str">'c'</span>, strtotime(<span class="str">'+24 hours'</span>)),
+    ];
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">_request</span>(<span class="str">'POST'</span>, <span class="str">'/qr_codes'</span>, <span class="var">$payload</span>);
+  }
+
+  <span class="kw">private function</span> <span class="fn">_request</span>(<span class="var">$method</span>, <span class="var">$endpoint</span>, <span class="var">$data</span> = []) {
+    <span class="var">$ch</span> = curl_init(<span class="var">$this</span>->base_url.<span class="var">$endpoint</span>);
+    curl_setopt_array(<span class="var">$ch</span>, [
+      CURLOPT_RETURNTRANSFER => <span class="kw">true</span>,
+      CURLOPT_CUSTOMREQUEST  => <span class="var">$method</span>,
+      CURLOPT_POSTFIELDS     => json_encode(<span class="var">$data</span>),
+      CURLOPT_HTTPHEADER     => [
+        <span class="str">'Content-Type: application/json'</span>,
+        <span class="str">'Authorization: Basic '</span>.base64_encode(<span class="var">$this</span>->secret_key.<span class="str">':'</span>),
+      ],
+    ]);
+    <span class="var">$res</span> = json_decode(curl_exec(<span class="var">$ch</span>), <span class="kw">true</span>);
+    curl_close(<span class="var">$ch</span>);
+    <span class="kw">return</span> <span class="var">$res</span>;
+  }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ===== WEBHOOK ===== -->
+<div class="section" id="webhook">
+  <div class="sec-top">
+    <span class="sec-n">9.8</span>
+    <h2>🔔 Webhook Handler — Update Status Otomatis</h2>
+    <span class="badge">application/controllers/Webhook.php</span>
+  </div>
+  <div class="sec-body">
+    <div class="info-box warn">
+      <span class="icon">⚠️</span>
+      <div>Webhook adalah endpoint yang dipanggil oleh gateway saat status pembayaran berubah. <strong>Wajib verifikasi signature</strong> dari setiap request untuk memastikan data asli dari gateway, bukan permintaan palsu.</div>
+    </div>
+
+    <div class="file-block" style="margin-top:.8rem">
+      <div class="file-lbl php">application/controllers/Webhook.php <span class="b-g">BARU</span></div>
+<pre><span class="cm">// Webhook TIDAK extends MY_Controller (tidak butuh login session)
+// Tambahkan ke routes: $route['webhook/(:any)'] = 'Webhook/$1';</span>
+<span class="kw">class</span> <span class="cls">Webhook</span> <span class="kw">extends</span> CI_Controller {
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="kw">parent</span>::__construct();
+    <span class="var">$this</span>->load->model(<span class="str">'Invoice_model'</span>);
+    <span class="var">$this</span>->load->library([<span class="str">'Notification_service'</span>], [], <span class="str">'notif'</span>);
+    require_once APPPATH.<span class="str">'../vendor/autoload.php'</span>;
+  }
+
+  <span class="cm">/* ══════════════════════════════
+     WEBHOOK MIDTRANS
+     ══════════════════════════════ */</span>
+  <span class="kw">public function</span> <span class="fn">midtrans</span>() {
+    <span class="var">$body</span>        = file_get_contents(<span class="str">'php://input'</span>);
+    <span class="var">$data</span>        = json_decode(<span class="var">$body</span>, <span class="kw">true</span>);
+    <span class="var">$server_key</span>  = getenv(<span class="str">'MIDTRANS_SERVER_KEY'</span>);
+
+    <span class="cm">// ── Verifikasi signature Midtrans ──────────────────</span>
+    <span class="var">$sig_check</span> = hash(<span class="str">'sha512'</span>,
+      <span class="var">$data</span>[<span class="str">'order_id'</span>] .
+      <span class="var">$data</span>[<span class="str">'status_code'</span>] .
+      <span class="var">$data</span>[<span class="str">'gross_amount'</span>] .
+      <span class="var">$server_key</span>
+    );
+    <span class="kw">if</span> (<span class="var">$sig_check</span> !== <span class="var">$data</span>[<span class="str">'signature_key'</span>]) {
+      http_response_code(<span class="num">401</span>);
+      log_message(<span class="str">'error'</span>, <span class="str">'Midtrans webhook: invalid signature'</span>);
+      <span class="kw">return</span>;
+    }
+
+    <span class="cm">// ── Cari payment & invoice berdasarkan order_id ────</span>
+    <span class="var">$payment</span> = <span class="var">$this</span>->db->where(<span class="str">'external_id'</span>, <span class="var">$data</span>[<span class="str">'order_id'</span>])->get(<span class="str">'payments'</span>)->row();
+    <span class="kw">if</span> (!<span class="var">$payment</span>) { http_response_code(<span class="num">404</span>); <span class="kw">return</span>; }
+
+    <span class="cm">// ── Update status berdasarkan transaction_status ───</span>
+    <span class="var">$status_map</span> = [
+      <span class="str">'settlement'</span> => <span class="str">'paid'</span>,
+      <span class="str">'capture'</span>    => <span class="str">'paid'</span>,
+      <span class="str">'pending'</span>    => <span class="str">'pending'</span>,
+      <span class="str">'deny'</span>       => <span class="str">'failed'</span>,
+      <span class="str">'cancel'</span>     => <span class="str">'failed'</span>,
+      <span class="str">'expire'</span>     => <span class="str">'expired'</span>,
+    ];
+    <span class="var">$new_status</span> = <span class="var">$status_map</span>[<span class="var">$data</span>[<span class="str">'transaction_status'</span>]] ?? <span class="str">'pending'</span>;
+
+    <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$payment</span>->id)->update(<span class="str">'payments'</span>, [
+      <span class="str">'status'</span>           => <span class="var">$new_status</span>,
+      <span class="str">'method'</span>           => <span class="var">$data</span>[<span class="str">'payment_type'</span>] ?? <span class="str">''</span>,
+      <span class="str">'gateway_response'</span> => json_encode(<span class="var">$data</span>),
+      <span class="str">'paid_at'</span>          => <span class="var">$new_status</span> === <span class="str">'paid'</span> ? date(<span class="str">'Y-m-d H:i:s'</span>) : <span class="kw">null</span>,
+    ]);
+
+    <span class="cm">// ── Jika paid: update invoice dan kirim notifikasi ─</span>
+    <span class="kw">if</span> (<span class="var">$new_status</span> === <span class="str">'paid'</span> && <span class="var">$payment</span>->status !== <span class="str">'paid'</span>) {
+      <span class="var">$this</span>->Invoice_model->update(<span class="var">$payment</span>->invoice_id, [
+        <span class="str">'status'</span>  => <span class="str">'paid'</span>,
+        <span class="str">'paid_at'</span> => date(<span class="str">'Y-m-d H:i:s'</span>),
+      ]);
+      <span class="var">$invoice</span> = <span class="var">$this</span>->Invoice_model->find(<span class="var">$payment</span>->invoice_id);
+      <span class="var">$this</span>->notif->trigger(<span class="str">'payment_received'</span>, [<span class="str">'invoice'</span>=><span class="var">$invoice</span>, <span class="str">'payment'</span>=><span class="var">$data</span>]);
+    }
+
+    http_response_code(<span class="num">200</span>);
+    echo <span class="str">'OK'</span>;
+  }
+
+  <span class="cm">/* ══════════════════════════════
+     WEBHOOK XENDIT
+     ══════════════════════════════ */</span>
+  <span class="kw">public function</span> <span class="fn">xendit</span>() {
+    <span class="cm">// Verifikasi token dari header</span>
+    <span class="var">$token</span> = <span class="var">$this</span>->input->get_request_header(<span class="str">'x-callback-token'</span>);
+    <span class="kw">if</span> (<span class="var">$token</span> !== getenv(<span class="str">'XENDIT_WEBHOOK_TOKEN'</span>)) {
+      http_response_code(<span class="num">403</span>); <span class="kw">return</span>;
+    }
+
+    <span class="var">$data</span>    = json_decode(file_get_contents(<span class="str">'php://input'</span>), <span class="kw">true</span>);
+    <span class="var">$ext_id</span>  = <span class="var">$data</span>[<span class="str">'external_id'</span>] ?? <span class="str">''</span>;
+    <span class="var">$status</span>  = strtolower(<span class="var">$data</span>[<span class="str">'status'</span>] ?? <span class="str">''</span>);
+    <span class="var">$payment</span> = <span class="var">$this</span>->db->where(<span class="str">'external_id'</span>, <span class="var">$ext_id</span>)->get(<span class="str">'payments'</span>)->row();
+
+    <span class="kw">if</span> (<span class="var">$payment</span> && <span class="var">$status</span> === <span class="str">'paid'</span>) {
+      <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$payment</span>->id)->update(<span class="str">'payments'</span>, [
+        <span class="str">'status'</span>  => <span class="str">'paid'</span>,
+        <span class="str">'paid_at'</span> => date(<span class="str">'Y-m-d H:i:s'</span>),
+        <span class="str">'gateway_response'</span> => json_encode(<span class="var">$data</span>),
+      ]);
+      <span class="var">$this</span>->Invoice_model->update(<span class="var">$payment</span>->invoice_id, [<span class="str">'status'</span>=><span class="str">'paid'</span>, <span class="str">'paid_at'</span>=>date(<span class="str">'Y-m-d H:i:s'</span>)]);
+    }
+    http_response_code(<span class="num">200</span>); echo <span class="str">'OK'</span>;
+  }
+}</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl php">Daftarkan URL webhook di config/routes.php + Notification_service</div>
+<pre><span class="cm">// routes.php — webhook endpoint tidak butuh CSRF, tambahkan pengecualian</span>
+<span class="var">$route</span>[<span class="str">'webhook/midtrans'</span>][<span class="str">'POST'</span>] = <span class="str">'Webhook/midtrans'</span>;
+<span class="var">$route</span>[<span class="str">'webhook/xendit'</span>][<span class="str">'POST'</span>]   = <span class="str">'Webhook/xendit'</span>;
+
+<span class="cm">// config/config.php — kecualikan webhook dari CSRF protection</span>
+<span class="var">$config</span>[<span class="str">'csrf_exclude_uris'</span>] = [<span class="str">'webhook/midtrans'</span>, <span class="str">'webhook/xendit'</span>];
+
+<span class="cm">// Tambahkan event 'payment_received' ke Notification_service.php (Phase 6)</span>
+<span class="kw">case</span> <span class="str">'payment_received'</span>:
+  <span class="var">$invoice</span> = <span class="var">$d</span>[<span class="str">'invoice'</span>];
+  <span class="cm">// WA ke customer</span>
+  <span class="kw">if</span> (!<span class="kw">empty</span>(<span class="var">$invoice</span>->customer_phone))
+    <span class="var">$this</span>->CI->whatsapp->send(<span class="var">$invoice</span>->customer_phone,
+      <span class="str">"✅ *Pembayaran Diterima!*\n\nInvoice: "</span>.<span class="var">$invoice</span>->nomor_invoice.<span class="str">"\n"</span>.
+      <span class="str">"Total: Rp "</span>.number_format(<span class="var">$invoice</span>->total,<span class="num">0</span>,<span class="str">','</span>,<span class="str">'.'</span>).<span class="str">"\n\nTerima kasih! 🙏"</span>
+    );
+  <span class="cm">// Telegram ke admin</span>
+  <span class="var">$this</span>->CI->telegram->send(
+    <span class="str">"💰 &lt;b&gt;PEMBAYARAN DITERIMA&lt;/b&gt;\nInvoice: &lt;code&gt;"</span>.<span class="var">$invoice</span>->nomor_invoice.<span class="str">"&lt;/code&gt;\n"</span>.
+    <span class="str">"Jumlah: &lt;b&gt;Rp "</span>.number_format(<span class="var">$invoice</span>->total,<span class="num">0</span>,<span class="str">','</span>,<span class="str">'.'</span>).<span class="str">"&lt;/b&gt;"</span>
+  );
+  <span class="kw">break</span>;</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ 9C: DOKUMEN ════════ -->
+<div class="sub-phase sp-c" id="dokumen">
+  <span class="sp-badge">9C</span>
+  <div>
+    <h2>📁 Document Management</h2>
+    <span class="sp-desc">Upload per record · Preview · Shared link · Akses kontrol</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-top">
+    <span class="sec-n">9.9</span>
+    <h2>📁 Document_model + Controller</h2>
+    <span class="badge">application/models/ + controllers/</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl php">application/models/Document_model.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">Document_model</span> <span class="kw">extends</span> CI_Model {
+
+  <span class="cm">/** Ambil semua dokumen terkait satu record */</span>
+  <span class="kw">public function</span> <span class="fn">get_by_ref</span>(<span class="var">$ref_type</span>, <span class="var">$ref_id</span>) {
+    <span class="kw">return</span> <span class="var">$this</span>->db
+      ->where([<span class="str">'ref_type'</span>=><span class="var">$ref_type</span>, <span class="str">'ref_id'</span>=><span class="var">$ref_id</span>])
+      ->order_by(<span class="str">'id'</span>, <span class="str">'DESC'</span>)
+      ->get(<span class="str">'documents'</span>)->result();
+  }
+
+  <span class="cm">/** Upload file dan simpan ke DB */</span>
+  <span class="kw">public function</span> <span class="fn">upload</span>(<span class="var">$ref_type</span>, <span class="var">$ref_id</span>, <span class="var">$input_name</span>, <span class="var">$data</span> = []) {
+    <span class="var">$CI</span> =& get_instance();
+
+    <span class="var">$subdir</span>   = <span class="str">'documents/'</span>.<span class="var">$ref_type</span>.<span class="str">'/'</span>;
+    <span class="var">$fulldir</span>  = FCPATH.<span class="str">'uploads/'</span>.<span class="var">$subdir</span>;
+    <span class="kw">if</span> (!file_exists(<span class="var">$fulldir</span>)) mkdir(<span class="var">$fulldir</span>, <span class="num">0755</span>, <span class="kw">true</span>);
+
+    <span class="var">$CI</span>->load->library(<span class="str">'upload'</span>, [
+      <span class="str">'upload_path'</span>   => <span class="var">$fulldir</span>,
+      <span class="str">'allowed_types'</span> => <span class="str">'pdf|doc|docx|xls|xlsx|jpg|jpeg|png|zip|rar'</span>,
+      <span class="str">'max_size'</span>      => <span class="num">20480</span>,  <span class="cm">// 20MB</span>
+      <span class="str">'encrypt_name'</span>  => <span class="kw">true</span>,
+    ]);
+
+    <span class="kw">if</span> (!<span class="var">$CI</span>->upload->do_upload(<span class="var">$input_name</span>)) {
+      <span class="kw">return</span> [<span class="str">'status'</span>=><span class="kw">false</span>, <span class="str">'error'</span>=><span class="var">$CI</span>->upload->display_errors()];
+    }
+
+    <span class="var">$info</span> = <span class="var">$CI</span>->upload->data();
+    <span class="var">$this</span>->db->insert(<span class="str">'documents'</span>, array_merge([
+      <span class="str">'ref_type'</span>      => <span class="var">$ref_type</span>,
+      <span class="str">'ref_id'</span>        => <span class="var">$ref_id</span>,
+      <span class="str">'filename'</span>      => <span class="var">$subdir</span>.<span class="var">$info</span>[<span class="str">'file_name'</span>],
+      <span class="str">'original_name'</span> => <span class="var">$info</span>[<span class="str">'orig_name'</span>],
+      <span class="str">'mime_type'</span>     => <span class="var">$info</span>[<span class="str">'file_type'</span>],
+      <span class="str">'file_size'</span>     => <span class="var">$info</span>[<span class="str">'file_size'</span>] * <span class="num">1024</span>,
+      <span class="str">'uploaded_by'</span>   => <span class="var">$CI</span>->session->userdata(<span class="str">'user'</span>)[<span class="str">'id'</span>] ?? <span class="kw">null</span>,
+    ], <span class="var">$data</span>));
+
+    <span class="kw">return</span> [<span class="str">'status'</span>=><span class="kw">true</span>, <span class="str">'id'</span>=><span class="var">$this</span>->db->insert_id()];
+  }
+
+  <span class="cm">/** Generate shared link (public link dengan token) */</span>
+  <span class="kw">public function</span> <span class="fn">generate_share_link</span>(<span class="var">$doc_id</span>) {
+    <span class="var">$token</span> = bin2hex(random_bytes(<span class="num">16</span>));
+    <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$doc_id</span>)->update(<span class="str">'documents'</span>, [
+      <span class="str">'is_public'</span>   => <span class="num">1</span>,
+      <span class="str">'share_token'</span> => <span class="var">$token</span>,
+    ]);
+    <span class="kw">return</span> site_url(<span class="str">'documents/shared/'</span>.<span class="var">$token</span>);
+  }
+}</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl php">application/controllers/Documents.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">Documents</span> <span class="kw">extends</span> MY_Controller {
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="kw">parent</span>::__construct();
+    <span class="var">$this</span>->load->model(<span class="str">'Document_model'</span>);
+  }
+
+  <span class="cm">/** AJAX: upload dokumen terlampir ke record tertentu */</span>
+  <span class="kw">public function</span> <span class="fn">upload</span>() {
+    <span class="var">$ref_type</span> = <span class="var">$this</span>->input->post(<span class="str">'ref_type'</span>);
+    <span class="var">$ref_id</span>   = (int)<span class="var">$this</span>->input->post(<span class="str">'ref_id'</span>);
+    <span class="var">$result</span>   = <span class="var">$this</span>->Document_model->upload(<span class="var">$ref_type</span>, <span class="var">$ref_id</span>, <span class="str">'file'</span>, [
+      <span class="str">'category'</span>    => <span class="var">$this</span>->input->post(<span class="str">'category'</span>),
+      <span class="str">'description'</span> => <span class="var">$this</span>->input->post(<span class="str">'description'</span>, <span class="kw">TRUE</span>),
+    ]);
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>(<span class="var">$result</span>);
+  }
+
+  <span class="cm">/** Download file (cek akses dulu) */</span>
+  <span class="kw">public function</span> <span class="fn">download</span>(<span class="var">$id</span>) {
+    <span class="var">$doc</span> = <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$id</span>)->get(<span class="str">'documents'</span>)->row();
+    <span class="kw">if</span> (!<span class="var">$doc</span>) show_404();
+    <span class="var">$path</span> = FCPATH.<span class="str">'uploads/'</span>.<span class="var">$doc</span>->filename;
+    <span class="kw">if</span> (!file_exists(<span class="var">$path</span>)) show_404();
+
+    header(<span class="str">'Content-Type: '</span>.<span class="var">$doc</span>->mime_type);
+    header(<span class="str">'Content-Disposition: attachment; filename="'</span>.<span class="var">$doc</span>->original_name.<span class="str">'"'</span>);
+    header(<span class="str">'Content-Length: '</span>.<span class="var">$doc</span>->file_size);
+    readfile(<span class="var">$path</span>); exit;
+  }
+
+  <span class="cm">/** Akses dokumen via shared link (tanpa login) */</span>
+  <span class="kw">public function</span> <span class="fn">shared</span>(<span class="var">$token</span>) {
+    <span class="var">$doc</span> = <span class="var">$this</span>->db->where([<span class="str">'share_token'</span>=><span class="var">$token</span>, <span class="str">'is_public'</span>=><span class="num">1</span>])->get(<span class="str">'documents'</span>)->row();
+    <span class="kw">if</span> (!<span class="var">$doc</span>) { echo <span class="str">'Link tidak valid atau sudah kadaluarsa.'</span>; <span class="kw">return</span>; }
+    <span class="var">$path</span> = FCPATH.<span class="str">'uploads/'</span>.<span class="var">$doc</span>->filename;
+    header(<span class="str">'Content-Type: '</span>.<span class="var">$doc</span>->mime_type);
+    header(<span class="str">'Content-Disposition: inline; filename="'</span>.<span class="var">$doc</span>->original_name.<span class="str">'"'</span>);
+    readfile(<span class="var">$path</span>); exit;
+  }
+
+  <span class="cm">/** AJAX: generate shared link */</span>
+  <span class="kw">public function</span> <span class="fn">share</span>(<span class="var">$id</span>) {
+    <span class="var">$url</span> = <span class="var">$this</span>->Document_model->generate_share_link(<span class="var">$id</span>);
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([<span class="str">'status'</span>=><span class="kw">true</span>, <span class="str">'url'</span>=><span class="var">$url</span>]);
+  }
+
+  <span class="cm">/** AJAX: hapus dokumen */</span>
+  <span class="kw">public function</span> <span class="fn">delete</span>(<span class="var">$id</span>) {
+    <span class="var">$doc</span> = <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$id</span>)->get(<span class="str">'documents'</span>)->row();
+    <span class="kw">if</span> (!<span class="var">$doc</span>) <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([<span class="str">'status'</span>=><span class="kw">false</span>]);
+    <span class="var">$path</span> = FCPATH.<span class="str">'uploads/'</span>.<span class="var">$doc</span>->filename;
+    <span class="kw">if</span> (file_exists(<span class="var">$path</span>)) unlink(<span class="var">$path</span>);
+    <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$id</span>)->delete(<span class="str">'documents'</span>);
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([<span class="str">'status'</span>=><span class="kw">true</span>]);
+  }
+}</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl html">Widget dokumen — embed di view invoice, produk, dll</div>
+<pre><span class="tag">&lt;!-- Tambahkan di view manapun yang perlu lampiran dokumen --&gt;
+&lt;div class="card mt-3"&gt;
+  &lt;div class="card-header d-flex justify-content-between"&gt;
+    &lt;h5 class="mb-0"&gt;&lt;i class="fas fa-paperclip mr-2"&gt;&lt;/i&gt;Dokumen Terlampir&lt;/h5&gt;
+    &lt;button class="btn btn-sm btn-outline-primary" data-toggle="modal"
+            data-target="#modalUploadDoc"&gt;
+      &lt;i class="fas fa-upload"&gt;&lt;/i&gt; Upload
+    &lt;/button&gt;
+  &lt;/div&gt;
+  &lt;div class="card-body p-0"&gt;
+    &lt;table class="table table-sm mb-0"&gt;
+      &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Nama File&lt;/th&gt;&lt;th&gt;Kategori&lt;/th&gt;&lt;th&gt;Ukuran&lt;/th&gt;&lt;th&gt;Aksi&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+      &lt;tbody&gt;</span>
+      <span class="cm">&lt;?php foreach ($documents as $doc): ?&gt;</span>
+      <span class="tag">  &lt;tr&gt;
+          &lt;td&gt;
+            &lt;i class="fas fa-file-pdf text-danger mr-1"&gt;&lt;/i&gt;
+            </span><span class="cm">&lt;?= $doc-&gt;original_name ?&gt;</span>
+          <span class="tag">&lt;/td&gt;
+          &lt;td&gt;&lt;span class="badge badge-secondary"&gt;</span><span class="cm">&lt;?= $doc-&gt;category ?&gt;</span><span class="tag">&lt;/span&gt;&lt;/td&gt;
+          &lt;td&gt;&lt;small&gt;</span><span class="cm">&lt;?= round($doc->file_size/1024,1) ?&gt;</span><span class="tag"> KB&lt;/small&gt;&lt;/td&gt;
+          &lt;td&gt;
+            &lt;a href="</span><span class="cm">&lt;?= site_url('documents/download/'.$doc->id) ?&gt;</span><span class="tag">"
+               class="btn btn-xs btn-outline-info"&gt;
+              &lt;i class="fas fa-download"&gt;&lt;/i&gt;
+            &lt;/a&gt;
+            &lt;button class="btn btn-xs btn-outline-warning btn-share-doc"
+                    data-id="</span><span class="cm">&lt;?= $doc-&gt;id ?&gt;</span><span class="tag">"&gt;
+              &lt;i class="fas fa-share"&gt;&lt;/i&gt;
+            &lt;/button&gt;
+            &lt;button class="btn btn-xs btn-outline-danger btn-del-doc"
+                    data-id="</span><span class="cm">&lt;?= $doc-&gt;id ?&gt;</span><span class="tag">"&gt;
+              &lt;i class="fas fa-trash"&gt;&lt;/i&gt;
+            &lt;/button&gt;
+          &lt;/td&gt;
+        &lt;/tr&gt;</span>
+      <span class="cm">&lt;?php endforeach; ?&gt;</span>
+      <span class="tag">&lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- Modal Upload Dokumen --&gt;
+&lt;div class="modal fade" id="modalUploadDoc"&gt;
+  &lt;div class="modal-dialog"&gt;&lt;div class="modal-content"&gt;
+    &lt;div class="modal-header"&gt;
+      &lt;h5 class="modal-title"&gt;&lt;i class="fas fa-upload mr-2"&gt;&lt;/i&gt;Upload Dokumen&lt;/h5&gt;
+      &lt;button type="button" class="close" data-dismiss="modal"&gt;&amp;times;&lt;/button&gt;
+    &lt;/div&gt;
+    &lt;form id="formUploadDoc" enctype="multipart/form-data"&gt;
+      &lt;input type="hidden" name="ref_type" value="invoice"&gt;
+      &lt;input type="hidden" name="ref_id"   value="</span><span class="cm">&lt;?= $invoice-&gt;id ?&gt;</span><span class="tag">"&gt;
+      &lt;div class="modal-body"&gt;
+        &lt;div class="form-group"&gt;
+          &lt;label&gt;File&lt;/label&gt;
+          &lt;input type="file" name="file" class="form-control-file" required&gt;
+          &lt;small class="text-muted"&gt;PDF, Word, Excel, Gambar, ZIP — maks 20MB&lt;/small&gt;
+        &lt;/div&gt;
+        &lt;div class="form-group"&gt;
+          &lt;label&gt;Kategori&lt;/label&gt;
+          &lt;select name="category" class="form-control"&gt;
+            &lt;option value="invoice"&gt;Invoice&lt;/option&gt;
+            &lt;option value="kontrak"&gt;Kontrak&lt;/option&gt;
+            &lt;option value="bukti_bayar"&gt;Bukti Bayar&lt;/option&gt;
+            &lt;option value="lainnya"&gt;Lainnya&lt;/option&gt;
+          &lt;/select&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class="modal-footer"&gt;
+        &lt;button type="submit" class="btn btn-primary"&gt;Upload&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/form&gt;
+  &lt;/div&gt;&lt;/div&gt;
+&lt;/div&gt;</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKLIST -->
+<div class="section" id="checklist">
+  <div class="sec-top">
+    <span class="sec-n">✅</span>
+    <h2>Checklist Phase 9</h2>
+    <span class="badge">20 item</span>
+  </div>
+  <div class="sec-body">
+    <table class="tbl">
+      <tr><th>#</th><th>Task</th></tr>
+      <tr><td>01</td><td>SQL: tabel invoices, payments, documents berhasil dibuat</td></tr>
+      <tr><td>02</td><td><code>Invoice_model::generate_nomor()</code> return format INV/2025/03/0001 yang increment otomatis</td></tr>
+      <tr><td>03</td><td>Buat invoice dari penjualan → nomor unik, qr_token tersimpan di DB</td></tr>
+      <tr><td>04</td><td>Download invoice → PDF A4 ter-generate dengan tabel item, total, QR Code</td></tr>
+      <tr><td>05</td><td>QR Code di PDF saat di-scan membuka halaman verify yang menampilkan status invoice</td></tr>
+      <tr><td>06</td><td>Kirim invoice: email masuk ke inbox customer dengan PDF terlampir</td></tr>
+      <tr><td>07</td><td>Kirim invoice: WA customer menerima pesan dengan link bayar + link verify</td></tr>
+      <tr><td>08</td><td><code>composer require midtrans/midtrans-php xendit/xendit-php</code> berhasil</td></tr>
+      <tr><td>09</td><td>Midtrans: klik Bayar → Snap popup muncul dengan pilihan metode pembayaran</td></tr>
+      <tr><td>10</td><td>Midtrans sandbox: bayar dengan test card → status berubah ke paid</td></tr>
+      <tr><td>11</td><td>Xendit: invoice URL ter-generate, bisa dibuka di browser</td></tr>
+      <tr><td>12</td><td>Webhook Midtrans: test via Midtrans dashboard → status invoice ter-update otomatis</td></tr>
+      <tr><td>13</td><td>Webhook Xendit: signature x-callback-token terverifikasi, request palsu ditolak 403</td></tr>
+      <tr><td>14</td><td>Setelah pembayaran sukses: notif WA ke customer + Telegram ke admin terkirim</td></tr>
+      <tr><td>15</td><td>CSRF dikecualikan untuk route webhook/midtrans dan webhook/xendit</td></tr>
+      <tr><td>16</td><td>Document upload: file tersimpan di <code>uploads/documents/invoice/</code>, data masuk DB</td></tr>
+      <tr><td>17</td><td>Download dokumen: file ter-download dengan nama asli</td></tr>
+      <tr><td>18</td><td>Generate shared link: URL dengan token bisa dibuka tanpa login</td></tr>
+      <tr><td>19</td><td>Hapus dokumen: file terhapus dari storage dan record dari DB</td></tr>
+      <tr><td>20</td><td>Widget dokumen tampil di halaman invoice dengan semua aksi (download, share, hapus)</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="done-banner">
+  <div style="font-size:2.5rem;margin-bottom:.75rem">💰</div>
+  <h3>Phase 9 Selesai!</h3>
+  <p>
+    ✅ Invoice PDF otomatis dengan nomor urut &amp; QR Code verifikasi<br>
+    ✅ Kirim invoice via Email (dengan lampiran PDF) &amp; WhatsApp<br>
+    ✅ Midtrans Snap: QRIS, Virtual Account, e-Wallet, Kartu Kredit<br>
+    ✅ Xendit Invoice: semua metode dalam 1 link pembayaran<br>
+    ✅ Webhook otomatis update status saat pembayaran berhasil<br>
+    ✅ Document Management: upload, download, shared link per record
+  </p>
+  <p style="margin-top:.5rem">Selanjutnya: <strong>Phase 10 — Manajemen Stok &amp; FIFO</strong></p>
+  <div class="next-btn">→ Phase 10: Stok · FIFO · Kartu Stok</div>
+</div>
+
+</div>
+</body>
+</html>

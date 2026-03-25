@@ -1,0 +1,1152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 3 — CRUD Lengkap CI3</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Outfit:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #080c10;
+  --surface: #0d1117;
+  --surface2: #161b22;
+  --border: #21262d;
+  --accent: #58a6ff;
+  --accent-dim: rgba(88,166,255,0.1);
+  --accent2: #3fb950;
+  --accent3: #f78166;
+  --accent4: #d2a8ff;
+  --accent5: #ffa657;
+  --text: #c9d1d9;
+  --muted: #484f58;
+  --code-bg: #040608;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { background:var(--bg); color:var(--text); font-family:'Outfit',sans-serif; line-height:1.65; }
+
+nav {
+  position:sticky; top:0; z-index:100;
+  background:rgba(8,12,16,0.95); backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--border);
+  padding:0.7rem 2rem;
+  display:flex; align-items:center; gap:1.2rem; overflow-x:auto;
+}
+nav .logo { font-family:'JetBrains Mono',monospace; font-size:0.7rem; font-weight:700; color:var(--accent); letter-spacing:2px; text-transform:uppercase; white-space:nowrap; border:1px solid rgba(88,166,255,0.3); padding:0.28rem 0.65rem; border-radius:3px; }
+nav a { font-family:'JetBrains Mono',monospace; font-size:0.67rem; color:var(--muted); text-decoration:none; white-space:nowrap; transition:color .2s; }
+nav a:hover { color:var(--accent); }
+
+.hero { padding:4.5rem 2rem 3rem; max-width:1000px; margin:0 auto; position:relative; overflow:hidden; }
+.hero::after { content:'03'; position:absolute; right:0; top:2rem; font-family:'Outfit',sans-serif; font-size:11rem; font-weight:900; color:rgba(88,166,255,0.04); line-height:1; pointer-events:none; user-select:none; }
+.phase-tag { display:inline-flex; align-items:center; gap:.5rem; font-family:'JetBrains Mono',monospace; font-size:.68rem; letter-spacing:2px; text-transform:uppercase; color:var(--accent); border:1px solid rgba(88,166,255,.3); background:var(--accent-dim); padding:.3rem .8rem; border-radius:2px; margin-bottom:1.2rem; }
+h1 { font-size:clamp(2rem,5vw,3rem); font-weight:900; line-height:1.1; margin-bottom:.8rem; }
+h1 em { font-style:normal; color:var(--accent); }
+.hero p { color:var(--muted); font-size:.95rem; max-width:560px; }
+
+.pb { display:flex; gap:.35rem; padding:0 2rem 2rem; max-width:1000px; margin:0 auto; }
+.pb-s { flex:1; height:4px; border-radius:2px; background:var(--border); }
+.pb-s.done { background:var(--accent2); }
+.pb-s.cur  { background:linear-gradient(90deg,var(--accent) 70%,var(--border)); }
+
+.container { max-width:1000px; margin:0 auto; padding:0 2rem 5rem; }
+
+/* TAB SYSTEM */
+.crud-tabs { display:flex; gap:0; margin-bottom:0; border-bottom:1px solid var(--border); }
+.crud-tab {
+  font-family:'JetBrains Mono',monospace; font-size:.72rem; font-weight:700;
+  letter-spacing:.5px; text-transform:uppercase; padding:.8rem 1.4rem;
+  color:var(--muted); cursor:pointer; border:1px solid transparent;
+  border-bottom:none; border-radius:6px 6px 0 0; margin-bottom:-1px;
+  background:transparent; transition:all .2s;
+}
+.crud-tab.active { color:var(--accent); background:var(--surface); border-color:var(--border); border-bottom-color:var(--surface); }
+.crud-tab:hover:not(.active) { color:var(--text); }
+
+.crud-panel { display:none; }
+.crud-panel.active { display:block; }
+
+.section { background:var(--surface); border:1px solid var(--border); border-radius:0 8px 8px 8px; margin-bottom:2rem; overflow:hidden; }
+.section-top { display:flex; align-items:center; gap:.8rem; padding:1rem 1.4rem; background:var(--surface2); border-bottom:1px solid var(--border); }
+.sec-n { font-family:'JetBrains Mono',monospace; font-size:.62rem; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(--accent); background:var(--accent-dim); border:1px solid rgba(88,166,255,.2); padding:.18rem .5rem; border-radius:3px; }
+.section-top h2 { font-size:.95rem; font-weight:700; flex:1; }
+.section-top .badge { font-family:'JetBrains Mono',monospace; font-size:.62rem; color:var(--muted); border:1px solid var(--border); padding:.18rem .45rem; border-radius:3px; }
+.section-body { padding:1.4rem; }
+
+.file-block { margin-bottom:1.6rem; }
+.file-block:last-child { margin-bottom:0; }
+.file-lbl { display:flex; align-items:center; gap:.5rem; font-family:'JetBrains Mono',monospace; font-size:.75rem; color:var(--accent5); margin-bottom:.4rem; }
+.file-lbl::before { content:'📄'; font-size:.82rem; }
+.file-lbl.php::before { content:'🐘'; }
+.file-lbl.js::before { content:'⚡'; }
+.file-lbl.sql::before { content:'🗄️'; }
+.file-lbl.html::before { content:'🌐'; }
+
+pre { background:var(--code-bg); border:1px solid var(--border); border-radius:7px; padding:1.1rem 1.3rem; font-family:'JetBrains Mono',monospace; font-size:.78rem; overflow-x:auto; line-height:1.85; }
+
+.kw  { color:#ff7b72; }
+.fn  { color:#79c0ff; }
+.str { color:#a5d6ff; }
+.cm  { color:#3d4450; font-style:italic; }
+.var { color:#ffa657; }
+.num { color:#79c0ff; }
+.cls { color:#e3b341; }
+.tag { color:#7ee787; }
+.atr { color:#79c0ff; }
+.val { color:#a5d6ff; }
+.hl  { display:block; background:rgba(88,166,255,.07); margin:0 -1.3rem; padding:0 1.3rem; border-left:2px solid var(--accent); }
+
+code { font-family:'JetBrains Mono',monospace; font-size:.8em; background:var(--surface2); border:1px solid var(--border); padding:.08rem .35rem; border-radius:3px; color:var(--accent); }
+
+.info-box { border-radius:6px; padding:.85rem 1rem; font-size:.85rem; margin:.8rem 0; display:flex; gap:.7rem; align-items:flex-start; }
+.info-box .icon { font-size:.95rem; flex-shrink:0; margin-top:1px; }
+.info-box.tip  { background:rgba(63,185,80,.06);  border:1px solid rgba(63,185,80,.2);  color:#6ee7b7; }
+.info-box.warn { background:rgba(247,129,102,.07); border:1px solid rgba(247,129,102,.25); color:#fca5a5; }
+.info-box.info { background:rgba(88,166,255,.07); border:1px solid rgba(88,166,255,.2);  color:#93bbfd; }
+
+.divider { border:none; border-top:1px solid var(--border); margin:1.2rem 0; }
+
+.b-blue   { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.62rem; padding:.12rem .4rem; border-radius:3px; background:rgba(88,166,255,.1); color:var(--accent); border:1px solid rgba(88,166,255,.25); margin-left:.4rem; }
+.b-green  { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.62rem; padding:.12rem .4rem; border-radius:3px; background:rgba(63,185,80,.1); color:var(--accent2); border:1px solid rgba(63,185,80,.25); margin-left:.4rem; }
+.b-orange { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:.62rem; padding:.12rem .4rem; border-radius:3px; background:rgba(255,166,87,.1); color:var(--accent5); border:1px solid rgba(255,166,87,.25); margin-left:.4rem; }
+
+.tbl { width:100%; border-collapse:collapse; font-size:.82rem; }
+.tbl th { font-family:'JetBrains Mono',monospace; font-size:.64rem; text-transform:uppercase; letter-spacing:1px; color:var(--muted); text-align:left; padding:.45rem .7rem; border-bottom:1px solid var(--border); }
+.tbl td { padding:.55rem .7rem; border-bottom:1px solid rgba(33,38,45,.8); vertical-align:top; }
+.tbl tr:last-child td { border-bottom:none; }
+.tbl td:first-child { font-family:'JetBrains Mono',monospace; font-size:.74rem; color:var(--accent5); }
+
+.done-banner { text-align:center; padding:2.5rem 2rem; border:1px solid rgba(88,166,255,.2); border-radius:10px; background:rgba(88,166,255,.04); margin-top:2rem; }
+.done-banner h3 { font-size:1.3rem; font-weight:800; color:var(--accent); margin-bottom:.4rem; }
+.done-banner p { color:var(--muted); font-size:.88rem; }
+.next-btn { display:inline-block; margin-top:1.3rem; font-family:'JetBrains Mono',monospace; font-size:.76rem; letter-spacing:1px; text-transform:uppercase; background:var(--accent); color:var(--bg); padding:.7rem 1.8rem; border-radius:4px; font-weight:700; }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">CI3 · Phase 3</span>
+  <a href="#sql">SQL</a>
+  <a href="#model">Model</a>
+  <a href="#crud1">CRUD Biasa</a>
+  <a href="#crud2">CRUD AJAX</a>
+  <a href="#crud3">Server-Side</a>
+  <a href="#crud4">REST API</a>
+</nav>
+
+<div class="hero">
+  <div class="phase-tag">▶ Phase 03 · Core Feature</div>
+  <h1>4 Jenis <em>CRUD</em><br>Modul Produk Lengkap</h1>
+  <p>Satu modul Produk diimplementasikan dengan 4 pendekatan berbeda: CRUD biasa, AJAX modal, DataTables server-side, dan REST API endpoint.</p>
+</div>
+
+<div class="pb">
+  <div class="pb-s done"></div>
+  <div class="pb-s done"></div>
+  <div class="pb-s cur"></div>
+  <div class="pb-s"></div>
+  <div class="pb-s"></div>
+  <div class="pb-s"></div>
+  <div class="pb-s"></div>
+</div>
+
+<div class="container">
+
+<!-- SQL -->
+<div class="section" id="sql">
+  <div class="section-top">
+    <span class="sec-n">3.1</span>
+    <h2>🗄️ SQL — Tabel Produk & Kategori</h2>
+    <span class="badge">MySQL</span>
+  </div>
+  <div class="section-body">
+    <div class="file-block">
+      <div class="file-lbl sql">Tambahkan ke db_myapp.sql</div>
+<pre><span class="cm">-- Tabel kategori</span>
+<span class="kw">CREATE TABLE</span> <span class="fn">kategori</span> (
+  <span class="var">id</span>         INT AUTO_INCREMENT PRIMARY KEY,
+  <span class="var">nama</span>       VARCHAR(100) NOT NULL,
+  <span class="var">slug</span>       VARCHAR(120) NOT NULL UNIQUE,
+  <span class="var">created_at</span> DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+<span class="cm">-- Tabel produk</span>
+<span class="kw">CREATE TABLE</span> <span class="fn">produk</span> (
+  <span class="var">id</span>           INT AUTO_INCREMENT PRIMARY KEY,
+  <span class="var">kode</span>         VARCHAR(30) NOT NULL UNIQUE,
+  <span class="var">nama</span>         VARCHAR(200) NOT NULL,
+  <span class="var">kategori_id</span>  INT,
+  <span class="var">harga_beli</span>   DECIMAL(12,2) DEFAULT 0,
+  <span class="var">harga_jual</span>   DECIMAL(12,2) DEFAULT 0,
+  <span class="var">stok</span>         INT DEFAULT 0,
+  <span class="var">satuan</span>       VARCHAR(20) DEFAULT 'pcs',
+  <span class="var">deskripsi</span>    TEXT,
+  <span class="var">foto</span>         VARCHAR(200) DEFAULT 'no-image.jpg',
+  <span class="var">is_active</span>    TINYINT(1) DEFAULT 1,
+  <span class="var">created_at</span>   DATETIME DEFAULT CURRENT_TIMESTAMP,
+  <span class="var">updated_at</span>   DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  <span class="var">deleted_at</span>   DATETIME DEFAULT NULL,
+  FOREIGN KEY (<span class="var">kategori_id</span>) REFERENCES <span class="fn">kategori</span>(id) ON DELETE SET NULL
+);
+
+<span class="cm">-- Data dummy kategori</span>
+<span class="kw">INSERT INTO</span> <span class="fn">kategori</span> (nama, slug) <span class="kw">VALUES</span>
+(<span class="str">'Elektronik'</span>, <span class="str">'elektronik'</span>),
+(<span class="str">'Makanan'</span>,    <span class="str">'makanan'</span>),
+(<span class="str">'Pakaian'</span>,    <span class="str">'pakaian'</span>),
+(<span class="str">'Lainnya'</span>,    <span class="str">'lainnya'</span>);
+
+<span class="cm">-- Data dummy produk</span>
+<span class="kw">INSERT INTO</span> <span class="fn">produk</span> (kode, nama, kategori_id, harga_beli, harga_jual, stok) <span class="kw">VALUES</span>
+(<span class="str">'PRD-001'</span>, <span class="str">'Laptop ASUS VivoBook'</span>, 1, 7500000, 9000000, 15),
+(<span class="str">'PRD-002'</span>, <span class="str">'Mouse Wireless Logitech'</span>, 1, 120000, 185000, 50),
+(<span class="str">'PRD-003'</span>, <span class="str">'Mie Goreng Indomie'</span>, 2, 3000, 4500, 200);</pre>
+    </div>
+  </div>
+</div>
+
+<!-- MODEL -->
+<div class="section" id="model">
+  <div class="section-top">
+    <span class="sec-n">3.2</span>
+    <h2>🗃️ Produk_model.php</h2>
+    <span class="badge">application/models/</span>
+  </div>
+  <div class="section-body">
+    <div class="file-block">
+      <div class="file-lbl php">application/models/Produk_model.php <span class="b-green">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">Produk_model</span> <span class="kw">extends</span> Base_model {
+
+  <span class="kw">protected</span> <span class="var">$table</span>   = <span class="str">'produk'</span>;
+  <span class="kw">protected</span> <span class="var">$primary</span> = <span class="str">'id'</span>;
+
+  <span class="cm">/** Ambil semua produk dengan JOIN kategori (tidak termasuk soft-deleted) */</span>
+  <span class="kw">public function</span> <span class="fn">get_all_with_kategori</span>(<span class="var">$where</span> = []) {
+    <span class="var">$this</span>->db
+      ->select(<span class="str">'p.*, k.nama AS nama_kategori'</span>)
+      ->from(<span class="str">'produk p'</span>)
+      ->join(<span class="str">'kategori k'</span>, <span class="str">'k.id = p.kategori_id'</span>, <span class="str">'left'</span>)
+      ->where(<span class="str">'p.deleted_at'</span>, <span class="kw">NULL</span>);
+    <span class="kw">if</span> (!<span class="kw">empty</span>(<span class="var">$where</span>)) <span class="var">$this</span>->db->where(<span class="var">$where</span>);
+    <span class="kw">return</span> <span class="var">$this</span>->db->get()->result();
+  }
+
+  <span class="cm">/** ════ SERVER-SIDE DATATABLES ════ */</span>
+
+  <span class="kw">public function</span> <span class="fn">count_all_dt</span>() {
+    <span class="kw">return</span> <span class="var">$this</span>->db->where(<span class="str">'deleted_at'</span>, <span class="kw">NULL</span>)->count_all_results(<span class="str">'produk'</span>);
+  }
+
+  <span class="kw">public function</span> <span class="fn">count_filtered_dt</span>(<span class="var">$search</span>, <span class="var">$filter</span> = []) {
+    <span class="var">$this</span>-><span class="fn">_apply_dt_filter</span>(<span class="var">$search</span>, <span class="var">$filter</span>);
+    <span class="kw">return</span> <span class="var">$this</span>->db->count_all_results(<span class="str">'produk p'</span>);
+  }
+
+  <span class="kw">public function</span> <span class="fn">get_dt</span>(<span class="var">$start</span>, <span class="var">$length</span>, <span class="var">$search</span>, <span class="var">$order_col</span>, <span class="var">$order_dir</span>, <span class="var">$filter</span> = []) {
+    <span class="var">$cols</span> = [<span class="str">'p.id'</span>, <span class="str">'p.kode'</span>, <span class="str">'p.nama'</span>, <span class="str">'k.nama'</span>, <span class="str">'p.harga_jual'</span>, <span class="str">'p.stok'</span>, <span class="str">'p.is_active'</span>];
+    <span class="var">$this</span>->db->select(<span class="str">'p.*, k.nama AS nama_kategori'</span>)
+              ->from(<span class="str">'produk p'</span>)
+              ->join(<span class="str">'kategori k'</span>, <span class="str">'k.id = p.kategori_id'</span>, <span class="str">'left'</span>);
+    <span class="var">$this</span>-><span class="fn">_apply_dt_filter</span>(<span class="var">$search</span>, <span class="var">$filter</span>);
+    <span class="kw">if</span> (isset(<span class="var">$cols</span>[<span class="var">$order_col</span>])) <span class="var">$this</span>->db->order_by(<span class="var">$cols</span>[<span class="var">$order_col</span>], <span class="var">$order_dir</span>);
+    <span class="kw">return</span> <span class="var">$this</span>->db->limit(<span class="var">$length</span>, <span class="var">$start</span>)->get()->result();
+  }
+
+  <span class="kw">private function</span> <span class="fn">_apply_dt_filter</span>(<span class="var">$search</span>, <span class="var">$filter</span>) {
+    <span class="var">$this</span>->db->where(<span class="str">'p.deleted_at'</span>, <span class="kw">NULL</span>);
+    <span class="kw">if</span> (!<span class="kw">empty</span>(<span class="var">$search</span>)) {
+      <span class="var">$this</span>->db->group_start()
+               ->like(<span class="str">'p.kode'</span>, <span class="var">$search</span>)
+               ->or_like(<span class="str">'p.nama'</span>, <span class="var">$search</span>)
+               ->or_like(<span class="str">'k.nama'</span>, <span class="var">$search</span>)
+               ->group_end();
+    }
+    <span class="cm">// Filter tambahan (kategori, status, tanggal)</span>
+    <span class="kw">if</span> (!<span class="kw">empty</span>(<span class="var">$filter</span>[<span class="str">'kategori_id'</span>]))  <span class="var">$this</span>->db->where(<span class="str">'p.kategori_id'</span>, <span class="var">$filter</span>[<span class="str">'kategori_id'</span>]);
+    <span class="kw">if</span> (isset(<span class="var">$filter</span>[<span class="str">'is_active'</span>]) && <span class="var">$filter</span>[<span class="str">'is_active'</span>] !== <span class="str">''</span>)
+      <span class="var">$this</span>->db->where(<span class="str">'p.is_active'</span>, <span class="var">$filter</span>[<span class="str">'is_active'</span>]);
+    <span class="kw">if</span> (!<span class="kw">empty</span>(<span class="var">$filter</span>[<span class="str">'tgl_dari'</span>]))
+      <span class="var">$this</span>->db->where(<span class="str">'DATE(p.created_at) >='</span>, <span class="var">$filter</span>[<span class="str">'tgl_dari'</span>]);
+    <span class="kw">if</span> (!<span class="kw">empty</span>(<span class="var">$filter</span>[<span class="str">'tgl_sampai'</span>]))
+      <span class="var">$this</span>->db->where(<span class="str">'DATE(p.created_at) <='</span>, <span class="var">$filter</span>[<span class="str">'tgl_sampai'</span>]);
+  }
+
+  <span class="cm">/** Generate kode produk otomatis: PRD-001 */</span>
+  <span class="kw">public function</span> <span class="fn">generate_kode</span>() {
+    <span class="var">$last</span> = <span class="var">$this</span>->db->order_by(<span class="str">'id'</span>, <span class="str">'DESC'</span>)->limit(<span class="num">1</span>)->get(<span class="str">'produk'</span>)->row();
+    <span class="var">$num</span>  = <span class="var">$last</span> ? ((int) substr(<span class="var">$last</span>->kode, <span class="num">4</span>) + <span class="num">1</span>) : <span class="num">1</span>;
+    <span class="kw">return</span> <span class="str">'PRD-'</span> . str_pad(<span class="var">$num</span>, <span class="num">3</span>, <span class="str">'0'</span>, STR_PAD_LEFT);
+  }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ========== TAB CRUD ========== -->
+<div id="crud1" style="margin-top:2rem">
+<div class="crud-tabs">
+  <button class="crud-tab active" onclick="switchTab('tab-biasa',this)">📄 CRUD Biasa</button>
+  <button class="crud-tab" onclick="switchTab('tab-ajax',this)">⚡ CRUD AJAX</button>
+  <button class="crud-tab" onclick="switchTab('tab-dt',this)">🖥️ Server-Side</button>
+  <button class="crud-tab" onclick="switchTab('tab-api',this)" id="crud4-tab">🔌 REST API</button>
+</div>
+
+<!-- ====== TAB 1: CRUD BIASA ====== -->
+<div id="tab-biasa" class="crud-panel active">
+
+<div class="section" style="border-radius:0 8px 8px 8px">
+  <div class="section-top">
+    <span class="sec-n">3.3</span>
+    <h2>📄 CRUD Biasa — Full Page Reload</h2>
+    <span class="badge">Controller + Views</span>
+  </div>
+  <div class="section-body">
+
+    <div class="info-box info">
+      <span class="icon">ℹ️</span>
+      <div>Pola: <strong>Form submit → Controller proses → redirect + flash message</strong>. Cocok untuk form kompleks dengan banyak field, upload file, atau validasi berlapis.</div>
+    </div>
+
+    <div class="file-block" style="margin-top:1rem">
+      <div class="file-lbl php">application/controllers/Produk.php (CRUD Biasa) <span class="b-green">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">Produk</span> <span class="kw">extends</span> MY_Controller {
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="kw">parent</span>::__construct();
+    <span class="var">$this</span>->load->model([<span class="str">'Produk_model'</span>, <span class="str">'Kategori_model'</span>]);
+  }
+
+  <span class="cm">/** INDEX — daftar produk */</span>
+  <span class="kw">public function</span> <span class="fn">index</span>() {
+    <span class="var">$this</span>-><span class="fn">render</span>(<span class="str">'produk/index'</span>, [
+      <span class="str">'page_title'</span>  => <span class="str">'Data Produk'</span>,
+      <span class="str">'breadcrumb'</span>  => <span class="str">'&lt;li class="breadcrumb-item active"&gt;Produk&lt;/li&gt;'</span>,
+      <span class="str">'extra_js'</span>    => <span class="str">'&lt;script src="'</span>.base_url(<span class="str">'assets/js/produk.js'</span>).<span class="str">'"&gt;&lt;/script&gt;'</span>,
+    ]);
+  }
+
+  <span class="cm">/** CREATE — tampilkan form tambah */</span>
+  <span class="kw">public function</span> <span class="fn">create</span>() {
+    <span class="var">$this</span>-><span class="fn">render</span>(<span class="str">'produk/form'</span>, [
+      <span class="str">'page_title'</span> => <span class="str">'Tambah Produk'</span>,
+      <span class="str">'breadcrumb'</span> => <span class="str">'&lt;li class="breadcrumb-item"&gt;&lt;a href="'</span>.site_url(<span class="str">'produk'</span>).<span class="str">'"&gt;Produk&lt;/a&gt;&lt;/li&gt;
+                        &lt;li class="breadcrumb-item active"&gt;Tambah&lt;/li&gt;'</span>,
+      <span class="str">'produk'</span>     => <span class="kw">null</span>,
+      <span class="str">'kode_auto'</span>  => <span class="var">$this</span>->Produk_model->generate_kode(),
+      <span class="str">'kategoris'</span>  => <span class="var">$this</span>->Kategori_model->get_all(),
+    ]);
+  }
+
+  <span class="cm">/** STORE — simpan data baru */</span>
+  <span class="kw">public function</span> <span class="fn">store</span>() {
+    <span class="var">$this</span>->form_validation->set_rules(<span class="str">'kode'</span>,  <span class="str">'Kode'</span>,  <span class="str">'required|trim|is_unique[produk.kode]'</span>);
+    <span class="var">$this</span>->form_validation->set_rules(<span class="str">'nama'</span>,  <span class="str">'Nama'</span>,  <span class="str">'required|trim|min_length[3]'</span>);
+    <span class="var">$this</span>->form_validation->set_rules(<span class="str">'stok'</span>,  <span class="str">'Stok'</span>,  <span class="str">'required|integer|greater_than_equal_to[0]'</span>);
+    <span class="var">$this</span>->form_validation->set_rules(<span class="str">'harga_jual'</span>, <span class="str">'Harga Jual'</span>, <span class="str">'required|decimal'</span>);
+
+    <span class="kw">if</span> (!<span class="var">$this</span>->form_validation->run()) {
+      <span class="var">$this</span>-><span class="fn">render</span>(<span class="str">'produk/form'</span>, [
+        <span class="str">'page_title'</span> => <span class="str">'Tambah Produk'</span>,
+        <span class="str">'produk'</span>    => <span class="kw">null</span>,
+        <span class="str">'kategoris'</span> => <span class="var">$this</span>->Kategori_model->get_all(),
+        <span class="str">'errors'</span>    => validation_errors(),
+      ]);
+      <span class="kw">return</span>;
+    }
+
+    <span class="cm">// Handle upload foto</span>
+    <span class="var">$foto</span> = <span class="str">'no-image.jpg'</span>;
+    <span class="kw">if</span> (!<span class="kw">empty</span>(<span class="var">$_FILES</span>[<span class="str">'foto'</span>][<span class="str">'name'</span>])) {
+      <span class="var">$config</span> = [
+        <span class="str">'upload_path'</span>   => <span class="str">'./uploads/produk/'</span>,
+        <span class="str">'allowed_types'</span> => <span class="str">'jpg|jpeg|png|webp'</span>,
+        <span class="str">'max_size'</span>      => <span class="num">2048</span>,
+        <span class="str">'file_name'</span>     => time() . <span class="str">'_'</span> . random_string(<span class="str">'alnum'</span>, <span class="num">8</span>),
+      ];
+      <span class="var">$this</span>->load->library(<span class="str">'upload'</span>, <span class="var">$config</span>);
+      <span class="kw">if</span> (<span class="var">$this</span>->upload->do_upload(<span class="str">'foto'</span>)) {
+        <span class="var">$foto</span> = <span class="var">$this</span>->upload->data(<span class="str">'file_name'</span>);
+      }
+    }
+
+    <span class="var">$this</span>->Produk_model->insert([
+      <span class="str">'kode'</span>        => <span class="var">$this</span>->input->post(<span class="str">'kode'</span>, <span class="kw">TRUE</span>),
+      <span class="str">'nama'</span>        => <span class="var">$this</span>->input->post(<span class="str">'nama'</span>, <span class="kw">TRUE</span>),
+      <span class="str">'kategori_id'</span> => <span class="var">$this</span>->input->post(<span class="str">'kategori_id'</span>, <span class="kw">TRUE</span>),
+      <span class="str">'harga_beli'</span>  => <span class="var">$this</span>->input->post(<span class="str">'harga_beli'</span>, <span class="kw">TRUE</span>),
+      <span class="str">'harga_jual'</span>  => <span class="var">$this</span>->input->post(<span class="str">'harga_jual'</span>, <span class="kw">TRUE</span>),
+      <span class="str">'stok'</span>        => <span class="var">$this</span>->input->post(<span class="str">'stok'</span>, <span class="kw">TRUE</span>),
+      <span class="str">'satuan'</span>      => <span class="var">$this</span>->input->post(<span class="str">'satuan'</span>, <span class="kw">TRUE</span>),
+      <span class="str">'deskripsi'</span>   => <span class="var">$this</span>->input->post(<span class="str">'deskripsi'</span>, <span class="kw">TRUE</span>),
+      <span class="str">'foto'</span>        => <span class="var">$foto</span>,
+    ]);
+
+    <span class="var">$this</span>-><span class="fn">flash</span>(<span class="str">'success'</span>, <span class="str">'Produk berhasil ditambahkan!'</span>);
+    redirect(<span class="str">'produk'</span>);
+  }
+
+  <span class="cm">/** EDIT — tampilkan form edit */</span>
+  <span class="kw">public function</span> <span class="fn">edit</span>(<span class="var">$id</span>) {
+    <span class="var">$produk</span> = <span class="var">$this</span>->Produk_model->find(<span class="var">$id</span>);
+    <span class="kw">if</span> (!<span class="var">$produk</span>) show_404();
+    <span class="var">$this</span>-><span class="fn">render</span>(<span class="str">'produk/form'</span>, [
+      <span class="str">'page_title'</span> => <span class="str">'Edit Produk'</span>,
+      <span class="str">'produk'</span>    => <span class="var">$produk</span>,
+      <span class="str">'kategoris'</span> => <span class="var">$this</span>->Kategori_model->get_all(),
+    ]);
+  }
+
+  <span class="cm">/** UPDATE — simpan perubahan */</span>
+  <span class="kw">public function</span> <span class="fn">update</span>(<span class="var">$id</span>) {
+    <span class="var">$this</span>->form_validation->set_rules(<span class="str">'nama'</span>, <span class="str">'Nama'</span>, <span class="str">'required|trim'</span>);
+    <span class="kw">if</span> (!<span class="var">$this</span>->form_validation->run()) {
+      <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">edit</span>(<span class="var">$id</span>); <span class="cm">// kembali ke form</span>
+    }
+    <span class="var">$data</span> = [
+      <span class="str">'nama'</span>        => <span class="var">$this</span>->input->post(<span class="str">'nama'</span>, <span class="kw">TRUE</span>),
+      <span class="str">'kategori_id'</span> => <span class="var">$this</span>->input->post(<span class="str">'kategori_id'</span>, <span class="kw">TRUE</span>),
+      <span class="str">'harga_beli'</span>  => <span class="var">$this</span>->input->post(<span class="str">'harga_beli'</span>, <span class="kw">TRUE</span>),
+      <span class="str">'harga_jual'</span>  => <span class="var">$this</span>->input->post(<span class="str">'harga_jual'</span>, <span class="kw">TRUE</span>),
+      <span class="str">'stok'</span>        => <span class="var">$this</span>->input->post(<span class="str">'stok'</span>, <span class="kw">TRUE</span>),
+      <span class="str">'satuan'</span>      => <span class="var">$this</span>->input->post(<span class="str">'satuan'</span>, <span class="kw">TRUE</span>),
+      <span class="str">'deskripsi'</span>   => <span class="var">$this</span>->input->post(<span class="str">'deskripsi'</span>, <span class="kw">TRUE</span>),
+    ];
+    <span class="cm">// Ganti foto jika ada upload baru</span>
+    <span class="kw">if</span> (!<span class="kw">empty</span>(<span class="var">$_FILES</span>[<span class="str">'foto'</span>][<span class="str">'name'</span>])) {
+      <span class="cm">// proses upload (sama seperti store)</span>
+      <span class="var">$data</span>[<span class="str">'foto'</span>] = <span class="str">'nama_file_baru.jpg'</span>;
+    }
+    <span class="var">$this</span>->Produk_model->update(<span class="var">$id</span>, <span class="var">$data</span>);
+    <span class="var">$this</span>-><span class="fn">flash</span>(<span class="str">'success'</span>, <span class="str">'Produk berhasil diupdate!'</span>);
+    redirect(<span class="str">'produk'</span>);
+  }
+
+  <span class="cm">/** DELETE — soft delete */</span>
+  <span class="kw">public function</span> <span class="fn">delete</span>(<span class="var">$id</span>) {
+    <span class="var">$this</span>->Produk_model->delete(<span class="var">$id</span>);
+    <span class="var">$this</span>-><span class="fn">flash</span>(<span class="str">'success'</span>, <span class="str">'Produk berhasil dihapus!'</span>);
+    redirect(<span class="str">'produk'</span>);
+  }
+}</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl html">application/views/produk/form.php <span class="b-green">BARU</span></div>
+<pre><span class="cm">&lt;!-- Form tambah/edit produk — sama untuk create & edit --&gt;</span>
+<span class="tag">&lt;div class="row"&gt;
+  &lt;div class="col-md-8"&gt;
+    &lt;div class="card card-primary"&gt;
+      &lt;div class="card-header"&gt;
+        &lt;h3 class="card-title"&gt;</span><span class="cm">&lt;?= isset($produk) && $produk ? 'Edit' : 'Tambah' ?&gt;</span><span class="tag"> Produk&lt;/h3&gt;
+      &lt;/div&gt;
+
+      &lt;form action="</span><span class="cm">&lt;?= site_url(isset($produk)&&$produk ? 'produk/update/'.$produk->id : 'produk/store') ?&gt;</span><span class="tag">"
+            method="POST" enctype="multipart/form-data"&gt;
+        </span><span class="cm">&lt;?= form_open('') ?&gt;</span><span class="tag"> &lt;!-- CSRF --&gt;
+
+        &lt;div class="card-body"&gt;
+
+          </span><span class="cm">&lt;?php if (isset($errors)): ?&gt;</span>
+          <span class="tag">  &lt;div class="alert alert-danger"&gt;</span><span class="cm">&lt;?= $errors ?&gt;</span><span class="tag">&lt;/div&gt;</span>
+          <span class="cm">&lt;?php endif; ?&gt;</span>
+
+          <span class="tag">&lt;div class="row"&gt;
+            &lt;div class="col-md-4"&gt;
+              &lt;div class="form-group"&gt;
+                &lt;label class="required"&gt;Kode Produk&lt;/label&gt;
+                &lt;input type="text" name="kode" class="form-control"
+                       value="</span><span class="cm">&lt;?= set_value('kode', $produk->kode ?? $kode_auto) ?&gt;</span><span class="tag">"
+                       </span><span class="cm">&lt;?= isset($produk) && $produk ? 'readonly' : '' ?&gt;</span><span class="tag"> required&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="col-md-8"&gt;
+              &lt;div class="form-group"&gt;
+                &lt;label class="required"&gt;Nama Produk&lt;/label&gt;
+                &lt;input type="text" name="nama" class="form-control"
+                       value="</span><span class="cm">&lt;?= set_value('nama', $produk->nama ?? '') ?&gt;</span><span class="tag">" required&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+
+          &lt;div class="row"&gt;
+            &lt;div class="col-md-6"&gt;
+              &lt;div class="form-group"&gt;
+                &lt;label&gt;Kategori&lt;/label&gt;
+                &lt;select name="kategori_id" class="form-control select2"&gt;
+                  &lt;option value=""&gt;-- Pilih Kategori --&lt;/option&gt;
+                  </span><span class="cm">&lt;?php foreach ($kategoris as $k): ?&gt;</span>
+                  <span class="tag">&lt;option value="</span><span class="cm">&lt;?= $k-&gt;id ?&gt;</span><span class="tag">"
+                    </span><span class="cm">&lt;?= set_select('kategori_id', $k->id, ($produk->kategori_id ?? '') == $k->id) ?&gt;</span><span class="tag">&gt;
+                    </span><span class="cm">&lt;?= $k-&gt;nama ?&gt;</span>
+                  <span class="tag">&lt;/option&gt;
+                  </span><span class="cm">&lt;?php endforeach; ?&gt;</span>
+                <span class="tag">&lt;/select&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="col-md-3"&gt;
+              &lt;div class="form-group"&gt;
+                &lt;label class="required"&gt;Stok&lt;/label&gt;
+                &lt;input type="number" name="stok" class="form-control" min="0"
+                       value="</span><span class="cm">&lt;?= set_value('stok', $produk->stok ?? 0) ?&gt;</span><span class="tag">"&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="col-md-3"&gt;
+              &lt;div class="form-group"&gt;
+                &lt;label&gt;Satuan&lt;/label&gt;
+                &lt;input type="text" name="satuan" class="form-control"
+                       value="</span><span class="cm">&lt;?= set_value('satuan', $produk->satuan ?? 'pcs') ?&gt;</span><span class="tag">"&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+
+          &lt;div class="row"&gt;
+            &lt;div class="col-md-6"&gt;
+              &lt;div class="form-group"&gt;
+                &lt;label class="required"&gt;Harga Beli&lt;/label&gt;
+                &lt;div class="input-group"&gt;
+                  &lt;div class="input-group-prepend"&gt;&lt;span class="input-group-text"&gt;Rp&lt;/span&gt;&lt;/div&gt;
+                  &lt;input type="number" name="harga_beli" class="form-control"
+                         value="</span><span class="cm">&lt;?= set_value('harga_beli', $produk->harga_beli ?? 0) ?&gt;</span><span class="tag">"&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="col-md-6"&gt;
+              &lt;div class="form-group"&gt;
+                &lt;label class="required"&gt;Harga Jual&lt;/label&gt;
+                &lt;div class="input-group"&gt;
+                  &lt;div class="input-group-prepend"&gt;&lt;span class="input-group-text"&gt;Rp&lt;/span&gt;&lt;/div&gt;
+                  &lt;input type="number" name="harga_jual" class="form-control"
+                         value="</span><span class="cm">&lt;?= set_value('harga_jual', $produk->harga_jual ?? 0) ?&gt;</span><span class="tag">"&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+
+          &lt;div class="form-group"&gt;
+            &lt;label&gt;Foto Produk&lt;/label&gt;
+            &lt;input type="file" name="foto" class="form-control-file" accept="image/*"&gt;
+          &lt;/div&gt;
+
+        &lt;/div&gt;
+        &lt;div class="card-footer"&gt;
+          &lt;button type="submit" class="btn btn-primary"&gt;
+            &lt;i class="fas fa-save"&gt;&lt;/i&gt; Simpan
+          &lt;/button&gt;
+          &lt;a href="</span><span class="cm">&lt;?= site_url('produk') ?&gt;</span><span class="tag">" class="btn btn-secondary ml-2"&gt;Batal&lt;/a&gt;
+        &lt;/div&gt;
+      &lt;/form&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</span></pre>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- ====== TAB 2: CRUD AJAX ====== -->
+<div id="tab-ajax" class="crud-panel">
+<div class="section" style="border-radius:0 8px 8px 8px">
+  <div class="section-top">
+    <span class="sec-n">3.4</span>
+    <h2>⚡ CRUD AJAX — Modal + JSON Response</h2>
+    <span class="badge">AJAX · No Reload</span>
+  </div>
+  <div class="section-body">
+
+    <div class="info-box tip">
+      <span class="icon">✅</span>
+      <div>Pola: <strong>Klik tombol → buka modal Bootstrap → submit form via $.ajax → response JSON → update tabel tanpa reload</strong>. UX paling smooth.</div>
+    </div>
+
+    <div class="file-block" style="margin-top:1rem">
+      <div class="file-lbl php">Tambahkan method AJAX ke Produk.php <span class="b-orange">TAMBAH</span></div>
+<pre><span class="cm">// ═══ METHOD AJAX — tambahkan di class Produk ═══
+
+/** AJAX GET: ambil data produk untuk isi form edit */</span>
+<span class="kw">public function</span> <span class="fn">get_ajax</span>(<span class="var">$id</span>) {
+  <span class="var">$produk</span> = <span class="var">$this</span>->Produk_model->find(<span class="var">$id</span>);
+  <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>(<span class="var">$produk</span> ?: [<span class="str">'status'</span> => <span class="kw">false</span>]);
+}
+
+<span class="cm">/** AJAX POST: simpan data (insert) */</span>
+<span class="kw">public function</span> <span class="fn">store_ajax</span>() {
+  <span class="var">$this</span>->form_validation->set_rules(<span class="str">'nama'</span>,       <span class="str">'Nama'</span>,       <span class="str">'required|trim|min_length[3]'</span>);
+  <span class="var">$this</span>->form_validation->set_rules(<span class="str">'harga_jual'</span>, <span class="str">'Harga Jual'</span>, <span class="str">'required|decimal'</span>);
+  <span class="var">$this</span>->form_validation->set_rules(<span class="str">'stok'</span>,        <span class="str">'Stok'</span>,       <span class="str">'required|integer'</span>);
+
+  <span class="kw">if</span> (!<span class="var">$this</span>->form_validation->run()) {
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([
+      <span class="str">'status'</span> => <span class="kw">false</span>,
+      <span class="str">'errors'</span> => validation_errors(<span class="str">'&lt;li&gt;'</span>, <span class="str">'&lt;/li&gt;'</span>),
+    ], <span class="num">422</span>);
+  }
+
+  <span class="var">$id</span> = <span class="var">$this</span>->Produk_model->insert([
+    <span class="str">'kode'</span>        => <span class="var">$this</span>->Produk_model->generate_kode(),
+    <span class="str">'nama'</span>        => <span class="var">$this</span>->input->post(<span class="str">'nama'</span>, <span class="kw">TRUE</span>),
+    <span class="str">'kategori_id'</span> => <span class="var">$this</span>->input->post(<span class="str">'kategori_id'</span>),
+    <span class="str">'harga_beli'</span>  => <span class="var">$this</span>->input->post(<span class="str">'harga_beli'</span>),
+    <span class="str">'harga_jual'</span>  => <span class="var">$this</span>->input->post(<span class="str">'harga_jual'</span>),
+    <span class="str">'stok'</span>        => <span class="var">$this</span>->input->post(<span class="str">'stok'</span>),
+    <span class="str">'satuan'</span>      => <span class="var">$this</span>->input->post(<span class="str">'satuan'</span>) ?: <span class="str">'pcs'</span>,
+  ]);
+
+  <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([
+    <span class="str">'status'</span> => <span class="kw">true</span>,
+    <span class="str">'msg'</span>    => <span class="str">'Produk berhasil ditambahkan!'</span>,
+    <span class="str">'id'</span>     => <span class="var">$id</span>,
+  ]);
+}
+
+<span class="cm">/** AJAX POST: update data */</span>
+<span class="kw">public function</span> <span class="fn">update_ajax</span>(<span class="var">$id</span>) {
+  <span class="var">$this</span>->form_validation->set_rules(<span class="str">'nama'</span>, <span class="str">'Nama'</span>, <span class="str">'required|trim'</span>);
+  <span class="kw">if</span> (!<span class="var">$this</span>->form_validation->run()) {
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([<span class="str">'status'</span>=><span class="kw">false</span>, <span class="str">'errors'</span>=>validation_errors()], <span class="num">422</span>);
+  }
+  <span class="var">$this</span>->Produk_model->update(<span class="var">$id</span>, [
+    <span class="str">'nama'</span>        => <span class="var">$this</span>->input->post(<span class="str">'nama'</span>, <span class="kw">TRUE</span>),
+    <span class="str">'kategori_id'</span> => <span class="var">$this</span>->input->post(<span class="str">'kategori_id'</span>),
+    <span class="str">'harga_beli'</span>  => <span class="var">$this</span>->input->post(<span class="str">'harga_beli'</span>),
+    <span class="str">'harga_jual'</span>  => <span class="var">$this</span>->input->post(<span class="str">'harga_jual'</span>),
+    <span class="str">'stok'</span>        => <span class="var">$this</span>->input->post(<span class="str">'stok'</span>),
+  ]);
+  <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([<span class="str">'status'</span>=><span class="kw">true</span>, <span class="str">'msg'</span>=><span class="str">'Produk berhasil diupdate!'</span>]);
+}
+
+<span class="cm">/** AJAX DELETE */</span>
+<span class="kw">public function</span> <span class="fn">delete_ajax</span>(<span class="var">$id</span>) {
+  <span class="var">$this</span>->Produk_model->delete(<span class="var">$id</span>);
+  <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([<span class="str">'status'</span>=><span class="kw">true</span>, <span class="str">'msg'</span>=><span class="str">'Produk berhasil dihapus!'</span>]);
+}</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl html">Modal di views/produk/index.php <span class="b-green">BARU</span></div>
+<pre><span class="cm">&lt;!-- Tabel --&gt;</span>
+<span class="tag">&lt;div class="card"&gt;
+  &lt;div class="card-header"&gt;
+    &lt;h3 class="card-title"&gt;&lt;i class="fas fa-box mr-2"&gt;&lt;/i&gt;Data Produk&lt;/h3&gt;
+    &lt;div class="card-tools"&gt;
+      &lt;button class="btn btn-primary btn-sm" id="btnTambah"&gt;
+        &lt;i class="fas fa-plus"&gt;&lt;/i&gt; Tambah
+      &lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="card-body"&gt;
+    &lt;table id="tblProduk" class="table table-bordered table-hover"&gt;
+      &lt;thead&gt;&lt;tr&gt;
+        &lt;th&gt;#&lt;/th&gt;&lt;th&gt;Kode&lt;/th&gt;&lt;th&gt;Nama&lt;/th&gt;&lt;th&gt;Kategori&lt;/th&gt;
+        &lt;th&gt;Harga Jual&lt;/th&gt;&lt;th&gt;Stok&lt;/th&gt;&lt;th&gt;Status&lt;/th&gt;&lt;th&gt;Aksi&lt;/th&gt;
+      &lt;/tr&gt;&lt;/thead&gt;
+    &lt;/table&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- ══ MODAL TAMBAH / EDIT ══ --&gt;
+&lt;div class="modal fade" id="modalProduk" tabindex="-1"&gt;
+  &lt;div class="modal-dialog modal-lg"&gt;
+    &lt;div class="modal-content"&gt;
+      &lt;div class="modal-header bg-primary text-white"&gt;
+        &lt;h5 class="modal-title" id="modalTitle"&gt;Tambah Produk&lt;/h5&gt;
+        &lt;button type="button" class="close text-white" data-dismiss="modal"&gt;&amp;times;&lt;/button&gt;
+      &lt;/div&gt;
+      &lt;form id="formProduk"&gt;
+        &lt;input type="hidden" id="produk_id" value=""&gt;
+        &lt;div class="modal-body"&gt;
+          &lt;div id="formErrors" class="alert alert-danger d-none"&gt;&lt;/div&gt;
+          &lt;div class="row"&gt;
+            &lt;div class="col-md-8"&gt;
+              &lt;div class="form-group"&gt;
+                &lt;label class="required"&gt;Nama Produk&lt;/label&gt;
+                &lt;input type="text" id="nama" name="nama" class="form-control" required&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="col-md-4"&gt;
+              &lt;div class="form-group"&gt;
+                &lt;label&gt;Stok&lt;/label&gt;
+                &lt;input type="number" id="stok" name="stok" class="form-control" value="0"&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class="row"&gt;
+            &lt;div class="col-md-6"&gt;
+              &lt;div class="form-group"&gt;
+                &lt;label&gt;Harga Beli&lt;/label&gt;
+                &lt;input type="number" id="harga_beli" name="harga_beli" class="form-control" value="0"&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+            &lt;div class="col-md-6"&gt;
+              &lt;div class="form-group"&gt;
+                &lt;label class="required"&gt;Harga Jual&lt;/label&gt;
+                &lt;input type="number" id="harga_jual" name="harga_jual" class="form-control" value="0"&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class="form-group"&gt;
+            &lt;label&gt;Kategori&lt;/label&gt;
+            &lt;select id="kategori_id" name="kategori_id" class="form-control select2"&gt;
+              &lt;option value=""&gt;-- Pilih Kategori --&lt;/option&gt;
+              </span><span class="cm">&lt;?php foreach ($kategoris as $k): ?&gt;</span>
+              <span class="tag">&lt;option value="</span><span class="cm">&lt;?= $k-&gt;id ?&gt;</span><span class="tag">"&gt;</span><span class="cm">&lt;?= $k-&gt;nama ?&gt;</span><span class="tag">&lt;/option&gt;
+              </span><span class="cm">&lt;?php endforeach; ?&gt;</span>
+            <span class="tag">&lt;/select&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class="modal-footer"&gt;
+          &lt;button type="button" class="btn btn-secondary" data-dismiss="modal"&gt;Batal&lt;/button&gt;
+          &lt;button type="submit" class="btn btn-primary" id="btnSimpan"&gt;
+            &lt;i class="fas fa-save"&gt;&lt;/i&gt; Simpan
+          &lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/form&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</span></pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl js">assets/js/produk.js — Logika AJAX Lengkap <span class="b-green">BARU</span></div>
+<pre><span class="kw">var</span> table; <span class="cm">// DataTable instance</span>
+
+$(<span class="kw">function</span>() {
+
+  <span class="cm">/* ── Inisialisasi DataTable Server-Side ── */</span>
+  table = $(<span class="str">'#tblProduk'</span>).DataTable({
+    processing: <span class="kw">true</span>,
+    serverSide: <span class="kw">true</span>,
+    responsive: <span class="kw">true</span>,
+    ajax: {
+      url: BASE_URL + <span class="str">'produk/datatable'</span>,
+      type: <span class="str">'POST'</span>,
+      data: <span class="kw">function</span>(d) {
+        <span class="cm">// Kirim filter tambahan ke server</span>
+        d.kategori_id  = $(<span class="str">'#filterKategori'</span>).val();
+        d.is_active    = $(<span class="str">'#filterStatus'</span>).val();
+        d.tgl_dari     = $(<span class="str">'#filterTglDari'</span>).val();
+        d.tgl_sampai   = $(<span class="str">'#filterTglSampai'</span>).val();
+      }
+    },
+    columns: [
+      { data: <span class="str">'DT_RowIndex'</span>, orderable: <span class="kw">false</span>, width: <span class="str">'40px'</span> },
+      { data: <span class="str">'kode'</span> },
+      { data: <span class="str">'nama'</span> },
+      { data: <span class="str">'nama_kategori'</span>, defaultContent: <span class="str">'-'</span> },
+      { data: <span class="str">'harga_jual'</span>, render: <span class="kw">function</span>(d){ <span class="kw">return</span> formatRp(d); } },
+      { data: <span class="str">'stok'</span> },
+      { data: <span class="str">'is_active'</span>, render: <span class="kw">function</span>(d){
+          <span class="kw">return</span> d==<span class="num">1</span> ? <span class="str">'&lt;span class="badge badge-success"&gt;Aktif&lt;/span&gt;'</span>
+                       : <span class="str">'&lt;span class="badge badge-danger"&gt;Nonaktif&lt;/span&gt;'</span>;
+        }},
+      { data: <span class="str">'id'</span>, orderable: <span class="kw">false</span>, render: <span class="kw">function</span>(d) {
+          <span class="kw">return</span> <span class="str">`
+            &lt;button class="btn btn-warning btn-xs btn-edit" data-id="${d}"&gt;
+              &lt;i class="fas fa-edit"&gt;&lt;/i&gt;
+            &lt;/button&gt;
+            &lt;button class="btn btn-danger btn-xs btn-del" data-id="${d}"&gt;
+              &lt;i class="fas fa-trash"&gt;&lt;/i&gt;
+            &lt;/button&gt;
+          `</span>;
+        }}
+    ],
+    language: {
+      url: BASE_URL + <span class="str">'assets/plugins/datatables/id.json'</span>
+    }
+  });
+
+  <span class="cm">/* ── Buka Modal Tambah ── */</span>
+  $(<span class="str">'#btnTambah'</span>).on(<span class="str">'click'</span>, <span class="kw">function</span>() {
+    $(<span class="str">'#modalTitle'</span>).text(<span class="str">'Tambah Produk'</span>);
+    $(<span class="str">'#formProduk'</span>)[<span class="num">0</span>].reset();
+    $(<span class="str">'#produk_id'</span>).val(<span class="str">''</span>);
+    $(<span class="str">'#formErrors'</span>).addClass(<span class="str">'d-none'</span>);
+    $(<span class="str">'#modalProduk'</span>).modal(<span class="str">'show'</span>);
+  });
+
+  <span class="cm">/* ── Buka Modal Edit (fetch data dulu) ── */</span>
+  $(document).on(<span class="str">'click'</span>, <span class="str">'.btn-edit'</span>, <span class="kw">function</span>() {
+    <span class="kw">const</span> id = $(<span class="kw">this</span>).data(<span class="str">'id'</span>);
+    showLoading();
+    $.getJSON(BASE_URL + <span class="str">'produk/get_ajax/'</span> + id, <span class="kw">function</span>(d) {
+      hideLoading();
+      $(<span class="str">'#modalTitle'</span>).text(<span class="str">'Edit Produk'</span>);
+      $(<span class="str">'#produk_id'</span>).val(d.id);
+      $(<span class="str">'#nama'</span>).val(d.nama);
+      $(<span class="str">'#stok'</span>).val(d.stok);
+      $(<span class="str">'#harga_beli'</span>).val(d.harga_beli);
+      $(<span class="str">'#harga_jual'</span>).val(d.harga_jual);
+      $(<span class="str">'#kategori_id'</span>).val(d.kategori_id).trigger(<span class="str">'change'</span>);
+      $(<span class="str">'#formErrors'</span>).addClass(<span class="str">'d-none'</span>);
+      $(<span class="str">'#modalProduk'</span>).modal(<span class="str">'show'</span>);
+    });
+  });
+
+  <span class="cm">/* ── Submit Form (Tambah atau Edit) ── */</span>
+  $(<span class="str">'#formProduk'</span>).on(<span class="str">'submit'</span>, <span class="kw">function</span>(e) {
+    e.preventDefault();
+    <span class="kw">const</span> id  = $(<span class="str">'#produk_id'</span>).val();
+    <span class="kw">const</span> url = id
+      ? BASE_URL + <span class="str">'produk/update_ajax/'</span> + id
+      : BASE_URL + <span class="str">'produk/store_ajax'</span>;
+
+    $(<span class="str">'#btnSimpan'</span>).prop(<span class="str">'disabled'</span>, <span class="kw">true</span>).html(<span class="str">'&lt;i class="fas fa-spinner fa-spin"&gt;&lt;/i&gt; Menyimpan...'</span>);
+
+    $.ajax({
+      url: url,
+      type: <span class="str">'POST'</span>,
+      data: $(<span class="kw">this</span>).serialize(),
+      dataType: <span class="str">'json'</span>,
+      success: <span class="kw">function</span>(res) {
+        <span class="kw">if</span> (res.status) {
+          $(<span class="str">'#modalProduk'</span>).modal(<span class="str">'hide'</span>);
+          table.ajax.reload(<span class="kw">null</span>, <span class="kw">false</span>);
+          showAlert(<span class="str">'success'</span>, res.msg);
+        } <span class="kw">else</span> {
+          $(<span class="str">'#formErrors'</span>).removeClass(<span class="str">'d-none'</span>)
+                          .html(<span class="str">'&lt;ul&gt;'</span> + res.errors + <span class="str">'&lt;/ul&gt;'</span>);
+        }
+      },
+      error: <span class="kw">function</span>() { showAlert(<span class="str">'error'</span>, <span class="str">'Terjadi kesalahan server!'</span>); },
+      complete: <span class="kw">function</span>() {
+        $(<span class="str">'#btnSimpan'</span>).prop(<span class="str">'disabled'</span>, <span class="kw">false</span>).html(<span class="str">'&lt;i class="fas fa-save"&gt;&lt;/i&gt; Simpan'</span>);
+      }
+    });
+  });
+
+  <span class="cm">/* ── Hapus dengan SweetAlert2 ── */</span>
+  $(document).on(<span class="str">'click'</span>, <span class="str">'.btn-del'</span>, <span class="kw">function</span>() {
+    <span class="kw">const</span> id = $(<span class="kw">this</span>).data(<span class="str">'id'</span>);
+    swal.fire({
+      title: <span class="str">'Hapus produk ini?'</span>,
+      text: <span class="str">'Data yang dihapus tidak bisa dikembalikan!'</span>,
+      icon: <span class="str">'warning'</span>,
+      showCancelButton: <span class="kw">true</span>,
+      confirmButtonText: <span class="str">'Ya, Hapus!'</span>,
+      cancelButtonText: <span class="str">'Batal'</span>,
+    }).then(<span class="kw">function</span>(result) {
+      <span class="kw">if</span> (!result.isConfirmed) <span class="kw">return</span>;
+      $.post(BASE_URL + <span class="str">'produk/delete_ajax/'</span> + id, <span class="kw">function</span>(res) {
+        <span class="kw">if</span> (res.status) { table.ajax.reload(<span class="kw">null</span>, <span class="kw">false</span>); showAlert(<span class="str">'success'</span>, res.msg); }
+        <span class="kw">else</span> showAlert(<span class="str">'error'</span>, res.msg);
+      }, <span class="str">'json'</span>);
+    });
+  });
+
+  <span class="cm">/* ── Filter tombol ── */</span>
+  $(<span class="str">'#btnFilter'</span>).on(<span class="str">'click'</span>, <span class="kw">function</span>() { table.ajax.reload(); });
+  $(<span class="str">'#btnResetFilter'</span>).on(<span class="str">'click'</span>, <span class="kw">function</span>() {
+    $(<span class="str">'#filterKategori, #filterStatus'</span>).val(<span class="str">''</span>).trigger(<span class="str">'change'</span>);
+    $(<span class="str">'#filterTglDari, #filterTglSampai'</span>).val(<span class="str">''</span>);
+    table.ajax.reload();
+  });
+
+});</pre>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- ====== TAB 3: SERVER-SIDE ====== -->
+<div id="tab-dt" class="crud-panel">
+<div class="section" style="border-radius:0 8px 8px 8px">
+  <div class="section-top">
+    <span class="sec-n">3.5</span>
+    <h2>🖥️ DataTables Server-Side + Filter</h2>
+    <span class="badge">Pagination · Sort · Search di PHP</span>
+  </div>
+  <div class="section-body">
+
+    <div class="file-block">
+      <div class="file-lbl php">Method datatable() di Produk.php <span class="b-orange">TAMBAH</span></div>
+<pre><span class="cm">/** DataTables Server-Side endpoint */</span>
+<span class="kw">public function</span> <span class="fn">datatable</span>() {
+  <span class="var">$draw</span>    = <span class="var">$this</span>->input->post(<span class="str">'draw'</span>);
+  <span class="var">$start</span>   = <span class="var">$this</span>->input->post(<span class="str">'start'</span>)  ?: <span class="num">0</span>;
+  <span class="var">$length</span>  = <span class="var">$this</span>->input->post(<span class="str">'length'</span>) ?: <span class="num">10</span>;
+  <span class="var">$search</span>  = <span class="var">$this</span>->input->post(<span class="str">'search'</span>)[<span class="str">'value'</span>] ?? <span class="str">''</span>;
+  <span class="var">$order</span>   = <span class="var">$this</span>->input->post(<span class="str">'order'</span>)[<span class="num">0</span>] ?? [<span class="str">'column'</span>=><span class="num">0</span>, <span class="str">'dir'</span>=><span class="str">'asc'</span>];
+
+  <span class="cm">// Filter tambahan dari frontend</span>
+  <span class="var">$filter</span> = [
+    <span class="str">'kategori_id'</span> => <span class="var">$this</span>->input->post(<span class="str">'kategori_id'</span>),
+    <span class="str">'is_active'</span>   => <span class="var">$this</span>->input->post(<span class="str">'is_active'</span>) ?? <span class="str">''</span>,
+    <span class="str">'tgl_dari'</span>    => <span class="var">$this</span>->input->post(<span class="str">'tgl_dari'</span>),
+    <span class="str">'tgl_sampai'</span>  => <span class="var">$this</span>->input->post(<span class="str">'tgl_sampai'</span>),
+  ];
+
+  <span class="var">$data</span> = <span class="var">$this</span>->Produk_model->get_dt(
+    <span class="var">$start</span>, <span class="var">$length</span>, <span class="var">$search</span>,
+    <span class="var">$order</span>[<span class="str">'column'</span>], <span class="var">$order</span>[<span class="str">'dir'</span>],
+    <span class="var">$filter</span>
+  );
+
+  <span class="cm">// Tambahkan index nomor urut & format data</span>
+  <span class="kw">foreach</span> (<span class="var">$data</span> <span class="kw">as</span> <span class="var">$i</span> => <span class="var">$row</span>) {
+    <span class="var">$row</span>->DT_RowIndex = <span class="var">$start</span> + <span class="var">$i</span> + <span class="num">1</span>;
+  }
+
+  <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([
+    <span class="str">'draw'</span>            => (int) <span class="var">$draw</span>,
+    <span class="str">'recordsTotal'</span>    => <span class="var">$this</span>->Produk_model->count_all_dt(),
+    <span class="str">'recordsFiltered'</span> => <span class="var">$this</span>->Produk_model->count_filtered_dt(<span class="var">$search</span>, <span class="var">$filter</span>),
+    <span class="str">'data'</span>            => <span class="var">$data</span>,
+  ]);
+}</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl html">Filter Bar di views/produk/index.php <span class="b-orange">TAMBAH</span></div>
+<pre><span class="cm">&lt;!-- Filter di atas tabel --&gt;</span>
+<span class="tag">&lt;div class="card card-outline card-secondary mb-3"&gt;
+  &lt;div class="card-body py-2"&gt;
+    &lt;div class="row align-items-end"&gt;
+      &lt;div class="col-md-3"&gt;
+        &lt;label&gt;Kategori&lt;/label&gt;
+        &lt;select id="filterKategori" class="form-control form-control-sm select2"&gt;
+          &lt;option value=""&gt;Semua Kategori&lt;/option&gt;
+          </span><span class="cm">&lt;?php foreach ($kategoris as $k): ?&gt;</span>
+          <span class="tag">&lt;option value="</span><span class="cm">&lt;?= $k-&gt;id ?&gt;</span><span class="tag">"&gt;</span><span class="cm">&lt;?= $k-&gt;nama ?&gt;</span><span class="tag">&lt;/option&gt;
+          </span><span class="cm">&lt;?php endforeach; ?&gt;</span>
+        <span class="tag">&lt;/select&gt;
+      &lt;/div&gt;
+      &lt;div class="col-md-2"&gt;
+        &lt;label&gt;Status&lt;/label&gt;
+        &lt;select id="filterStatus" class="form-control form-control-sm"&gt;
+          &lt;option value=""&gt;Semua&lt;/option&gt;
+          &lt;option value="1"&gt;Aktif&lt;/option&gt;
+          &lt;option value="0"&gt;Nonaktif&lt;/option&gt;
+        &lt;/select&gt;
+      &lt;/div&gt;
+      &lt;div class="col-md-3"&gt;
+        &lt;label&gt;Tanggal Dari&lt;/label&gt;
+        &lt;input type="date" id="filterTglDari" class="form-control form-control-sm"&gt;
+      &lt;/div&gt;
+      &lt;div class="col-md-3"&gt;
+        &lt;label&gt;Sampai&lt;/label&gt;
+        &lt;input type="date" id="filterTglSampai" class="form-control form-control-sm"&gt;
+      &lt;/div&gt;
+      &lt;div class="col-md-1"&gt;
+        &lt;button id="btnFilter" class="btn btn-primary btn-sm btn-block"&gt;
+          &lt;i class="fas fa-search"&gt;&lt;/i&gt;
+        &lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</span></pre>
+    </div>
+
+  </div>
+</div>
+</div>
+
+<!-- ====== TAB 4: REST API ====== -->
+<div id="tab-api" class="crud-panel" id="crud4">
+<div class="section" style="border-radius:0 8px 8px 8px">
+  <div class="section-top">
+    <span class="sec-n">3.6</span>
+    <h2>🔌 REST API — JSON Endpoint</h2>
+    <span class="badge">application/controllers/Api.php</span>
+  </div>
+  <div class="section-body">
+
+    <div class="info-box info">
+      <span class="icon">ℹ️</span>
+      <div>API Controller tidak extends MY_Controller (tidak pakai session). Autentikasi via <strong>API Key di header</strong>. Bisa dikonsumsi mobile app, React, Vue, Postman, dll.</div>
+    </div>
+
+    <div class="file-block" style="margin-top:1rem">
+      <div class="file-lbl php">application/controllers/Api.php <span class="b-green">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">Api</span> <span class="kw">extends</span> CI_Controller {
+
+  <span class="kw">private</span> <span class="var">$valid_keys</span> = [<span class="str">'myapp-secret-key-2025'</span>]; <span class="cm">// simpan di config/env</span>
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="kw">parent</span>::__construct();
+    <span class="var">$this</span>->load->model(<span class="str">'Produk_model'</span>);
+
+    <span class="cm">// Cek API Key di header Authorization</span>
+    <span class="var">$key</span> = <span class="var">$this</span>->input->get_request_header(<span class="str">'X-API-Key'</span>);
+    <span class="kw">if</span> (!in_array(<span class="var">$key</span>, <span class="var">$this</span>->valid_keys)) {
+      <span class="var">$this</span>-><span class="fn">_json</span>([<span class="str">'status'</span>=><span class="kw">false</span>, <span class="str">'message'</span>=><span class="str">'Unauthorized'</span>], <span class="num">401</span>);
+      exit;
+    }
+  }
+
+  <span class="cm">/** GET /api/produk — list semua produk */</span>
+  <span class="kw">public function</span> <span class="fn">produk_get</span>() {
+    <span class="var">$page</span>    = (int)(<span class="var">$this</span>->input->get(<span class="str">'page'</span>) ?: <span class="num">1</span>);
+    <span class="var">$limit</span>   = (int)(<span class="var">$this</span>->input->get(<span class="str">'limit'</span>) ?: <span class="num">20</span>);
+    <span class="var">$search</span>  = <span class="var">$this</span>->input->get(<span class="str">'q'</span>, <span class="kw">TRUE</span>);
+    <span class="var">$offset</span>  = (<span class="var">$page</span> - <span class="num">1</span>) * <span class="var">$limit</span>;
+
+    <span class="var">$this</span>->db->select(<span class="str">'p.*, k.nama AS kategori'</span>)
+              ->from(<span class="str">'produk p'</span>)
+              ->join(<span class="str">'kategori k'</span>, <span class="str">'k.id = p.kategori_id'</span>, <span class="str">'left'</span>)
+              ->where(<span class="str">'p.deleted_at'</span>, <span class="kw">NULL</span>);
+    <span class="kw">if</span> (<span class="var">$search</span>) <span class="var">$this</span>->db->like(<span class="str">'p.nama'</span>, <span class="var">$search</span>);
+
+    <span class="var">$total</span> = <span class="var">$this</span>->db->count_all_results(<span class="str">'produk p'</span>, <span class="kw">false</span>);
+    <span class="var">$data</span>  = <span class="var">$this</span>->db->limit(<span class="var">$limit</span>, <span class="var">$offset</span>)->get()->result();
+
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">_json</span>([
+      <span class="str">'status'</span> => <span class="kw">true</span>,
+      <span class="str">'data'</span>   => <span class="var">$data</span>,
+      <span class="str">'meta'</span>   => [
+        <span class="str">'total'</span>       => <span class="var">$total</span>,
+        <span class="str">'page'</span>        => <span class="var">$page</span>,
+        <span class="str">'limit'</span>       => <span class="var">$limit</span>,
+        <span class="str">'total_pages'</span> => ceil(<span class="var">$total</span>/<span class="var">$limit</span>),
+      ],
+    ]);
+  }
+
+  <span class="cm">/** GET /api/produk/:id — detail satu produk */</span>
+  <span class="kw">public function</span> <span class="fn">produk_detail_get</span>(<span class="var">$id</span>) {
+    <span class="var">$produk</span> = <span class="var">$this</span>->Produk_model->find(<span class="var">$id</span>);
+    <span class="kw">if</span> (!<span class="var">$produk</span>) <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">_json</span>([<span class="str">'status'</span>=><span class="kw">false</span>, <span class="str">'message'</span>=><span class="str">'Not Found'</span>], <span class="num">404</span>);
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">_json</span>([<span class="str">'status'</span>=><span class="kw">true</span>, <span class="str">'data'</span>=><span class="var">$produk</span>]);
+  }
+
+  <span class="cm">/** POST /api/produk — buat produk baru */</span>
+  <span class="kw">public function</span> <span class="fn">produk_post</span>() {
+    <span class="var">$body</span> = json_decode(file_get_contents(<span class="str">'php://input'</span>), <span class="kw">true</span>);
+
+    <span class="kw">if</span> (<span class="kw">empty</span>(<span class="var">$body</span>[<span class="str">'nama'</span>]) || <span class="kw">empty</span>(<span class="var">$body</span>[<span class="str">'harga_jual'</span>])) {
+      <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">_json</span>([<span class="str">'status'</span>=><span class="kw">false</span>, <span class="str">'message'</span>=><span class="str">'nama dan harga_jual wajib diisi'</span>], <span class="num">422</span>);
+    }
+
+    <span class="var">$id</span> = <span class="var">$this</span>->Produk_model->insert([
+      <span class="str">'kode'</span>       => <span class="var">$body</span>[<span class="str">'kode'</span>] ?? <span class="var">$this</span>->Produk_model->generate_kode(),
+      <span class="str">'nama'</span>       => htmlspecialchars(<span class="var">$body</span>[<span class="str">'nama'</span>]),
+      <span class="str">'harga_jual'</span> => (float)<span class="var">$body</span>[<span class="str">'harga_jual'</span>],
+      <span class="str">'harga_beli'</span> => (float)(<span class="var">$body</span>[<span class="str">'harga_beli'</span>] ?? <span class="num">0</span>),
+      <span class="str">'stok'</span>       => (int)(<span class="var">$body</span>[<span class="str">'stok'</span>] ?? <span class="num">0</span>),
+    ]);
+
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">_json</span>([
+      <span class="str">'status'</span>  => <span class="kw">true</span>,
+      <span class="str">'message'</span> => <span class="str">'Produk berhasil dibuat'</span>,
+      <span class="str">'id'</span>      => <span class="var">$id</span>,
+    ], <span class="num">201</span>);
+  }
+
+  <span class="cm">/** PUT /api/produk/:id — update produk */</span>
+  <span class="kw">public function</span> <span class="fn">produk_put</span>(<span class="var">$id</span>) {
+    <span class="var">$body</span> = json_decode(file_get_contents(<span class="str">'php://input'</span>), <span class="kw">true</span>);
+    <span class="kw">if</span> (!<span class="var">$this</span>->Produk_model->find(<span class="var">$id</span>)) {
+      <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">_json</span>([<span class="str">'status'</span>=><span class="kw">false</span>, <span class="str">'message'</span>=><span class="str">'Not Found'</span>], <span class="num">404</span>);
+    }
+    <span class="var">$this</span>->Produk_model->update(<span class="var">$id</span>, array_intersect_key(<span class="var">$body</span>, array_flip([
+      <span class="str">'nama'</span>, <span class="str">'harga_beli'</span>, <span class="str">'harga_jual'</span>, <span class="str">'stok'</span>, <span class="str">'kategori_id'</span>, <span class="str">'is_active'</span>
+    ])));
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">_json</span>([<span class="str">'status'</span>=><span class="kw">true</span>, <span class="str">'message'</span>=><span class="str">'Produk berhasil diupdate'</span>]);
+  }
+
+  <span class="cm">/** DELETE /api/produk/:id — hapus produk */</span>
+  <span class="kw">public function</span> <span class="fn">produk_delete</span>(<span class="var">$id</span>) {
+    <span class="kw">if</span> (!<span class="var">$this</span>->Produk_model->find(<span class="var">$id</span>)) {
+      <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">_json</span>([<span class="str">'status'</span>=><span class="kw">false</span>, <span class="str">'message'</span>=><span class="str">'Not Found'</span>], <span class="num">404</span>);
+    }
+    <span class="var">$this</span>->Produk_model->delete(<span class="var">$id</span>);
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">_json</span>([<span class="str">'status'</span>=><span class="kw">true</span>, <span class="str">'message'</span>=><span class="str">'Produk berhasil dihapus'</span>]);
+  }
+
+  <span class="cm">/** Helper: kirim JSON response */</span>
+  <span class="kw">private function</span> <span class="fn">_json</span>(<span class="var">$data</span>, <span class="var">$code</span> = <span class="num">200</span>) {
+    http_response_code(<span class="var">$code</span>);
+    header(<span class="str">'Content-Type: application/json'</span>);
+    header(<span class="str">'Access-Control-Allow-Origin: *'</span>); <span class="cm">// CORS</span>
+    header(<span class="str">'Access-Control-Allow-Headers: X-API-Key, Content-Type'</span>);
+    echo json_encode(<span class="var">$data</span>, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+  }
+}</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl php">Routes API di config/routes.php <span class="b-orange">TAMBAH</span></div>
+<pre><span class="cm">// REST API routes — daftarkan di config/routes.php</span>
+<span class="var">$route</span>[<span class="str">'api/produk'</span>][<span class="str">'GET'</span>]          = <span class="str">'Api/produk_get'</span>;
+<span class="var">$route</span>[<span class="str">'api/produk'</span>][<span class="str">'POST'</span>]         = <span class="str">'Api/produk_post'</span>;
+<span class="var">$route</span>[<span class="str">'api/produk/(:num)'</span>][<span class="str">'GET'</span>]   = <span class="str">'Api/produk_detail_get/$1'</span>;
+<span class="var">$route</span>[<span class="str">'api/produk/(:num)'</span>][<span class="str">'PUT'</span>]   = <span class="str">'Api/produk_put/$1'</span>;
+<span class="var">$route</span>[<span class="str">'api/produk/(:num)'</span>][<span class="str">'DELETE'</span>] = <span class="str">'Api/produk_delete/$1'</span>;</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl">Contoh Request API (cURL / Fetch)</div>
+<pre><span class="cm"># GET semua produk</span>
+curl -X GET http://localhost/myapp/api/produk \
+  -H <span class="str">"X-API-Key: myapp-secret-key-2025"</span>
+
+<span class="cm"># GET dengan search & pagination</span>
+curl http://localhost/myapp/api/produk?q=laptop&page=1&limit=10 \
+  -H <span class="str">"X-API-Key: myapp-secret-key-2025"</span>
+
+<span class="cm"># POST buat produk baru</span>
+curl -X POST http://localhost/myapp/api/produk \
+  -H <span class="str">"X-API-Key: myapp-secret-key-2025"</span> \
+  -H <span class="str">"Content-Type: application/json"</span> \
+  -d <span class="str">'{"nama":"Keyboard Mechanical","harga_jual":350000,"stok":10}'</span>
+
+<span class="cm"># Response sukses:</span>
+{
+  <span class="str">"status"</span>: <span class="kw">true</span>,
+  <span class="str">"data"</span>: [...],
+  <span class="str">"meta"</span>: { <span class="str">"total"</span>: <span class="num">45</span>, <span class="str">"page"</span>: <span class="num">1</span>, <span class="str">"limit"</span>: <span class="num">20</span>, <span class="str">"total_pages"</span>: <span class="num">3</span> }
+}</pre>
+    </div>
+
+  </div>
+</div>
+</div>
+
+</div>
+<!-- /tabs -->
+
+<!-- CHECKLIST -->
+<div class="section" style="margin-top:2rem">
+  <div class="section-top">
+    <span class="sec-n">✅</span>
+    <h2>Checklist Phase 3</h2>
+    <span class="badge">Verifikasi</span>
+  </div>
+  <div class="section-body">
+    <table class="tbl">
+      <tr><th>#</th><th>Task</th></tr>
+      <tr><td>01</td><td>SQL tabel produk & kategori diimport, data dummy berhasil masuk</td></tr>
+      <tr><td>02</td><td>Base_model → Produk_model extends Base_model berjalan</td></tr>
+      <tr><td>03</td><td>CRUD Biasa: tambah, edit, hapus dengan form page penuh + flash message</td></tr>
+      <tr><td>04</td><td>CRUD AJAX: modal buka/tutup, submit tanpa reload, error tampil di form</td></tr>
+      <tr><td>05</td><td>SweetAlert2 konfirmasi hapus berfungsi</td></tr>
+      <tr><td>06</td><td>DataTables server-side: pagination, sort, search server berjalan</td></tr>
+      <tr><td>07</td><td>Filter kategori + status + tanggal memfilter tabel dengan benar</td></tr>
+      <tr><td>08</td><td>GET /api/produk mengembalikan JSON dengan meta pagination</td></tr>
+      <tr><td>09</td><td>POST /api/produk berhasil insert dan return id baru</td></tr>
+      <tr><td>10</td><td>PUT & DELETE /api/produk/:id berjalan dengan benar</td></tr>
+      <tr><td>11</td><td>Request tanpa X-API-Key mendapat response 401</td></tr>
+      <tr><td>12</td><td>Soft delete: produk terhapus tidak muncul di tabel tapi ada di DB</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="done-banner">
+  <div style="font-size:2.5rem;margin-bottom:.75rem">🚀</div>
+  <h3>Phase 3 Selesai!</h3>
+  <p>Empat jenis CRUD sudah selesai. Satu modul Produk bisa jadi template untuk modul lainnya.<br>Selanjutnya: Filter lanjutan, Export Excel/PDF, Select2 AJAX, dan fitur pendukung lengkap.</p>
+  <div class="next-btn">→ Phase 4: Export, Select2, Filter Lanjutan</div>
+</div>
+
+</div>
+
+<script>
+function switchTab(id, btn) {
+  document.querySelectorAll('.crud-panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.crud-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  btn.classList.add('active');
+}
+</script>
+
+</body>
+</html>

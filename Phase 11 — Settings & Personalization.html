@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 11 — Settings & Personalization</title>
+
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg:#080c10;
+  --surface:#0d1117;
+  --surface2:#161b22;
+  --border:#21262d;
+  --accent:#58a6ff;
+  --accent2:#3fb950;
+  --text:#c9d1d9;
+  --muted:#484f58;
+}
+body{background:var(--bg);color:var(--text);font-family:'Outfit';margin:0;}
+nav{background:#0d1117;padding:10px;border-bottom:1px solid var(--border);}
+nav a{color:var(--muted);margin-right:15px;font-family:'JetBrains Mono';font-size:12px;text-decoration:none;}
+nav a:hover{color:var(--accent);}
+.hero{padding:60px 20px;max-width:1000px;margin:auto;}
+.hero h1{font-size:40px;font-weight:900;}
+.container{max-width:1000px;margin:auto;padding:20px;}
+.section{background:var(--surface);border:1px solid var(--border);border-radius:8px;margin-bottom:25px;}
+.section-top{padding:12px;background:var(--surface2);border-bottom:1px solid var(--border);}
+.section-body{padding:15px;}
+pre{background:#040608;padding:15px;border-radius:6px;overflow:auto;font-family:'JetBrains Mono';font-size:12px;}
+.badge{font-size:10px;border:1px solid var(--border);padding:2px 6px;margin-left:10px;}
+</style>
+</head>
+
+<body>
+
+<nav>
+<a href="#sql">SQL</a>
+<a href="#model">Model</a>
+<a href="#controller">Controller</a>
+<a href="#view">View</a>
+<a href="#ajax">AJAX</a>
+<a href="#i18n">i18n</a>
+</nav>
+
+<div class="hero">
+<h1>⚙️ Phase 11 — Settings & Personalization</h1>
+<p>Global config, multi bahasa, theme, dan dashboard customization</p>
+</div>
+
+<div class="container">
+
+<!-- ================= SQL ================= -->
+<div class="section" id="sql">
+<div class="section-top">11.1 🗄️ Database Settings <span class="badge">MySQL</span></div>
+<div class="section-body">
+<pre>
+CREATE TABLE settings (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ name VARCHAR(100),
+ value TEXT
+);
+
+INSERT INTO settings (name,value) VALUES
+('company_name','My Company'),
+('logo','logo.png'),
+('currency','IDR'),
+('language','indonesia'),
+('theme','dark');
+</pre>
+</div>
+</div>
+
+<!-- ================= MODEL ================= -->
+<div class="section" id="model">
+<div class="section-top">11.2 Model Settings <span class="badge">CI3</span></div>
+<div class="section-body">
+<pre>
+class Setting_model extends CI_Model {
+
+ function get($name){
+   return $this->db->get_where('settings',['name'=>$name])->row()->value ?? null;
+ }
+
+ function set($name,$value){
+   $this->db->update('settings',['value'=>$value],['name'=>$name]);
+ }
+
+ function get_all(){
+   $data = $this->db->get('settings')->result();
+   $res=[];
+   foreach($data as $d){
+     $res[$d->name] = $d->value;
+   }
+   return $res;
+ }
+
+}
+</pre>
+</div>
+</div>
+
+<!-- ================= CONTROLLER ================= -->
+<div class="section" id="controller">
+<div class="section-top">11.3 Controller <span class="badge">CI3</span></div>
+<div class="section-body">
+<pre>
+class Setting extends CI_Controller {
+
+ function index(){
+   $this->load->model('Setting_model');
+   $data['setting'] = $this->Setting_model->get_all();
+   $this->load->view('setting/index',$data);
+ }
+
+ function save(){
+   foreach($_POST as $k=>$v){
+     $this->Setting_model->set($k,$v);
+   }
+   echo json_encode(['status'=>true]);
+ }
+
+}
+</pre>
+</div>
+</div>
+
+<!-- ================= VIEW ================= -->
+<div class="section" id="view">
+<div class="section-top">11.4 View Settings <span class="badge">AdminLTE</span></div>
+<div class="section-body">
+<pre>
+&lt;form id="formSetting"&gt;
+
+&lt;input name="company_name" value="&lt;?= $setting['company_name'] ?&gt;"&gt;
+
+&lt;select name="language"&gt;
+ &lt;option value="indonesia"&gt;Indonesia&lt;/option&gt;
+ &lt;option value="english"&gt;English&lt;/option&gt;
+&lt;/select&gt;
+
+&lt;select name="theme"&gt;
+ &lt;option value="dark"&gt;Dark&lt;/option&gt;
+ &lt;option value="light"&gt;Light&lt;/option&gt;
+&lt;/select&gt;
+
+&lt;button type="submit"&gt;Simpan&lt;/button&gt;
+
+&lt;/form&gt;
+</pre>
+</div>
+</div>
+
+<!-- ================= AJAX ================= -->
+<div class="section" id="ajax">
+<div class="section-top">11.5 AJAX Save <span class="badge">jQuery</span></div>
+<div class="section-body">
+<pre>
+$('#formSetting').submit(function(e){
+ e.preventDefault();
+
+ $.post('setting/save',$(this).serialize(),function(){
+   alert('Berhasil disimpan');
+ });
+});
+</pre>
+</div>
+</div>
+
+<!-- ================= I18N ================= -->
+<div class="section" id="i18n">
+<div class="section-top">11.6 🌐 Multi Bahasa <span class="badge">CI3 Lang</span></div>
+<div class="section-body">
+<pre>
+/application/language/indonesia/app_lang.php
+$lang['welcome'] = "Selamat Datang";
+
+/application/language/english/app_lang.php
+$lang['welcome'] = "Welcome";
+
+/* Load */
+$this->lang->load('app',$this->Setting_model->get('language'));
+
+/* Use */
+echo $this->lang->line('welcome');
+</pre>
+</div>
+</div>
+
+<!-- ================= DASHBOARD ================= -->
+<div class="section">
+<div class="section-top">11.7 📊 Dashboard Builder (Concept)</div>
+<div class="section-body">
+<pre>
+CREATE TABLE dashboard_widget (
+ id INT AUTO_INCREMENT PRIMARY KEY,
+ user_id INT,
+ widget VARCHAR(50),
+ position INT
+);
+</pre>
+</div>
+</div>
+
+</div>
+
+</body>
+</html>

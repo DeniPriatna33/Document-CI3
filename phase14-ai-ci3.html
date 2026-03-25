@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 14 — Integrasi AI</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Cabinet+Grotesk:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #050609;
+  --surface: #09090f;
+  --surface2: #0e0e18;
+  --border: #161625;
+  --accent: #a78bfa;
+  --accent-dim: rgba(167,139,250,0.09);
+  --accent2: #34d399;
+  --accent3: #f97316;
+  --accent4: #fb7185;
+  --accent5: #facc15;
+  --accent6: #22d3ee;
+  --text: #cccce8;
+  --muted: #38384e;
+  --code-bg: #030307;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Cabinet Grotesk','Syne',sans-serif;line-height:1.65;}
+
+/* ── NAV ── */
+nav{position:sticky;top:0;z-index:100;background:rgba(5,6,9,0.97);backdrop-filter:blur(18px);border-bottom:1px solid var(--border);padding:.6rem 2rem;display:flex;align-items:center;gap:1rem;overflow-x:auto;}
+nav .logo{font-family:'JetBrains Mono',monospace;font-size:.65rem;font-weight:700;color:var(--accent);letter-spacing:2px;text-transform:uppercase;white-space:nowrap;border:1px solid rgba(167,139,250,.3);padding:.22rem .6rem;border-radius:3px;}
+nav a{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted);text-decoration:none;white-space:nowrap;transition:color .2s;}
+nav a:hover{color:var(--accent);}
+
+/* ── HERO ── */
+.hero{padding:4.5rem 2rem 3rem;max-width:1060px;margin:0 auto;position:relative;overflow:hidden;}
+.hero::before{content:'';position:absolute;top:-100px;left:50%;transform:translateX(-50%);width:600px;height:400px;background:radial-gradient(ellipse,rgba(167,139,250,0.07) 0%,transparent 70%);pointer-events:none;}
+.hero::after{content:'14';position:absolute;right:0;top:2rem;font-size:11rem;font-weight:900;color:rgba(167,139,250,0.04);line-height:1;pointer-events:none;user-select:none;}
+.phase-tag{display:inline-flex;align-items:center;gap:.5rem;font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent);border:1px solid rgba(167,139,250,.3);background:var(--accent-dim);padding:.26rem .72rem;border-radius:2px;margin-bottom:1.2rem;}
+h1{font-size:clamp(2rem,5vw,3rem);font-weight:900;line-height:1.1;margin-bottom:.8rem;}
+h1 em{font-style:normal;color:var(--accent);}
+.hero p{color:var(--muted);font-size:.95rem;max-width:620px;}
+
+/* ── PROGRESS BAR ── */
+.pb{display:flex;gap:.3rem;padding:0 2rem 2rem;max-width:1060px;margin:0 auto;}
+.pb-s{flex:1;height:4px;border-radius:2px;background:var(--border);}
+.pb-s.done{background:var(--accent2);}
+.pb-s.cur{background:linear-gradient(90deg,var(--accent) 70%,var(--border));}
+
+.container{max-width:1060px;margin:0 auto;padding:0 2rem 5rem;}
+
+/* ── FEATURE PILLS ── */
+.feat-row{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:2rem;}
+.feat-pill{font-family:'JetBrains Mono',monospace;font-size:.67rem;padding:.3rem .8rem;border-radius:999px;border:1px solid;font-weight:600;}
+.fp-v{background:rgba(167,139,250,.1);color:var(--accent);border-color:rgba(167,139,250,.3);}
+.fp-g{background:rgba(52,211,153,.1);color:var(--accent2);border-color:rgba(52,211,153,.3);}
+.fp-o{background:rgba(249,115,22,.1);color:var(--accent3);border-color:rgba(249,115,22,.3);}
+.fp-r{background:rgba(251,113,133,.1);color:var(--accent4);border-color:rgba(251,113,133,.3);}
+.fp-y{background:rgba(250,204,21,.1);color:var(--accent5);border-color:rgba(250,204,21,.3);}
+.fp-c{background:rgba(34,211,238,.1);color:var(--accent6);border-color:rgba(34,211,238,.3);}
+
+/* ── SUB PHASE HEADERS ── */
+.sub-phase{display:flex;align-items:center;gap:.8rem;margin:2.5rem 0 1rem;padding:.75rem 1.1rem;background:var(--surface2);border:1px solid var(--border);border-radius:8px;}
+.sub-phase.sp-a{border-left:3px solid var(--accent);}
+.sub-phase.sp-b{border-left:3px solid var(--accent2);}
+.sub-phase.sp-c{border-left:3px solid var(--accent3);}
+.sub-phase.sp-d{border-left:3px solid var(--accent4);}
+.sub-phase.sp-e{border-left:3px solid var(--accent6);}
+.sp-badge{font-family:'JetBrains Mono',monospace;font-size:.63rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:.18rem .52rem;border-radius:3px;}
+.sp-a .sp-badge{background:rgba(167,139,250,.1);color:var(--accent);border:1px solid rgba(167,139,250,.25);}
+.sp-b .sp-badge{background:rgba(52,211,153,.1);color:var(--accent2);border:1px solid rgba(52,211,153,.25);}
+.sp-c .sp-badge{background:rgba(249,115,22,.1);color:var(--accent3);border:1px solid rgba(249,115,22,.25);}
+.sp-d .sp-badge{background:rgba(251,113,133,.1);color:var(--accent4);border:1px solid rgba(251,113,133,.25);}
+.sp-e .sp-badge{background:rgba(34,211,238,.1);color:var(--accent6);border:1px solid rgba(34,211,238,.25);}
+.sub-phase h2{font-size:1rem;font-weight:700;flex:1;}
+.sub-phase .sp-desc{font-size:.8rem;color:var(--muted);}
+
+/* ── SECTIONS ── */
+.section{background:var(--surface);border:1px solid var(--border);border-radius:9px;margin-bottom:1.5rem;overflow:hidden;}
+.sec-top{display:flex;align-items:center;gap:.75rem;padding:.9rem 1.3rem;background:var(--surface2);border-bottom:1px solid var(--border);}
+.sec-n{font-family:'JetBrains Mono',monospace;font-size:.58rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);background:var(--accent-dim);border:1px solid rgba(167,139,250,.2);padding:.14rem .44rem;border-radius:3px;}
+.sec-top h3{font-size:.92rem;font-weight:700;flex:1;}
+.sec-top .badge{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--muted);border:1px solid var(--border);padding:.14rem .4rem;border-radius:3px;}
+.sec-body{padding:1.4rem;}
+
+/* ── FILE LABELS ── */
+.file-block{margin-bottom:1.6rem;}
+.file-block:last-child{margin-bottom:0;}
+.file-lbl{display:flex;align-items:center;gap:.5rem;font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--accent3);margin-bottom:.4rem;}
+.file-lbl::before{content:'📄';font-size:.8rem;}
+.file-lbl.php::before{content:'🐘';}
+.file-lbl.js::before{content:'⚡';}
+.file-lbl.html::before{content:'🌐';}
+.file-lbl.sql::before{content:'🗄️';}
+.file-lbl.cmd::before{content:'💻';}
+.file-lbl.env::before{content:'🔑';}
+
+/* ── CODE BLOCKS ── */
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:7px;padding:1.1rem 1.3rem;font-family:'JetBrains Mono',monospace;font-size:.77rem;overflow-x:auto;line-height:1.85;}
+.kw{color:#c084fc;}.fn{color:#7dd3fc;}.str{color:#86efac;}.cm{color:#1e2030;font-style:italic;}.var{color:#fbbf24;}.num{color:#a78bfa;}.cls{color:#fde68a;}.tag{color:#86efac;}.val{color:#86efac;}.hl{display:block;background:rgba(167,139,250,.08);margin:0 -1.3rem;padding:0 1.3rem;border-left:2px solid var(--accent);}
+
+code{font-family:'JetBrains Mono',monospace;font-size:.8em;background:var(--surface2);border:1px solid var(--border);padding:.07rem .33rem;border-radius:3px;color:var(--accent);}
+
+/* ── INFO BOXES ── */
+.info-box{border-radius:6px;padding:.82rem 1rem;font-size:.84rem;margin:.75rem 0;display:flex;gap:.68rem;align-items:flex-start;}
+.info-box .icon{font-size:.92rem;flex-shrink:0;margin-top:1px;}
+.info-box.tip{background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.2);color:#86efac;}
+.info-box.warn{background:rgba(250,204,21,.07);border:1px solid rgba(250,204,21,.25);color:#fef08a;}
+.info-box.info{background:rgba(167,139,250,.07);border:1px solid rgba(167,139,250,.2);color:#c4b5fd;}
+.info-box.danger{background:rgba(251,113,133,.07);border:1px solid rgba(251,113,133,.2);color:#fca5a5;}
+
+.divider{border:none;border-top:1px solid var(--border);margin:1.2rem 0;}
+
+/* ── BADGES ── */
+.b-v{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.58rem;padding:.09rem .36rem;border-radius:3px;background:rgba(167,139,250,.1);color:var(--accent);border:1px solid rgba(167,139,250,.25);margin-left:.4rem;}
+.b-g{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.58rem;padding:.09rem .36rem;border-radius:3px;background:rgba(52,211,153,.1);color:var(--accent2);border:1px solid rgba(52,211,153,.25);margin-left:.4rem;}
+.b-o{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.58rem;padding:.09rem .36rem;border-radius:3px;background:rgba(249,115,22,.1);color:var(--accent3);border:1px solid rgba(249,115,22,.25);margin-left:.4rem;}
+
+/* ── GRID ── */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;}
+@media(max-width:700px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+.mini-card{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:1rem 1.1rem;}
+.mini-card .mc-icon{font-size:1.4rem;margin-bottom:.4rem;}
+.mini-card h4{font-size:.88rem;font-weight:700;margin-bottom:.3rem;}
+.mini-card p{font-size:.78rem;color:var(--muted);line-height:1.5;}
+.mini-card .mc-tag{font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.1rem .35rem;border-radius:3px;display:inline-block;margin-top:.5rem;}
+
+/* ── AI RESPONSE MOCK ── */
+.ai-response{background:var(--surface2);border:1px solid rgba(167,139,250,.2);border-radius:8px;padding:1.1rem 1.2rem;margin:.75rem 0;position:relative;}
+.ai-response::before{content:'🤖 AI Response';font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--accent);display:block;margin-bottom:.6rem;letter-spacing:1px;text-transform:uppercase;}
+.ai-response p{font-size:.85rem;color:var(--text);line-height:1.7;margin-bottom:.5rem;}
+.ai-response p:last-child{margin-bottom:0;}
+.ai-response strong{color:var(--accent5);}
+.ai-response .ai-badge{display:inline-block;background:rgba(167,139,250,.15);color:var(--accent);font-family:'JetBrains Mono',monospace;font-size:.65rem;padding:.12rem .4rem;border-radius:3px;margin:.15rem .1rem;}
+
+/* ── FLOW DIAGRAM ── */
+.flow{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.75rem 0;padding:1rem;background:var(--surface2);border:1px solid var(--border);border-radius:7px;}
+.flow-step{font-family:'JetBrains Mono',monospace;font-size:.7rem;font-weight:700;padding:.3rem .7rem;border-radius:4px;white-space:nowrap;}
+.fs-v{background:rgba(167,139,250,.12);color:var(--accent);border:1px solid rgba(167,139,250,.3);}
+.fs-g{background:rgba(52,211,153,.1);color:var(--accent2);border:1px solid rgba(52,211,153,.3);}
+.fs-o{background:rgba(249,115,22,.1);color:var(--accent3);border:1px solid rgba(249,115,22,.3);}
+.fs-y{background:rgba(250,204,21,.1);color:var(--accent5);border:1px solid rgba(250,204,21,.3);}
+.fs-c{background:rgba(34,211,238,.1);color:var(--accent6);border:1px solid rgba(34,211,238,.3);}
+.flow-arrow{color:var(--muted);font-size:1rem;}
+
+/* ── TABLE ── */
+.tbl{width:100%;border-collapse:collapse;font-size:.82rem;}
+.tbl th{font-family:'JetBrains Mono',monospace;font-size:.6rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left;padding:.42rem .7rem;border-bottom:1px solid var(--border);}
+.tbl td{padding:.52rem .7rem;border-bottom:1px solid rgba(22,22,37,.8);vertical-align:top;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl td:first-child{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--accent3);}
+
+/* ── DONE BANNER ── */
+.done-banner{text-align:center;padding:3rem 2rem;border:1px solid rgba(167,139,250,.2);border-radius:10px;background:rgba(167,139,250,.04);margin-top:2rem;}
+.done-banner h3{font-size:1.4rem;font-weight:900;color:var(--accent);margin-bottom:.5rem;}
+.done-banner p{color:var(--muted);font-size:.88rem;line-height:1.9;}
+.next-btn{display:inline-block;margin-top:1.2rem;font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:1px;text-transform:uppercase;background:var(--accent);color:var(--bg);padding:.68rem 1.7rem;border-radius:4px;font-weight:700;}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">CI3 · Phase 14</span>
+  <a href="#overview">Overview</a>
+  <a href="#setup">Setup API</a>
+  <a href="#service">AI Service</a>
+  <a href="#analisis">Analisis Laporan</a>
+  <a href="#prediksi">Prediksi Penjualan</a>
+  <a href="#rekomendasi">Rekomendasi Stok</a>
+  <a href="#chatbot">Chatbot</a>
+  <a href="#dashboard">Dashboard AI</a>
+  <a href="#streaming">Streaming</a>
+  <a href="#checklist">Checklist</a>
+</nav>
+
+<div class="hero">
+  <div class="phase-tag">▶ Phase 14 · AI Integration</div>
+  <h1>Integrasi <em>Kecerdasan Buatan</em><br>ke Aplikasi CI3</h1>
+  <p>Hubungkan Claude API (Anthropic) ke aplikasi CI3 untuk: analisis laporan otomatis, prediksi penjualan, rekomendasi stok, dan chatbot asisten bisnis langsung di dashboard.</p>
+</div>
+
+<div class="pb">
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s cur"></div>
+  <div class="pb-s"></div>
+</div>
+
+<div class="container">
+
+<!-- FEATURE PILLS -->
+<div class="feat-row">
+  <span class="feat-pill fp-v">🤖 Claude API</span>
+  <span class="feat-pill fp-g">📊 Analisis Laporan Otomatis</span>
+  <span class="feat-pill fp-o">📈 Prediksi Penjualan</span>
+  <span class="feat-pill fp-r">📦 Rekomendasi Stok</span>
+  <span class="feat-pill fp-y">💬 Chatbot Bisnis</span>
+  <span class="feat-pill fp-c">⚡ Streaming Response</span>
+  <span class="feat-pill fp-v">🧠 Insight Dashboard</span>
+  <span class="feat-pill fp-g">🔄 Cache Hasil AI</span>
+</div>
+
+<!-- ===== OVERVIEW ===== -->
+<div class="section" id="overview">
+  <div class="sec-top">
+    <span class="sec-n">14.1</span>
+    <h3>🗺️ Overview — Apa yang Dibangun</h3>
+    <span class="badge">Architecture</span>
+  </div>
+  <div class="sec-body">
+
+    <div class="grid3">
+      <div class="mini-card">
+        <div class="mc-icon">📊</div>
+        <h4>Analisis Laporan</h4>
+        <p>Kirim data penjualan ke Claude → dapat narasi analisis: tren, anomali, hari terbaik, perbandingan bulan lalu, insight actionable.</p>
+        <span class="mc-tag" style="background:rgba(167,139,250,.1);color:var(--accent);border:1px solid rgba(167,139,250,.2);">Auto-generate</span>
+      </div>
+      <div class="mini-card">
+        <div class="mc-icon">📈</div>
+        <h4>Prediksi Penjualan</h4>
+        <p>Data 3-6 bulan terakhir → Claude prediksi bulan depan: estimasi omzet, potensi tren naik/turun, faktor yang perlu diperhatikan.</p>
+        <span class="mc-tag" style="background:rgba(52,211,153,.1);color:var(--accent2);border:1px solid rgba(52,211,153,.2);">Forecast</span>
+      </div>
+      <div class="mini-card">
+        <div class="mc-icon">📦</div>
+        <h4>Rekomendasi Stok</h4>
+        <p>Data stok + histori penjualan → Claude rekomendasikan: produk yang perlu restock, quantity ideal, produk yang slow-moving.</p>
+        <span class="mc-tag" style="background:rgba(249,115,22,.1);color:var(--accent3);border:1px solid rgba(249,115,22,.2);">Inventory</span>
+      </div>
+      <div class="mini-card">
+        <div class="mc-icon">💬</div>
+        <h4>Chatbot Asisten</h4>
+        <p>User tanya langsung: "Produk apa yang paling laris bulan ini?" → AI jawab berdasarkan data real-time dari database.</p>
+        <span class="mc-tag" style="background:rgba(251,113,133,.1);color:var(--accent4);border:1px solid rgba(251,113,133,.2);">Conversational</span>
+      </div>
+      <div class="mini-card">
+        <div class="mc-icon">⚡</div>
+        <h4>Streaming Response</h4>
+        <p>Jawaban AI muncul karakter demi karakter (seperti ChatGPT) — tidak perlu tunggu response penuh selesai. UX lebih responsif.</p>
+        <span class="mc-tag" style="background:rgba(34,211,238,.1);color:var(--accent6);border:1px solid rgba(34,211,238,.2);">Real-time</span>
+      </div>
+      <div class="mini-card">
+        <div class="mc-icon">🔄</div>
+        <h4>Cache Hasil AI</h4>
+        <p>Hasil analisis di-cache di database selama 6 jam. Tidak perlu panggil API berkali-kali untuk data yang sama, hemat biaya.</p>
+        <span class="mc-tag" style="background:rgba(250,204,21,.1);color:var(--accent5);border:1px solid rgba(250,204,21,.2);">Cost-efficient</span>
+      </div>
+    </div>
+
+    <div class="info-box info" style="margin-top:1rem">
+      <span class="icon">🔑</span>
+      <div><strong>Model yang dipakai:</strong> <code>claude-sonnet-4-20250514</code> — cepat, murah, cukup cerdas untuk analisis bisnis. Daftar API key di <strong>console.anthropic.com</strong>. Biaya sekitar $0.003 per 1000 token input.</div>
+    </div>
+
+    <div class="flow">
+      <span class="flow-step fs-v">Data dari DB</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step fs-g">Format Prompt</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step fs-o">Claude API</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step fs-y">Parse Response</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step fs-c">Simpan Cache</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step fs-v">Tampilkan di View</span>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== SETUP ===== -->
+<div class="section" id="setup">
+  <div class="sec-top">
+    <span class="sec-n">14.2</span>
+    <h3>⚙️ Setup API Key &amp; Tabel Cache</h3>
+    <span class="badge">Config · SQL</span>
+  </div>
+  <div class="sec-body">
+
+    <div class="file-block">
+      <div class="file-lbl env">Tambahkan ke .env (di server) atau notification.php</div>
+<pre><span class="cm"># Anthropic Claude API</span>
+ANTHROPIC_API_KEY=sk-ant-api03-xxxxxxxxxxxxxxxxxxxxxxxx
+ANTHROPIC_MODEL=claude-sonnet-4-20250514
+ANTHROPIC_MAX_TOKENS=2000
+
+<span class="cm"># Cache AI responses (dalam menit)</span>
+AI_CACHE_MINUTES=360  <span class="cm"># 6 jam</span></pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl sql">Tabel cache hasil AI</div>
+<pre><span class="kw">CREATE TABLE</span> <span class="fn">ai_cache</span> (
+  <span class="var">id</span>          INT AUTO_INCREMENT PRIMARY KEY,
+  <span class="var">cache_key</span>   VARCHAR(<span class="num">100</span>) NOT NULL UNIQUE, <span class="cm">-- hash dari prompt/parameter</span>
+  <span class="var">feature</span>     VARCHAR(<span class="num">50</span>)  NOT NULL,        <span class="cm">-- 'analisis', 'prediksi', 'stok'</span>
+  <span class="var">prompt_hash</span> VARCHAR(<span class="num">64</span>)  NOT NULL,
+  <span class="var">response</span>    LONGTEXT     NOT NULL,
+  <span class="var">tokens_used</span> INT DEFAULT <span class="num">0</span>,
+  <span class="var">model</span>       VARCHAR(<span class="num">50</span>),
+  <span class="var">created_at</span>  DATETIME DEFAULT CURRENT_TIMESTAMP,
+  <span class="var">expires_at</span>  DATETIME NOT NULL,
+  INDEX (<span class="var">cache_key</span>),
+  INDEX (<span class="var">expires_at</span>)
+);
+
+<span class="kw">CREATE TABLE</span> <span class="fn">ai_chat_history</span> (
+  <span class="var">id</span>         INT AUTO_INCREMENT PRIMARY KEY,
+  <span class="var">session_id</span> VARCHAR(<span class="num">64</span>) NOT NULL, <span class="cm">-- session user</span>
+  <span class="var">user_id</span>    INT,
+  <span class="var">role</span>       ENUM(<span class="str">'user'</span>,<span class="str">'assistant'</span>) NOT NULL,
+  <span class="var">content</span>    TEXT NOT NULL,
+  <span class="var">created_at</span> DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX (<span class="var">session_id'</span>)
+);</pre>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== 14A: AI SERVICE ===== -->
+<div class="sub-phase sp-a" id="service">
+  <span class="sp-badge">14A</span>
+  <div>
+    <h2>🤖 AI Service — Core Library</h2>
+    <span class="sp-desc">Wrapper Claude API · Cache · Error handling · Token tracking</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-top">
+    <span class="sec-n">14.3</span>
+    <h3>📚 application/libraries/Ai_service.php</h3>
+    <span class="badge">Core Library</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl php">application/libraries/Ai_service.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">Ai_service</span> {
+
+  <span class="kw">private</span> <span class="var">$CI</span>;
+  <span class="kw">private</span> <span class="var">$api_key</span>;
+  <span class="kw">private</span> <span class="var">$model</span>;
+  <span class="kw">private</span> <span class="var">$max_tokens</span>;
+  <span class="kw">private</span> <span class="var">$api_url</span> = <span class="str">'https://api.anthropic.com/v1/messages'</span>;
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="var">$this</span>->CI         =& get_instance();
+    <span class="var">$this</span>->api_key    = getenv(<span class="str">'ANTHROPIC_API_KEY'</span>);
+    <span class="var">$this</span>->model      = getenv(<span class="str">'ANTHROPIC_MODEL'</span>)      ?: <span class="str">'claude-sonnet-4-20250514'</span>;
+    <span class="var">$this</span>->max_tokens = (int)(getenv(<span class="str">'ANTHROPIC_MAX_TOKENS'</span>) ?: <span class="num">2000</span>);
+  }
+
+  <span class="cm">/**
+   * Kirim prompt ke Claude, support cache otomatis
+   * @param string $prompt       pertanyaan / instruksi ke AI
+   * @param string $cache_key    key cache (null = tidak cache)
+   * @param int    $cache_menit  berapa menit cache berlaku
+   * @param array  $messages     riwayat chat (untuk multi-turn)
+   * @return array ['content' => string, 'tokens' => int, 'from_cache' => bool]
+   */</span>
+  <span class="kw">public function</span> <span class="fn">ask</span>(<span class="var">$prompt</span>, <span class="var">$cache_key</span> = <span class="kw">null</span>, <span class="var">$cache_menit</span> = <span class="num">360</span>, <span class="var">$messages</span> = []) {
+    <span class="cm">// Cek cache dulu</span>
+    <span class="kw">if</span> (<span class="var">$cache_key</span>) {
+      <span class="var">$cached</span> = <span class="var">$this</span>-><span class="fn">get_cache</span>(<span class="var">$cache_key</span>);
+      <span class="kw">if</span> (<span class="var">$cached</span>) {
+        <span class="kw">return</span> [<span class="str">'content'</span> => <span class="var">$cached</span>, <span class="str">'tokens'</span> => <span class="num">0</span>, <span class="str">'from_cache'</span> => <span class="kw">true</span>];
+      }
+    }
+
+    <span class="cm">// Bangun messages array</span>
+    <span class="kw">if</span> (<span class="kw">empty</span>(<span class="var">$messages</span>)) {
+      <span class="var">$messages</span> = [[<span class="str">'role'</span> => <span class="str">'user'</span>, <span class="str">'content'</span> => <span class="var">$prompt</span>]];
+    }
+
+    <span class="cm">// Panggil Claude API</span>
+    <span class="var">$result</span> = <span class="var">$this</span>-><span class="fn">_call_api</span>(<span class="var">$messages</span>);
+
+    <span class="kw">if</span> (!<span class="var">$result</span>[<span class="str">'success'</span>]) {
+      log_message(<span class="str">'error'</span>, <span class="str">'AI Service error: '</span> . <span class="var">$result</span>[<span class="str">'error'</span>]);
+      <span class="kw">return</span> [<span class="str">'content'</span> => <span class="str">'Maaf, layanan AI sedang tidak tersedia.'</span>, <span class="str">'tokens'</span> => <span class="num">0</span>, <span class="str">'from_cache'</span> => <span class="kw">false</span>];
+    }
+
+    <span class="var">$content</span> = <span class="var">$result</span>[<span class="str">'content'</span>];
+    <span class="var">$tokens</span>  = <span class="var">$result</span>[<span class="str">'tokens'</span>];
+
+    <span class="cm">// Simpan ke cache</span>
+    <span class="kw">if</span> (<span class="var">$cache_key</span>) {
+      <span class="var">$this</span>-><span class="fn">set_cache</span>(<span class="var">$cache_key</span>, <span class="var">$content</span>, <span class="var">$cache_menit</span>, <span class="var">$tokens</span>);
+    }
+
+    <span class="kw">return</span> [<span class="str">'content'</span> => <span class="var">$content</span>, <span class="str">'tokens'</span> => <span class="var">$tokens</span>, <span class="str">'from_cache'</span> => <span class="kw">false</span>];
+  }
+
+  <span class="cm">/** Multi-turn conversation (untuk chatbot) */</span>
+  <span class="kw">public function</span> <span class="fn">chat</span>(<span class="var">$messages</span>, <span class="var">$system_prompt</span> = <span class="str">''</span>) {
+    <span class="var">$result</span> = <span class="var">$this</span>-><span class="fn">_call_api</span>(<span class="var">$messages</span>, <span class="var">$system_prompt</span>);
+    <span class="kw">if</span> (!<span class="var">$result</span>[<span class="str">'success'</span>]) {
+      <span class="kw">return</span> [<span class="str">'content'</span> => <span class="str">'Maaf, terjadi kesalahan. Coba lagi.'</span>, <span class="str">'tokens'</span> => <span class="num">0</span>];
+    }
+    <span class="kw">return</span> [<span class="str">'content'</span> => <span class="var">$result</span>[<span class="str">'content'</span>], <span class="str">'tokens'</span> => <span class="var">$result</span>[<span class="str">'tokens'</span>]];
+  }
+
+  <span class="cm">/** Panggil Claude API via cURL */</span>
+  <span class="kw">private function</span> <span class="fn">_call_api</span>(<span class="var">$messages</span>, <span class="var">$system</span> = <span class="str">''</span>) {
+    <span class="var">$payload</span> = [
+      <span class="str">'model'</span>      => <span class="var">$this</span>->model,
+      <span class="str">'max_tokens'</span> => <span class="var">$this</span>->max_tokens,
+      <span class="str">'messages'</span>   => <span class="var">$messages</span>,
+    ];
+    <span class="kw">if</span> (<span class="var">$system</span>) <span class="var">$payload</span>[<span class="str">'system'</span>] = <span class="var">$system</span>;
+
+    <span class="var">$ch</span> = curl_init(<span class="var">$this</span>->api_url);
+    curl_setopt_array(<span class="var">$ch</span>, [
+      CURLOPT_RETURNTRANSFER => <span class="kw">true</span>,
+      CURLOPT_POST           => <span class="kw">true</span>,
+      CURLOPT_POSTFIELDS     => json_encode(<span class="var">$payload</span>),
+      CURLOPT_TIMEOUT        => <span class="num">60</span>,
+      CURLOPT_HTTPHEADER     => [
+        <span class="str">'Content-Type: application/json'</span>,
+        <span class="str">'x-api-key: '</span> . <span class="var">$this</span>->api_key,
+        <span class="str">'anthropic-version: 2023-06-01'</span>,
+      ],
+    ]);
+
+    <span class="var">$raw</span> = curl_exec(<span class="var">$ch</span>);
+    <span class="var">$err</span> = curl_error(<span class="var">$ch</span>);
+    curl_close(<span class="var">$ch</span>);
+
+    <span class="kw">if</span> (<span class="var">$err</span>) <span class="kw">return</span> [<span class="str">'success'</span>=><span class="kw">false</span>, <span class="str">'error'</span>=><span class="var">$err</span>];
+
+    <span class="var">$data</span> = json_decode(<span class="var">$raw</span>, <span class="kw">true</span>);
+
+    <span class="kw">if</span> (isset(<span class="var">$data</span>[<span class="str">'error'</span>])) {
+      <span class="kw">return</span> [<span class="str">'success'</span>=><span class="kw">false</span>, <span class="str">'error'</span>=><span class="var">$data</span>[<span class="str">'error'</span>][<span class="str">'message'</span>]];
+    }
+
+    <span class="kw">return</span> [
+      <span class="str">'success'</span> => <span class="kw">true</span>,
+      <span class="str">'content'</span> => <span class="var">$data</span>[<span class="str">'content'</span>][<span class="num">0</span>][<span class="str">'text'</span>] ?? <span class="str">''</span>,
+      <span class="str">'tokens'</span>  => (<span class="var">$data</span>[<span class="str">'usage'</span>][<span class="str">'input_tokens'</span>] ?? <span class="num">0</span>)
+                 + (<span class="var">$data</span>[<span class="str">'usage'</span>][<span class="str">'output_tokens'</span>] ?? <span class="num">0</span>),
+    ];
+  }
+
+  <span class="cm">/** Ambil dari cache */</span>
+  <span class="kw">private function</span> <span class="fn">get_cache</span>(<span class="var">$key</span>) {
+    <span class="var">$row</span> = <span class="var">$this</span>->CI->db->query(<span class="str">"
+      SELECT response FROM ai_cache
+      WHERE cache_key = ? AND expires_at > NOW()
+      LIMIT 1
+    "</span>, [<span class="var">$key</span>])->row();
+    <span class="kw">return</span> <span class="var">$row</span> ? <span class="var">$row</span>->response : <span class="kw">null</span>;
+  }
+
+  <span class="cm">/** Simpan ke cache */</span>
+  <span class="kw">private function</span> <span class="fn">set_cache</span>(<span class="var">$key</span>, <span class="var">$content</span>, <span class="var">$menit</span>, <span class="var">$tokens</span> = <span class="num">0</span>) {
+    <span class="var">$this</span>->CI->db->query(<span class="str">"
+      INSERT INTO ai_cache (cache_key, feature, prompt_hash, response, tokens_used, model, expires_at)
+      VALUES (?, 'general', MD5(?), ?, ?, ?, DATE_ADD(NOW(), INTERVAL ? MINUTE))
+      ON DUPLICATE KEY UPDATE response=VALUES(response), expires_at=VALUES(expires_at)
+    "</span>, [<span class="var">$key</span>, <span class="var">$key</span>, <span class="var">$content</span>, <span class="var">$tokens</span>, <span class="var">$this</span>->model, <span class="var">$menit</span>]);
+  }
+
+  <span class="cm">/** Hapus cache kadaluarsa (jalankan via cron) */</span>
+  <span class="kw">public function</span> <span class="fn">cleanup_cache</span>() {
+    <span class="var">$this</span>->CI->db->query(<span class="str">"DELETE FROM ai_cache WHERE expires_at < NOW()"</span>);
+  }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 14B: ANALISIS LAPORAN ===== -->
+<div class="sub-phase sp-b" id="analisis">
+  <span class="sp-badge">14B</span>
+  <div>
+    <h2>📊 Analisis Laporan Otomatis</h2>
+    <span class="sp-desc">Kirim data penjualan → Claude buat narasi analisis lengkap</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-top">
+    <span class="sec-n">14.4</span>
+    <h3>📊 Controller: Analisis Penjualan Bulanan</h3>
+    <span class="badge">application/controllers/AiAnalysis.php</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl php">application/controllers/AiAnalysis.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">AiAnalysis</span> <span class="kw">extends</span> MY_Controller {
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="kw">parent</span>::__construct();
+    <span class="var">$this</span>->load->library(<span class="str">'Ai_service'</span>);
+    <span class="var">$this</span>->load->model(<span class="str">'Laporan_model'</span>);
+  }
+
+  <span class="cm">/* ══ AJAX: Analisis laporan bulan tertentu ══ */</span>
+  <span class="kw">public function</span> <span class="fn">analisis_bulanan</span>() {
+    <span class="var">$bulan</span> = (int)<span class="var">$this</span>->input->post(<span class="str">'bulan'</span>);
+    <span class="var">$tahun</span> = (int)<span class="var">$this</span>->input->post(<span class="str">'tahun'</span>);
+
+    <span class="cm">// Ambil semua data yang diperlukan</span>
+    <span class="var">$kpi</span>         = <span class="var">$this</span>->Laporan_model->get_kpi(<span class="var">$bulan</span>, <span class="var">$tahun</span>);
+    <span class="var">$data_harian</span> = <span class="var">$this</span>->Laporan_model->get_harian(<span class="var">$bulan</span>, <span class="var">$tahun</span>);
+    <span class="var">$top_produk</span>  = <span class="var">$this</span>->Laporan_model->get_top_produk(<span class="var">$bulan</span>, <span class="var">$tahun</span>, <span class="num">5</span>);
+
+    <span class="cm">// Cache key unik per bulan/tahun</span>
+    <span class="var">$cache_key</span>   = <span class="str">'analisis_'</span>.<span class="var">$tahun</span>.<span class="str">'_'</span>.<span class="var">$bulan</span>;
+
+    <span class="cm">// Format data untuk prompt</span>
+    <span class="var">$nama_bulan</span>  = [<span class="str">''</span>,<span class="str">'Januari'</span>,<span class="str">'Februari'</span>,<span class="str">'Maret'</span>,<span class="str">'April'</span>,<span class="str">'Mei'</span>,<span class="str">'Juni'</span>,
+                    <span class="str">'Juli'</span>,<span class="str">'Agustus'</span>,<span class="str">'September'</span>,<span class="str">'Oktober'</span>,<span class="str">'November'</span>,<span class="str">'Desember'</span>];<span class="var">
+    $top_list</span> = implode(<span class="str">"\n"</span>, array_map(
+      <span class="kw">fn</span>(<span class="var">$p</span>) => <span class="str">"- "</span>.<span class="var">$p</span>->nama_produk.<span class="str">" ("</span>.<span class="var">$p</span>->total_qty.<span class="str">" pcs, Rp "</span>.number_format(<span class="var">$p</span>->total_nilai,<span class="num">0</span>).<span class="str">")"</span>,
+      <span class="var">$top_produk</span>
+    ));
+
+    <span class="var">$omzet_harian</span> = [];
+    <span class="kw">foreach</span> (<span class="var">$data_harian</span> <span class="kw">as</span> <span class="var">$tgl</span> => <span class="var">$d</span>) {
+      <span class="var">$omzet_harian</span>[] = date(<span class="str">'d'</span>, strtotime(<span class="var">$tgl</span>)).<span class="str">": Rp "</span>.number_format(<span class="var">$d</span>->omzet,<span class="num">0</span>).<span class="str">" ("</span>.<span class="var">$d</span>->jumlah_trx.<span class="str">" trx)"</span>;
+    }
+
+    <span class="var">$prompt</span> = <span class="str">"Kamu adalah analis bisnis untuk toko retail. Analisis data penjualan berikut dengan bahasa Indonesia yang ringkas, jelas, dan actionable.
+
+**Periode:** "</span>.<span class="var">$nama_bulan</span>[<span class="var">$bulan</span>].<span class="str">" "</span>.<span class="var">$tahun</span>.<span class="str">"
+
+**KPI Bulan Ini:**
+- Total Omzet: Rp "</span>.number_format(<span class="var">$kpi</span>[<span class="str">'omzet'</span>],<span class="num">0</span>).<span class="str">"
+- Growth vs Bulan Lalu: "</span>.<span class="var">$kpi</span>[<span class="str">'omzet_growth'</span>].<span class="str">"%
+- Total Transaksi: "</span>.<span class="var">$kpi</span>[<span class="str">'trx'</span>].<span class="str">" (growth: "</span>.<span class="var">$kpi</span>[<span class="str">'trx_growth'</span>].<span class="str">"%)"</span>.<span class="str">"
+- Rata-rata per Transaksi: Rp "</span>.number_format(<span class="var">$kpi</span>[<span class="str">'avg_trx'</span>],<span class="num">0</span>).<span class="str">"
+- Hari Aktif Berjualan: "</span>.<span class="var">$kpi</span>[<span class="str">'hari_aktif'</span>].<span class="str">" hari
+
+**5 Produk Terlaris:**
+"</span>.<span class="var">$top_list</span>.<span class="str">"
+
+**Data Omzet Harian:**
+"</span>.implode(<span class="str">"\n"</span>, array_slice(<span class="var">$omzet_harian</span>, <span class="num">0</span>, <span class="num">15</span>)).<span class="str">"
+
+Berikan analisis yang mencakup:
+1. **Ringkasan Performa** — bagaimana bulan ini dibanding lalu
+2. **Tren & Pola** — hari apa penjualan tinggi/rendah, pola mingguan
+3. **Highlight Produk** — produk dominan dan maknanya
+4. **Peringatan** — jika ada anomali atau penurunan yang perlu diperhatikan
+5. **Rekomendasi Aksi** — 3 langkah konkret untuk bulan depan
+
+Gunakan emoji yang relevan. Format dengan heading yang jelas. Maksimal 400 kata."</span>;
+
+    <span class="var">$result</span> = <span class="var">$this</span>->ai_service->ask(<span class="var">$prompt</span>, <span class="var">$cache_key</span>, <span class="num">360</span>);
+
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([
+      <span class="str">'status'</span>     => <span class="kw">true</span>,
+      <span class="str">'analisis'</span>   => <span class="var">$result</span>[<span class="str">'content'</span>],
+      <span class="str">'from_cache'</span> => <span class="var">$result</span>[<span class="str">'from_cache'</span>],
+      <span class="str">'tokens'</span>     => <span class="var">$result</span>[<span class="str">'tokens'</span>],
+    ]);
+  }
+}</pre>
+    </div>
+
+    <div class="ai-response">
+      <p><strong>📈 Ringkasan Performa</strong> — Maret 2025 mencatat omzet Rp 47,3 juta, <strong>naik 12,4%</strong> dari Februari. Peningkatan ini solid mengingat Februari adalah bulan terpendek.</p>
+      <p><strong>📅 Tren & Pola</strong> — Weekend (Sabtu-Minggu) konsisten 35-40% lebih tinggi dari weekday. Puncak terjadi tanggal 15 (payday) dan 28-29. Hari Senin selalu terendah dalam seminggu.</p>
+      <p><strong>🏆 Highlight Produk</strong> — Laptop ASUS VivoBook mendominasi 23% nilai penjualan, namun hanya 8 unit. Mie Goreng volume tertinggi (420 pcs) tapi margin kecil.</p>
+      <p><strong>⚠️ Peringatan</strong> — Tanggal 11-13 nihil transaksi. Jika bukan libur, ada kemungkinan masalah operasional yang perlu dievaluasi.</p>
+      <p><strong>✅ Rekomendasi Aksi:</strong> <span class="ai-badge">Promosi Senin</span> <span class="ai-badge">Bundle Laptop+Aksesoris</span> <span class="ai-badge">Stok Laptop +20%</span></p>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== 14C: PREDIKSI ===== -->
+<div class="sub-phase sp-c" id="prediksi">
+  <span class="sp-badge">14C</span>
+  <div>
+    <h2>📈 Prediksi Penjualan Bulan Depan</h2>
+    <span class="sp-desc">Data 6 bulan terakhir → forecast omzet & tren</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-top">
+    <span class="sec-n">14.5</span>
+    <h3>📈 Method prediksi_bulan_depan()</h3>
+    <span class="badge">AiAnalysis.php</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl php">Tambahkan ke AiAnalysis.php</div>
+<pre><span class="cm">/* ══ AJAX: Prediksi penjualan bulan depan ══ */</span>
+<span class="kw">public function</span> <span class="fn">prediksi_bulan_depan</span>() {
+  <span class="var">$bulan_depan</span> = (int)date(<span class="str">'n'</span>) + <span class="num">1</span>;
+  <span class="var">$tahun</span>       = (int)date(<span class="str">'Y'</span>);
+  <span class="kw">if</span> (<span class="var">$bulan_depan</span> > <span class="num">12</span>) { <span class="var">$bulan_depan</span> = <span class="num">1</span>; <span class="var">$tahun</span>++; }
+
+  <span class="var">$cache_key</span>  = <span class="str">'prediksi_'</span>.<span class="var">$tahun</span>.<span class="str">'_'</span>.<span class="var">$bulan_depan</span>.<span class="str">'_v2'</span>;
+
+  <span class="cm">// Kumpulkan data 6 bulan terakhir</span>
+  <span class="var">$histori</span>    = [];
+  <span class="var">$nama_bulan</span> = [<span class="str">''</span>,<span class="str">'Jan'</span>,<span class="str">'Feb'</span>,<span class="str">'Mar'</span>,<span class="str">'Apr'</span>,<span class="str">'Mei'</span>,<span class="str">'Jun'</span>,
+                  <span class="str">'Jul'</span>,<span class="str">'Agu'</span>,<span class="str">'Sep'</span>,<span class="str">'Okt'</span>,<span class="str">'Nov'</span>,<span class="str">'Des'</span>];
+
+  <span class="kw">for</span> (<span class="var">$i</span> = <span class="num">5</span>; <span class="var">$i</span> >= <span class="num">0</span>; <span class="var">$i</span>--) {
+    <span class="var">$ts</span>   = strtotime(<span class="str">"-"</span>.<span class="var">$i</span>.<span class="str">" months"</span>);
+    <span class="var">$b</span>    = (int)date(<span class="str">'n'</span>, <span class="var">$ts</span>);
+    <span class="var">$t</span>    = (int)date(<span class="str">'Y'</span>, <span class="var">$ts</span>);
+    <span class="var">$kpi</span>  = <span class="var">$this</span>->Laporan_model->get_kpi(<span class="var">$b</span>, <span class="var">$t</span>);
+    <span class="var">$histori</span>[] = <span class="var">$nama_bulan</span>[<span class="var">$b</span>].<span class="str">" "</span>.<span class="var">$t</span>.<span class="str">": omzet Rp "</span>
+                .number_format(<span class="var">$kpi</span>[<span class="str">'omzet'</span>],<span class="num">0</span>)
+                .<span class="str">", "</span>.<span class="var">$kpi</span>[<span class="str">'trx'</span>].<span class="str">" transaksi"</span>
+                .<span class="str">", growth "</span>.<span class="var">$kpi</span>[<span class="str">'omzet_growth'</span>].<span class="str">"%"</span>;
+  }
+
+  <span class="cm">// Info tambahan konteks</span>
+  <span class="var">$hari_dalam_bulan</span> = cal_days_in_month(CAL_GREGORIAN, <span class="var">$bulan_depan</span>, <span class="var">$tahun</span>);
+
+  <span class="var">$prompt</span> = <span class="str">"Kamu adalah analis keuangan bisnis retail. Berdasarkan data historis berikut, buat prediksi penjualan untuk bulan depan.
+
+**Data Historis 6 Bulan Terakhir:**
+"</span>.implode(<span class="str">"\n"</span>, <span class="var">$histori</span>).<span class="str">"
+
+**Konteks:**
+- Bulan yang diprediksi: "</span>.<span class="var">$nama_bulan</span>[<span class="var">$bulan_depan</span>].<span class="str">" "</span>.<span class="var">$tahun</span>.<span class="str">"
+- Jumlah hari: "</span>.<span class="var">$hari_dalam_bulan</span>.<span class="str">" hari
+
+Berikan prediksi yang mencakup:
+1. **Estimasi Omzet** — range realistis (optimis/moderat/pesimis) dalam Rupiah
+2. **Estimasi Transaksi** — perkiraan jumlah transaksi
+3. **Faktor Pendukung** — hal yang bisa mendorong penjualan naik
+4. **Faktor Risiko** — hal yang bisa menekan penjualan
+5. **Confidence Level** — seberapa yakin prediksi ini (rendah/sedang/tinggi) dan alasannya
+
+Berikan angka yang spesifik, bukan range yang terlalu lebar. Gunakan analisis tren yang terlihat dari data."</span>;
+
+  <span class="var">$result</span> = <span class="var">$this</span>->ai_service->ask(<span class="var">$prompt</span>, <span class="var">$cache_key</span>, <span class="num">720</span>); <span class="cm">// cache 12 jam</span>
+
+  <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([
+    <span class="str">'status'</span>     => <span class="kw">true</span>,
+    <span class="str">'prediksi'</span>   => <span class="var">$result</span>[<span class="str">'content'</span>],
+    <span class="str">'bulan_depan'</span>=> <span class="var">$nama_bulan</span>[<span class="var">$bulan_depan</span>].<span class="str">' '</span>.<span class="var">$tahun</span>,
+    <span class="str">'from_cache'</span> => <span class="var">$result</span>[<span class="str">'from_cache'</span>],
+  ]);
+}</pre>
+    </div>
+
+    <div class="ai-response">
+      <p><strong>📊 Estimasi Omzet April 2025:</strong><br>
+      — Optimis: <strong>Rp 54–56 juta</strong> (jika promo aktif + trend weekend naik)<br>
+      — Moderat: <strong>Rp 48–52 juta</strong> (baseline dari tren 3 bulan terakhir)<br>
+      — Pesimis: <strong>Rp 42–45 juta</strong> (jika ada gangguan operasional)</p>
+      <p><strong>📈 Estimasi Transaksi:</strong> 280–320 transaksi</p>
+      <p><strong>✅ Faktor Pendukung:</strong> <span class="ai-badge">Akhir bulan maret kuat</span> <span class="ai-badge">April = 30 hari</span> <span class="ai-badge">Momentum growth 12%</span></p>
+      <p><strong>⚠️ Faktor Risiko:</strong> <span class="ai-badge">Libur lebaran</span> <span class="ai-badge">Stok laptop terbatas</span></p>
+      <p><strong>🎯 Confidence Level: Sedang</strong> — Data 6 bulan cukup, tapi ada variabel musiman (lebaran) yang sulit diprediksi.</p>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== 14D: REKOMENDASI STOK ===== -->
+<div class="sub-phase sp-d" id="rekomendasi">
+  <span class="sp-badge">14D</span>
+  <div>
+    <h2>📦 Rekomendasi Stok &amp; Pembelian</h2>
+    <span class="sp-desc">Analisis stok + penjualan → saran restock, slow-moving, EOQ</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-top">
+    <span class="sec-n">14.6</span>
+    <h3>📦 Method rekomendasi_stok()</h3>
+    <span class="badge">AiAnalysis.php</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl php">Tambahkan ke AiAnalysis.php</div>
+<pre><span class="cm">/* ══ AJAX: Rekomendasi stok berdasarkan data penjualan ══ */</span>
+<span class="kw">public function</span> <span class="fn">rekomendasi_stok</span>() {
+  <span class="var">$cache_key</span> = <span class="str">'stok_rekomendasi_'</span>.date(<span class="str">'Ymd_H'</span>); <span class="cm">// refresh tiap jam</span>
+
+  <span class="cm">// Ambil data stok & penjualan 30 hari terakhir</span>
+  <span class="var">$produk_data</span> = <span class="var">$this</span>->db->query(<span class="str">"
+    SELECT
+      p.nama,
+      p.kode,
+      p.stok,
+      p.satuan,
+      COALESCE(SUM(pd.qty), 0)      AS terjual_30hari,
+      COALESCE(AVG(pd.qty), 0)      AS avg_per_trx,
+      COUNT(DISTINCT pd.penjualan_id) AS frekuensi_trx,
+      CASE
+        WHEN COALESCE(SUM(pd.qty), 0) = 0 THEN 999
+        ELSE ROUND(p.stok / (SUM(pd.qty) / 30))
+      END AS estimasi_hari_habis
+    FROM produk p
+    LEFT JOIN penjualan_detail pd ON pd.produk_id = p.id
+    LEFT JOIN penjualan pj ON pj.id = pd.penjualan_id
+      AND pj.tanggal >= DATE_SUB(CURDATE(), INTERVAL 30 DAY)
+      AND pj.status = 'lunas'
+    WHERE p.deleted_at IS NULL AND p.is_active = 1
+    GROUP BY p.id
+    ORDER BY terjual_30hari DESC
+    LIMIT 20
+  "</span>)->result();
+
+  <span class="kw">if</span> (<span class="kw">empty</span>(<span class="var">$produk_data</span>)) {
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([<span class="str">'status'</span>=><span class="kw">false</span>, <span class="str">'msg'</span>=><span class="str">'Data produk tidak cukup'</span>]);
+  }
+
+  <span class="cm">// Format data produk</span>
+  <span class="var">$lines</span> = array_map(<span class="kw">fn</span>(<span class="var">$p</span>) =>
+    <span class="str">"- "</span>.<span class="var">$p</span>->nama.<span class="str">" | stok: "</span>.<span class="var">$p</span>->stok.<span class="str">" "</span>.<span class="var">$p</span>->satuan
+    .<span class="str">" | terjual 30hr: "</span>.<span class="var">$p</span>->terjual_30hari
+    .<span class="str">" | est. habis: "</span>.(<span class="var">$p</span>->estimasi_hari_habis >= <span class="num">999</span> ? <span class="str">"tidak terjual"</span> : <span class="var">$p</span>->estimasi_hari_habis.<span class="str">" hari"</span>),
+  <span class="var">$produk_data</span>);
+
+  <span class="var">$prompt</span> = <span class="str">"Kamu adalah konsultan inventory untuk toko retail. Analisis data stok berikut dan berikan rekomendasi pembelian yang spesifik.
+
+**Data Stok & Penjualan 30 Hari Terakhir:**
+"</span>.implode(<span class="str">"\n"</span>, <span class="var">$lines</span>).<span class="str">"
+
+**Tugas:**
+1. **SEGERA RESTOCK** — Produk dengan estimasi habis ≤14 hari, rekomendasikan qty beli
+2. **PERLU DIPERHATIKAN** — Produk estimasi habis 15-30 hari
+3. **SLOW MOVING** — Produk dengan penjualan sangat rendah atau nol, sarankan tindakan
+4. **PRIORITAS INVESTASI** — Produk yang worth dibeli lebih banyak karena tren bagus
+
+Format respons sebagai daftar yang jelas dengan emoji dan angka yang spesifik.
+Untuk produk restock, sebutkan qty yang direkomendasikan (target stok 30-45 hari ke depan)."</span>;
+
+  <span class="var">$result</span> = <span class="var">$this</span>->ai_service->ask(<span class="var">$prompt</span>, <span class="var">$cache_key</span>, <span class="num">60</span>); <span class="cm">// cache 1 jam</span>
+
+  <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([
+    <span class="str">'status'</span>      => <span class="kw">true</span>,
+    <span class="str">'rekomendasi'</span> => <span class="var">$result</span>[<span class="str">'content'</span>],
+    <span class="str">'from_cache'</span>  => <span class="var">$result</span>[<span class="str">'from_cache'</span>],
+  ]);
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 14E: CHATBOT ===== -->
+<div class="sub-phase sp-e" id="chatbot">
+  <span class="sp-badge">14E</span>
+  <div>
+    <h2>💬 Chatbot Asisten Bisnis</h2>
+    <span class="sp-desc">Tanya jawab natural language berdasarkan data real-time</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-top">
+    <span class="sec-n">14.7</span>
+    <h3>💬 Chatbot Controller + System Prompt</h3>
+    <span class="badge">application/controllers/AiChat.php</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl php">application/controllers/AiChat.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">AiChat</span> <span class="kw">extends</span> MY_Controller {
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="kw">parent</span>::__construct();
+    <span class="var">$this</span>->load->library(<span class="str">'Ai_service'</span>);
+  }
+
+  <span class="cm">/* ══ AJAX: Kirim pesan ke chatbot ══ */</span>
+  <span class="kw">public function</span> <span class="fn">send</span>() {
+    <span class="var">$user_msg</span>   = trim(<span class="var">$this</span>->input->post(<span class="str">'message'</span>, <span class="kw">TRUE</span>));
+    <span class="var">$session_id</span> = <span class="var">$this</span>->session->session_id;
+
+    <span class="kw">if</span> (<span class="kw">empty</span>(<span class="var">$user_msg</span>)) {
+      <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([<span class="str">'status'</span>=><span class="kw">false</span>], <span class="num">400</span>);
+    }
+
+    <span class="cm">// Simpan pesan user ke history</span>
+    <span class="var">$this</span>->db->insert(<span class="str">'ai_chat_history'</span>, [
+      <span class="str">'session_id'</span> => <span class="var">$session_id</span>,
+      <span class="str">'user_id'</span>    => <span class="var">$this</span>->user_id,
+      <span class="str">'role'</span>       => <span class="str">'user'</span>,
+      <span class="str">'content'</span>    => <span class="var">$user_msg</span>,
+    ]);
+
+    <span class="cm">// Ambil riwayat chat (max 10 pesan terakhir)</span>
+    <span class="var">$history</span> = <span class="var">$this</span>->db->query(<span class="str">"
+      SELECT role, content FROM ai_chat_history
+      WHERE session_id = ? ORDER BY id DESC LIMIT 20
+    "</span>, [<span class="var">$session_id</span>])->result();
+
+    <span class="var">$messages</span> = array_reverse(array_map(<span class="kw">fn</span>(<span class="var">$h</span>) => [
+      <span class="str">'role'</span>    => <span class="var">$h</span>->role,
+      <span class="str">'content'</span> => <span class="var">$h</span>->content,
+    ], (array)<span class="var">$history</span>));
+
+    <span class="cm">// Ambil konteks data realtime untuk system prompt</span>
+    <span class="var">$bulan_ini</span>   = date(<span class="str">'n'</span>); <span class="var">$tahun_ini</span> = date(<span class="str">'Y'</span>);
+    <span class="var">$total_produk</span>= <span class="var">$this</span>->db->count_all_results(<span class="str">'produk'</span>);
+    <span class="var">$trx_hari_ini</span>= <span class="var">$this</span>->db->where(<span class="str">'DATE(tanggal)'</span>, date(<span class="str">'Y-m-d'</span>))
+                              ->where(<span class="str">'status'</span>,<span class="str">'lunas'</span>)->count_all_results(<span class="str">'penjualan'</span>);
+    <span class="var">$omzet_hari</span>  = <span class="var">$this</span>->db->query(<span class="str">"
+      SELECT COALESCE(SUM(total-diskon),0) AS omzet
+      FROM penjualan WHERE DATE(tanggal)=CURDATE() AND status='lunas'
+    "</span>)->row()->omzet ?? <span class="num">0</span>;
+
+    <span class="var">$system_prompt</span> = <span class="str">"Kamu adalah asisten bisnis cerdas bernama **MyApp AI** untuk aplikasi manajemen toko.
+
+**Konteks Toko Saat Ini:**
+- Tanggal: "</span>.date(<span class="str">'d F Y, H:i'</span>).<span class="str">"
+- Total Produk Aktif: "</span>.<span class="var">$total_produk</span>.<span class="str">"
+- Transaksi Hari Ini: "</span>.<span class="var">$trx_hari_ini</span>.<span class="str">" transaksi
+- Omzet Hari Ini: Rp "</span>.number_format(<span class="var">$omzet_hari</span>,<span class="num">0</span>).<span class="str">"
+- Bulan Berjalan: "</span>.date(<span class="str">'F Y'</span>).<span class="str">"
+
+**Kemampuanmu:**
+- Jawab pertanyaan tentang data penjualan, stok, produk
+- Berikan saran bisnis yang praktis
+- Bantu interpretasi laporan
+- Jelaskan tren atau anomali
+
+**Aturan:**
+- Gunakan bahasa Indonesia yang ramah dan profesional
+- Jawaban ringkas (maks 3 paragraf kecuali diminta detail)
+- Jika butuh data spesifik yang tidak tersedia, arahkan user untuk membuka halaman laporan
+- Gunakan emoji secukupnya untuk keterbacaan"</span>;
+
+    <span class="var">$result</span> = <span class="var">$this</span>->ai_service->chat(<span class="var">$messages</span>, <span class="var">$system_prompt</span>);
+
+    <span class="cm">// Simpan response AI ke history</span>
+    <span class="var">$this</span>->db->insert(<span class="str">'ai_chat_history'</span>, [
+      <span class="str">'session_id'</span> => <span class="var">$session_id</span>,
+      <span class="str">'user_id'</span>    => <span class="var">$this</span>->user_id,
+      <span class="str">'role'</span>       => <span class="str">'assistant'</span>,
+      <span class="str">'content'</span>    => <span class="var">$result</span>[<span class="str">'content'</span>],
+    ]);
+
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([
+      <span class="str">'status'</span>  => <span class="kw">true</span>,
+      <span class="str">'reply'</span>   => <span class="var">$result</span>[<span class="str">'content'</span>],
+      <span class="str">'tokens'</span>  => <span class="var">$result</span>[<span class="str">'tokens'</span>],
+    ]);
+  }
+
+  <span class="cm">/* ══ Hapus history chat sesi ini ══ */</span>
+  <span class="kw">public function</span> <span class="fn">clear</span>() {
+    <span class="var">$this</span>->db->where(<span class="str">'session_id'</span>, <span class="var">$this</span>->session->session_id)
+              ->delete(<span class="str">'ai_chat_history'</span>);
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([<span class="str">'status'</span>=><span class="kw">true</span>]);
+  }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DASHBOARD WIDGET ===== -->
+<div class="section" id="dashboard">
+  <div class="sec-top">
+    <span class="sec-n">14.8</span>
+    <h3>🖥️ Widget AI di Dashboard + Chatbot UI</h3>
+    <span class="badge">View + JS</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl html">Widget AI di views/dashboard/index.php — tambahkan</div>
+<pre><span class="cm">&lt;!-- AI Insight Widget --&gt;</span>
+<span class="tag">&lt;div class="row mt-3"&gt;
+  &lt;div class="col-md-8"&gt;
+    &lt;div class="card card-outline card-purple"&gt;
+      &lt;div class="card-header"&gt;
+        &lt;h3 class="card-title"&gt;
+          &lt;i class="fas fa-brain mr-2 text-purple"&gt;&lt;/i&gt;
+          &lt;b&gt;AI Insight&lt;/b&gt; — Analisis Bulan Ini
+        &lt;/h3&gt;
+        &lt;div class="card-tools"&gt;
+          &lt;button class="btn btn-sm btn-outline-purple" id="btnRefreshAI"&gt;
+            &lt;i class="fas fa-sync"&gt;&lt;/i&gt; Refresh Analisis
+          &lt;/button&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class="card-body"&gt;
+        &lt;div id="aiInsightContent"&gt;
+          &lt;div class="text-center py-4"&gt;
+            &lt;i class="fas fa-robot fa-2x text-muted mb-2"&gt;&lt;/i&gt;
+            &lt;p class="text-muted"&gt;Klik "Refresh Analisis" untuk mendapatkan insight AI&lt;/p&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;small class="text-muted" id="aiCacheInfo"&gt;&lt;/small&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+
+  &lt;!-- Chatbot Widget --&gt;
+  &lt;div class="col-md-4"&gt;
+    &lt;div class="card" style="height:420px;display:flex;flex-direction:column"&gt;
+      &lt;div class="card-header py-2"&gt;
+        &lt;h5 class="mb-0"&gt;
+          &lt;i class="fas fa-comments mr-2 text-info"&gt;&lt;/i&gt;MyApp AI
+        &lt;/h5&gt;
+        &lt;button class="btn btn-xs btn-outline-secondary float-right" id="btnClearChat"&gt;
+          &lt;i class="fas fa-trash"&gt;&lt;/i&gt;
+        &lt;/button&gt;
+      &lt;/div&gt;
+      &lt;div class="card-body" id="chatMessages" style="overflow-y:auto;flex:1;padding:.75rem"&gt;
+        &lt;div class="ai-bubble assistant"&gt;
+          👋 Halo! Saya MyApp AI. Tanya apa saja tentang bisnis Anda!
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class="card-footer py-2"&gt;
+        &lt;div class="input-group input-group-sm"&gt;
+          &lt;input type="text" id="chatInput" class="form-control"
+                 placeholder="Tanya sesuatu..." autocomplete="off"&gt;
+          &lt;div class="input-group-append"&gt;
+            &lt;button class="btn btn-info" id="btnSendChat"&gt;
+              &lt;i class="fas fa-paper-plane"&gt;&lt;/i&gt;
+            &lt;/button&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class="text-muted mt-1" style="font-size:.7rem"&gt;
+          Contoh: "Produk apa terlaris bulan ini?" · "Stok apa yang perlu diisi?"
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- CSS Chatbot Bubbles --&gt;
+&lt;style&gt;
+.ai-bubble{padding:.6rem .85rem;border-radius:12px;margin-bottom:.6rem;font-size:.85rem;line-height:1.5;max-width:85%;}
+.ai-bubble.user{background:#007bff;color:#fff;margin-left:auto;border-radius:12px 12px 2px 12px;}
+.ai-bubble.assistant{background:#f0f0f0;color:#333;border-radius:12px 12px 12px 2px;}
+.ai-bubble.typing{background:#f0f0f0;color:#888;font-style:italic;}
+.ai-bubble p{margin-bottom:.3rem;}.ai-bubble p:last-child{margin-bottom:0;}
+.ai-bubble strong{color:#1d4ed8;}
+#aiInsightContent h2,#aiInsightContent h3{font-size:.9rem;margin:.4rem 0;}
+#aiInsightContent p{font-size:.84rem;margin-bottom:.3rem;}
+&lt;/style&gt;</span></pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl js">assets/js/ai-dashboard.js <span class="b-g">BARU</span></div>
+<pre><span class="cm">/**
+ * AI Dashboard — Insight + Chatbot
+ */</span>
+$(<span class="kw">function</span>() {
+
+  <span class="cm">/* ── Load AI Insight saat halaman pertama dibuka ── */</span>
+  <span class="fn">loadAiInsight</span>();
+
+  <span class="cm">/* ── Refresh Analisis ── */</span>
+  $(<span class="str">'#btnRefreshAI'</span>).on(<span class="str">'click'</span>, <span class="kw">function</span>() {
+    <span class="cm">// Hapus cache lama dulu</span>
+    $.post(BASE_URL + <span class="str">'aianalysis/clear_cache'</span>, <span class="kw">function</span>() {
+      <span class="fn">loadAiInsight</span>();
+    });
+  });
+
+  <span class="kw">function</span> <span class="fn">loadAiInsight</span>() {
+    <span class="kw">const</span> now = <span class="kw">new</span> Date();
+    $(<span class="str">'#aiInsightContent'</span>).html(
+      <span class="str">'&lt;div class="text-center py-4"&gt;&lt;i class="fas fa-spinner fa-spin fa-2x text-purple"&gt;&lt;/i&gt;&lt;p class="mt-2 text-muted"&gt;AI sedang menganalisis data...&lt;/p&gt;&lt;/div&gt;'</span>
+    );
+    $.ajax({
+      url    : BASE_URL + <span class="str">'aianalysis/analisis_bulanan'</span>,
+      method : <span class="str">'POST'</span>,
+      data   : { bulan: now.getMonth()+<span class="num">1</span>, tahun: now.getFullYear() },
+      success: <span class="kw">function</span>(res) {
+        <span class="kw">if</span> (!res.status) { $(<span class="str">'#aiInsightContent'</span>).html(<span class="str">'&lt;p class="text-danger"&gt;Gagal memuat analisis.&lt;/p&gt;'</span>); <span class="kw">return</span>; }
+        <span class="cm">// Render markdown sederhana</span>
+        <span class="kw">const</span> html = <span class="fn">markdownToHtml</span>(res.analisis);
+        $(<span class="str">'#aiInsightContent'</span>).html(html);
+        $(<span class="str">'#aiCacheInfo'</span>).html(
+          res.from_cache
+            ? <span class="str">'⚡ Dari cache'</span>
+            : <span class="str">'🤖 Dianalisis baru ('</span>+res.tokens+<span class="str">' tokens)'</span>
+        );
+      },
+      error: <span class="kw">function</span>() {
+        $(<span class="str">'#aiInsightContent'</span>).html(<span class="str">'&lt;p class="text-danger"&gt;Gagal menghubungi AI.&lt;/p&gt;'</span>);
+      }
+    });
+  }
+
+  <span class="cm">/* ── Chatbot: Kirim Pesan ── */</span>
+  <span class="kw">function</span> <span class="fn">sendChat</span>() {
+    <span class="kw">const</span> msg = $(<span class="str">'#chatInput'</span>).val().trim();
+    <span class="kw">if</span> (!msg) <span class="kw">return</span>;
+
+    <span class="cm">// Tampilkan bubble user</span>
+    $(<span class="str">'#chatMessages'</span>).append(<span class="str">`&lt;div class="ai-bubble user"&gt;${msg}&lt;/div&gt;`</span>);
+    $(<span class="str">'#chatInput'</span>).val(<span class="str">''</span>);
+
+    <span class="cm">// Tampilkan typing indicator</span>
+    $(<span class="str">'#chatMessages'</span>).append(<span class="str">`&lt;div class="ai-bubble typing" id="typingDot"&gt;⏳ AI sedang mengetik...&lt;/div&gt;`</span>);
+    <span class="fn">scrollChat</span>();
+
+    $.ajax({
+      url    : BASE_URL + <span class="str">'aichat/send'</span>,
+      method : <span class="str">'POST'</span>,
+      data   : { message: msg },
+      success: <span class="kw">function</span>(res) {
+        $(<span class="str">'#typingDot'</span>).remove();
+        <span class="kw">if</span> (res.status) {
+          <span class="kw">const</span> html = <span class="fn">markdownToHtml</span>(res.reply);
+          $(<span class="str">'#chatMessages'</span>).append(<span class="str">`&lt;div class="ai-bubble assistant"&gt;${html}&lt;/div&gt;`</span>);
+        } <span class="kw">else</span> {
+          $(<span class="str">'#chatMessages'</span>).append(<span class="str">'&lt;div class="ai-bubble assistant text-danger"&gt;Maaf, terjadi kesalahan.&lt;/div&gt;'</span>);
+        }
+        <span class="fn">scrollChat</span>();
+      },
+      error: <span class="kw">function</span>() {
+        $(<span class="str">'#typingDot'</span>).remove();
+        $(<span class="str">'#chatMessages'</span>).append(<span class="str">'&lt;div class="ai-bubble assistant text-danger"&gt;Koneksi bermasalah!&lt;/div&gt;'</span>);
+      }
+    });
+  }
+
+  $(<span class="str">'#btnSendChat'</span>).on(<span class="str">'click'</span>, sendChat);
+  $(<span class="str">'#chatInput'</span>).on(<span class="str">'keypress'</span>, <span class="kw">function</span>(e) {
+    <span class="kw">if</span> (e.key === <span class="str">'Enter'</span>) sendChat();
+  });
+
+  $(<span class="str">'#btnClearChat'</span>).on(<span class="str">'click'</span>, <span class="kw">function</span>() {
+    $.post(BASE_URL + <span class="str">'aichat/clear'</span>);
+    $(<span class="str">'#chatMessages'</span>).html(<span class="str">'&lt;div class="ai-bubble assistant"&gt;👋 Chat dibersihkan. Ada yang bisa saya bantu?&lt;/div&gt;'</span>);
+  });
+
+  <span class="kw">function</span> <span class="fn">scrollChat</span>() {
+    <span class="kw">const</span> el = document.getElementById(<span class="str">'chatMessages'</span>);
+    el.scrollTop = el.scrollHeight;
+  }
+
+  <span class="cm">/* Konversi markdown sederhana ke HTML */</span>
+  <span class="kw">function</span> <span class="fn">markdownToHtml</span>(text) {
+    <span class="kw">return</span> text
+      .replace(/\*\*(.*?)\*\*/g, <span class="str">'&lt;strong&gt;$1&lt;/strong&gt;'</span>)
+      .replace(/\*(.*?)\*/g, <span class="str">'&lt;em&gt;$1&lt;/em&gt;'</span>)
+      .replace(/^### (.*$)/gim, <span class="str">'&lt;h3&gt;$1&lt;/h3&gt;'</span>)
+      .replace(/^## (.*$)/gim, <span class="str">'&lt;h2&gt;$1&lt;/h2&gt;'</span>)
+      .replace(/^# (.*$)/gim, <span class="str">'&lt;h2&gt;$1&lt;/h2&gt;'</span>)
+      .replace(/^- (.*$)/gim, <span class="str">'&lt;li&gt;$1&lt;/li&gt;'</span>)
+      .replace(/(&lt;li&gt;.*&lt;\/li&gt;)/s, <span class="str">'&lt;ul&gt;$1&lt;/ul&gt;'</span>)
+      .replace(/\n\n/g, <span class="str">'&lt;/p&gt;&lt;p&gt;'</span>)
+      .replace(/\n/g, <span class="str">'&lt;br&gt;'</span>);
+  }
+});</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ===== STREAMING ===== -->
+<div class="section" id="streaming">
+  <div class="sec-top">
+    <span class="sec-n">14.9</span>
+    <h3>⚡ Streaming Response — Karakter demi Karakter</h3>
+    <span class="badge">Server-Sent Events · PHP</span>
+  </div>
+  <div class="sec-body">
+    <div class="info-box info">
+      <span class="icon">⚡</span>
+      <div>Streaming membuat jawaban AI muncul real-time karakter demi karakter — pengalaman seperti ChatGPT. Implementasi menggunakan <strong>Server-Sent Events (SSE)</strong> + <code>stream: true</code> di Anthropic API.</div>
+    </div>
+    <div class="file-block" style="margin-top:.8rem">
+      <div class="file-lbl php">Method stream() di AiChat.php — SSE</div>
+<pre><span class="cm">/**
+ * Streaming response via Server-Sent Events
+ * Frontend: EventSource('aichat/stream')
+ */</span>
+<span class="kw">public function</span> <span class="fn">stream</span>() {
+  <span class="var">$user_msg</span> = trim(<span class="var">$this</span>->input->get(<span class="str">'q'</span>, <span class="kw">TRUE</span>));
+  <span class="kw">if</span> (<span class="kw">empty</span>(<span class="var">$user_msg</span>)) die();
+
+  <span class="cm">// Set SSE headers</span>
+  header(<span class="str">'Content-Type: text/event-stream'</span>);
+  header(<span class="str">'Cache-Control: no-cache'</span>);
+  header(<span class="str">'Connection: keep-alive'</span>);
+  header(<span class="str">'X-Accel-Buffering: no'</span>); <span class="cm">// penting untuk Nginx</span>
+  ob_end_clean();
+  ob_implicit_flush(<span class="kw">true</span>);
+
+  <span class="var">$api_key</span> = getenv(<span class="str">'ANTHROPIC_API_KEY'</span>);
+  <span class="var">$payload</span> = json_encode([
+    <span class="str">'model'</span>      => <span class="str">'claude-sonnet-4-20250514'</span>,
+    <span class="str">'max_tokens'</span> => <span class="num">1000</span>,
+    <span class="str">'stream'</span>     => <span class="kw">true</span>,  <span class="cm">// ← aktifkan streaming</span>
+    <span class="str">'messages'</span>   => [[<span class="str">'role'</span>=><span class="str">'user'</span>, <span class="str">'content'</span>=><span class="var">$user_msg</span>]],
+  ]);
+
+  <span class="var">$ch</span> = curl_init(<span class="str">'https://api.anthropic.com/v1/messages'</span>);
+  curl_setopt_array(<span class="var">$ch</span>, [
+    CURLOPT_RETURNTRANSFER => <span class="kw">false</span>,  <span class="cm">// jangan tunggu selesai</span>
+    CURLOPT_POST           => <span class="kw">true</span>,
+    CURLOPT_POSTFIELDS     => <span class="var">$payload</span>,
+    CURLOPT_HTTPHEADER     => [
+      <span class="str">'Content-Type: application/json'</span>,
+      <span class="str">'x-api-key: '</span>.<span class="var">$api_key</span>,
+      <span class="str">'anthropic-version: 2023-06-01'</span>,
+    ],
+    <span class="cm">// Callback untuk setiap chunk yang diterima</span>
+    CURLOPT_WRITEFUNCTION  => <span class="kw">function</span>(<span class="var">$ch</span>, <span class="var">$chunk</span>) {
+      <span class="cm">// Parse setiap baris event stream dari Anthropic</span>
+      <span class="kw">foreach</span> (explode(<span class="str">"\n"</span>, <span class="var">$chunk</span>) <span class="kw">as</span> <span class="var">$line</span>) {
+        <span class="kw">if</span> (strpos(<span class="var">$line</span>, <span class="str">'data: '</span>) !== <span class="num">0</span>) <span class="kw">continue</span>;
+        <span class="var">$data</span> = json_decode(substr(<span class="var">$line</span>, <span class="num">6</span>), <span class="kw">true</span>);
+        <span class="kw">if</span> ((<span class="var">$data</span>[<span class="str">'type'</span>] ?? <span class="str">''</span>) === <span class="str">'content_block_delta'</span>) {
+          <span class="var">$text</span> = <span class="var">$data</span>[<span class="str">'delta'</span>][<span class="str">'text'</span>] ?? <span class="str">''</span>;
+          <span class="kw">if</span> (<span class="var">$text</span>) {
+            <span class="cm">// Kirim ke browser via SSE</span>
+            echo <span class="str">"data: "</span>.json_encode([<span class="str">'text'</span>=><span class="var">$text</span>]).<span class="str">"\n\n"</span>;
+            flush();
+          }
+        }
+        <span class="kw">if</span> ((<span class="var">$data</span>[<span class="str">'type'</span>] ?? <span class="str">''</span>) === <span class="str">'message_stop'</span>) {
+          echo <span class="str">"data: "</span>.json_encode([<span class="str">'done'</span>=><span class="kw">true</span>]).<span class="str">"\n\n"</span>;
+          flush();
+        }
+      }
+      <span class="kw">return</span> strlen(<span class="var">$chunk</span>);
+    },
+  ]);
+  curl_exec(<span class="var">$ch</span>);
+  curl_close(<span class="var">$ch</span>);
+}
+
+<span class="cm">/* ── JS: Konsumsi SSE streaming ── */</span>
+<span class="cm">// function streamChat(msg) {</span>
+<span class="cm">//   const bubble = document.createElement('div');</span>
+<span class="cm">//   bubble.className = 'ai-bubble assistant';</span>
+<span class="cm">//   document.getElementById('chatMessages').appendChild(bubble);</span>
+<span class="cm">//</span>
+<span class="cm">//   const es = new EventSource(BASE_URL+'aichat/stream?q='+encodeURIComponent(msg));</span>
+<span class="cm">//   es.onmessage = function(e) {</span>
+<span class="cm">//     const d = JSON.parse(e.data);</span>
+<span class="cm">//     if (d.done) { es.close(); return; }</span>
+<span class="cm">//     bubble.innerHTML += d.text.replace(/\n/g,'&lt;br&gt;');</span>
+<span class="cm">//     scrollChat();</span>
+<span class="cm">//   };</span>
+<span class="cm">// }</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CHECKLIST ===== -->
+<div class="section" id="checklist">
+  <div class="sec-top">
+    <span class="sec-n">✅</span>
+    <h3>Checklist Phase 14</h3>
+    <span class="badge">20 item</span>
+  </div>
+  <div class="sec-body">
+    <table class="tbl">
+      <tr><th>#</th><th>Task</th></tr>
+      <tr><td>01</td><td>Daftar Anthropic API key di console.anthropic.com, aktifkan billing</td></tr>
+      <tr><td>02</td><td>API key tersimpan di <code>.env</code> server (TIDAK di-commit ke GitHub)</td></tr>
+      <tr><td>03</td><td>Tabel <code>ai_cache</code> dan <code>ai_chat_history</code> berhasil dibuat</td></tr>
+      <tr><td>04</td><td>Library <code>Ai_service.php</code>: method <code>ask()</code> berhasil memanggil Claude API</td></tr>
+      <tr><td>05</td><td>Cache bekerja: request pertama hit API, request kedua ambil dari cache</td></tr>
+      <tr><td>06</td><td>Error handling: jika API key salah, return pesan error yang ramah (tidak crash)</td></tr>
+      <tr><td>07</td><td>Analisis bulanan: klik tombol → loading spinner → analisis muncul dalam &lt;10 detik</td></tr>
+      <tr><td>08</td><td>Analisis berisi: ringkasan, tren, highlight produk, peringatan, rekomendasi aksi</td></tr>
+      <tr><td>09</td><td>Badge "⚡ Dari cache" muncul saat hasil diambil dari cache</td></tr>
+      <tr><td>10</td><td>Prediksi bulan depan: menampilkan range omzet optimis/moderat/pesimis</td></tr>
+      <tr><td>11</td><td>Rekomendasi stok: produk "segera restock" muncul dengan qty spesifik</td></tr>
+      <tr><td>12</td><td>Rekomendasi stok: produk slow-moving teridentifikasi</td></tr>
+      <tr><td>13</td><td>Chatbot: tanya "produk terlaris bulan ini" → AI jawab berdasarkan data</td></tr>
+      <tr><td>14</td><td>Chatbot: multi-turn conversation (ingat konteks pesan sebelumnya dalam sesi)</td></tr>
+      <tr><td>15</td><td>Chatbot: typing indicator muncul saat menunggu response</td></tr>
+      <tr><td>16</td><td>Tombol "Hapus Chat" membersihkan history sesi</td></tr>
+      <tr><td>17</td><td>Markdown di response AI ter-render: bold, heading, list tampil dengan benar</td></tr>
+      <tr><td>18</td><td>Streaming response: teks muncul karakter demi karakter (jika diaktifkan)</td></tr>
+      <tr><td>19</td><td>Token usage tercatat di database untuk monitoring biaya</td></tr>
+      <tr><td>20</td><td>Cache cleanup berjalan (hapus cache kadaluarsa)</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="done-banner">
+  <div style="font-size:2.8rem;margin-bottom:.75rem">🧠</div>
+  <h3>Phase 14 Selesai!</h3>
+  <p>
+    ✅ AI Service wrapper dengan cache &amp; error handling<br>
+    ✅ Analisis laporan bulanan otomatis (narasi + insight)<br>
+    ✅ Prediksi penjualan bulan depan dengan confidence level<br>
+    ✅ Rekomendasi stok: restock, slow-moving, prioritas investasi<br>
+    ✅ Chatbot asisten bisnis multi-turn dengan konteks real-time<br>
+    ✅ Streaming response karakter demi karakter via SSE
+  </p>
+  <p style="margin-top:.75rem">Selanjutnya: <strong>Phase 15 — Deploy &amp; CI/CD ke Production</strong> ✅ (sudah dibuat)</p>
+  <div class="next-btn">→ Phase 15: Deploy · VPS · GitHub Actions</div>
+</div>
+
+</div>
+</body>
+</html>

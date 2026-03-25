@@ -1,0 +1,1242 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 2 — Template & Layout System</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0d0d14;
+  --surface: #12121e;
+  --surface2: #1a1a2e;
+  --border: #1f1f35;
+  --accent: #a78bfa;
+  --accent-dim: rgba(167,139,250,0.1);
+  --accent2: #34d399;
+  --accent3: #fb923c;
+  --accent4: #60a5fa;
+  --accent5: #f472b6;
+  --text: #e2e0f0;
+  --muted: #4a4a6a;
+  --code-bg: #080810;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  line-height: 1.65;
+}
+
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(13,13,20,0.94);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem 2rem;
+  display: flex; align-items: center; gap: 1.5rem;
+  overflow-x: auto;
+}
+nav .logo {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem; font-weight: 700;
+  color: var(--accent); letter-spacing: 2px;
+  text-transform: uppercase; white-space: nowrap;
+  border: 1px solid rgba(167,139,250,0.3);
+  padding: 0.3rem 0.7rem; border-radius: 3px;
+}
+nav a {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem; color: var(--muted);
+  text-decoration: none; white-space: nowrap;
+  transition: color 0.2s;
+}
+nav a:hover { color: var(--accent); }
+
+.hero {
+  padding: 5rem 2rem 3.5rem;
+  max-width: 960px; margin: 0 auto;
+  position: relative; overflow: hidden;
+}
+.hero::after {
+  content: '02';
+  position: absolute; right: 0; top: 2.5rem;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  font-size: 11rem; font-weight: 800;
+  color: rgba(167,139,250,0.04);
+  line-height: 1; pointer-events: none; user-select: none;
+}
+.phase-tag {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid rgba(167,139,250,0.3);
+  background: var(--accent-dim);
+  padding: 0.35rem 0.9rem; border-radius: 2px;
+  margin-bottom: 1.5rem;
+}
+h1 { font-size: clamp(2rem,5vw,3.2rem); font-weight: 800; line-height: 1.1; margin-bottom: 1rem; }
+h1 em { font-style: normal; color: var(--accent); }
+.hero p { color: var(--muted); font-size: 1rem; max-width: 560px; }
+
+.progress-bar { display:flex; gap:0.4rem; padding:0 2rem 2rem; max-width:960px; margin:0 auto; }
+.pb-step { flex:1; height:4px; border-radius:2px; background:var(--border); }
+.pb-step.done { background: var(--accent2); }
+.pb-step.current { background: linear-gradient(90deg, var(--accent) 70%, var(--border)); }
+
+.container { max-width: 960px; margin: 0 auto; padding: 0 2rem 5rem; }
+
+.section {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 2rem;
+  overflow: hidden;
+}
+.section-header {
+  display: flex; align-items: center; gap: 1rem;
+  padding: 1.1rem 1.5rem;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+}
+.sec-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--accent); background: var(--accent-dim);
+  border: 1px solid rgba(167,139,250,0.2);
+  padding: 0.2rem 0.55rem; border-radius: 3px;
+}
+.section-header h2 { font-size: 1rem; font-weight: 700; flex: 1; }
+.section-header .badge {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.65rem;
+  color: var(--muted); border: 1px solid var(--border);
+  padding: 0.2rem 0.5rem; border-radius: 3px;
+}
+.section-body { padding: 1.5rem; }
+
+.file-block { margin-bottom: 1.75rem; }
+.file-block:last-child { margin-bottom: 0; }
+.file-label {
+  display: flex; align-items: center; gap: 0.6rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem; color: var(--accent3);
+  margin-bottom: 0.5rem;
+}
+.file-label::before { content: '📄'; font-size: 0.85rem; }
+.file-label.php::before { content: '🐘'; }
+.file-label.js::before { content: '⚡'; }
+.file-label.css::before { content: '🎨'; }
+.file-label.html::before { content: '🌐'; }
+
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 1.2rem 1.4rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  overflow-x: auto;
+  line-height: 1.85;
+}
+.kw  { color: #c792ea; }
+.fn  { color: #82aaff; }
+.str { color: #c3e88d; }
+.cm  { color: #3d3d5c; font-style: italic; }
+.var { color: #ffcb6b; }
+.num { color: #f78c6c; }
+.cls { color: #ffcb6b; }
+.tag { color: #f07178; }
+.atr { color: #82aaff; }
+.val { color: #c3e88d; }
+.hl  { background: rgba(167,139,250,0.08); display: block; margin: 0 -1.4rem; padding: 0 1.4rem; border-left: 2px solid var(--accent); }
+
+code {
+  font-family: 'JetBrains Mono', monospace; font-size: 0.82em;
+  background: var(--surface2); border: 1px solid var(--border);
+  padding: 0.1rem 0.4rem; border-radius: 3px; color: var(--accent);
+}
+
+.info-box {
+  border-radius: 6px; padding: 0.9rem 1.1rem;
+  font-size: 0.87rem; margin: 1rem 0;
+  display: flex; gap: 0.75rem; align-items: flex-start;
+}
+.info-box .icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+.info-box.tip  { background: rgba(52,211,153,0.06); border: 1px solid rgba(52,211,153,0.2); color: #6ee7b7; }
+.info-box.warn { background: rgba(251,146,60,0.07); border: 1px solid rgba(251,146,60,0.25); color: #fdba74; }
+.info-box.info { background: rgba(96,165,250,0.07); border: 1px solid rgba(96,165,250,0.2); color: #93c5fd; }
+.info-box.purple { background: rgba(167,139,250,0.07); border: 1px solid rgba(167,139,250,0.2); color: #c4b5fd; }
+
+.divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+
+.b-purple { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:0.65rem; padding:0.15rem 0.45rem; border-radius:3px; background:rgba(167,139,250,0.1); color:var(--accent); border:1px solid rgba(167,139,250,0.25); margin-left:0.5rem; }
+.b-green  { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:0.65rem; padding:0.15rem 0.45rem; border-radius:3px; background:rgba(52,211,153,0.1); color:var(--accent2); border:1px solid rgba(52,211,153,0.25); margin-left:0.5rem; }
+.b-orange { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:0.65rem; padding:0.15rem 0.45rem; border-radius:3px; background:rgba(251,146,60,0.1); color:var(--accent3); border:1px solid rgba(251,146,60,0.25); margin-left:0.5rem; }
+.b-blue   { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:0.65rem; padding:0.15rem 0.45rem; border-radius:3px; background:rgba(96,165,250,0.1); color:var(--accent4); border:1px solid rgba(96,165,250,0.25); margin-left:0.5rem; }
+
+.cdn-grid { display:grid; grid-template-columns: repeat(auto-fill,minmax(220px,1fr)); gap:0.75rem; margin-top:0.75rem; }
+.cdn-card {
+  background: var(--surface2); border: 1px solid var(--border);
+  border-radius:6px; padding:0.85rem 1rem;
+}
+.cdn-card .name { font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--accent4); font-weight:700; margin-bottom:0.25rem; }
+.cdn-card .desc { font-size:0.78rem; color:var(--muted); }
+.cdn-card .ver  { font-family:'JetBrains Mono',monospace; font-size:0.65rem; color:var(--accent2); margin-top:0.3rem; }
+
+.tbl { width:100%; border-collapse:collapse; font-size:0.85rem; }
+.tbl th { font-family:'JetBrains Mono',monospace; font-size:0.65rem; text-transform:uppercase; letter-spacing:1px; color:var(--muted); text-align:left; padding:0.5rem 0.75rem; border-bottom:1px solid var(--border); }
+.tbl td { padding:0.6rem 0.75rem; border-bottom:1px solid rgba(31,31,53,0.7); vertical-align:top; font-size:0.85rem; }
+.tbl tr:last-child td { border-bottom:none; }
+.tbl td:first-child { font-family:'JetBrains Mono',monospace; font-size:0.78rem; color:var(--accent3); }
+
+.done-banner {
+  text-align:center; padding:3rem 2rem;
+  border:1px solid rgba(167,139,250,0.2); border-radius:10px;
+  background:rgba(167,139,250,0.04); margin-top:2rem;
+}
+.done-banner h3 { font-size:1.4rem; font-weight:800; color:var(--accent); margin-bottom:0.5rem; }
+.done-banner p { color:var(--muted); font-size:0.9rem; }
+.next-btn {
+  display:inline-block; margin-top:1.5rem;
+  font-family:'JetBrains Mono',monospace; font-size:0.78rem;
+  letter-spacing:1px; text-transform:uppercase;
+  background:var(--accent); color:var(--bg);
+  padding:0.75rem 2rem; border-radius:4px; font-weight:700;
+}
+@media(max-width:640px){ .cdn-grid{grid-template-columns:1fr 1fr;} }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">CI3 · Phase 2</span>
+  <a href="#cdn">CDN Stack</a>
+  <a href="#header">Header</a>
+  <a href="#footer">Footer</a>
+  <a href="#sidebar">Sidebar</a>
+  <a href="#flash">Flash Msg</a>
+  <a href="#notif">Lonceng</a>
+  <a href="#assets">Assets JS</a>
+  <a href="#dashboard">Dashboard View</a>
+  <a href="#helper">View Helper</a>
+</nav>
+
+<div class="hero">
+  <div class="phase-tag">▶ Phase 02 · UI/UX</div>
+  <h1>Template <em>AdminLTE</em><br>+ Layout System</h1>
+  <p>Layout header/footer/sidebar reusable, flash message, alert lonceng realtime, dan global asset management.</p>
+</div>
+
+<div class="progress-bar">
+  <div class="pb-step done"></div>
+  <div class="pb-step current"></div>
+  <div class="pb-step"></div>
+  <div class="pb-step"></div>
+  <div class="pb-step"></div>
+  <div class="pb-step"></div>
+  <div class="pb-step"></div>
+</div>
+
+<div class="container">
+
+<!-- ===== CDN STACK ===== -->
+<div class="section" id="cdn">
+  <div class="section-header">
+    <span class="sec-num">2.1</span>
+    <h2>📦 CDN Stack — Semua Library yang Dipakai</h2>
+    <span class="badge">assets</span>
+  </div>
+  <div class="section-body">
+    <div class="cdn-grid">
+      <div class="cdn-card"><div class="name">AdminLTE 3</div><div class="desc">Admin template, sidebar, cards, layout</div><div class="ver">v3.2.0</div></div>
+      <div class="cdn-card"><div class="name">Bootstrap 4</div><div class="desc">Grid, komponen, modal, form</div><div class="ver">v4.6.2</div></div>
+      <div class="cdn-card"><div class="name">jQuery 3</div><div class="desc">DOM, AJAX, event handling</div><div class="ver">v3.7.1</div></div>
+      <div class="cdn-card"><div class="name">Font Awesome 6</div><div class="desc">Icon set lengkap (solid, regular, brands)</div><div class="ver">v6.4.0</div></div>
+      <div class="cdn-card"><div class="name">SweetAlert2</div><div class="desc">Alert, confirm, dialog modern</div><div class="ver">v11</div></div>
+      <div class="cdn-card"><div class="name">Toastr</div><div class="desc">Notifikasi toast pojok layar</div><div class="ver">v2.1.4</div></div>
+      <div class="cdn-card"><div class="name">DataTables</div><div class="desc">Table sort, search, pagination</div><div class="ver">v1.13.6</div></div>
+      <div class="cdn-card"><div class="name">Select2</div><div class="desc">Dropdown dengan search & AJAX</div><div class="ver">v4.1.0</div></div>
+      <div class="cdn-card"><div class="name">Chart.js</div><div class="desc">Grafik line, bar, pie, doughnut</div><div class="ver">v4.4.0</div></div>
+      <div class="cdn-card"><div class="name">Moment.js</div><div class="desc">Format tanggal & waktu</div><div class="ver">v2.29</div></div>
+      <div class="cdn-card"><div class="name">Date Range Picker</div><div class="desc">Input range tanggal</div><div class="ver">v3.1</div></div>
+      <div class="cdn-card"><div class="name">Summernote</div><div class="desc">WYSIWYG editor (opsional)</div><div class="ver">v0.8.20</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ===== HEADER ===== -->
+<div class="section" id="header">
+  <div class="section-header">
+    <span class="sec-num">2.2</span>
+    <h2>🔝 views/layouts/header.php</h2>
+    <span class="badge">Layout</span>
+  </div>
+  <div class="section-body">
+    <div class="info-box purple">
+      <span class="icon">💡</span>
+      <div>File ini dipanggil pertama oleh <code>$this->render()</code> di MY_Controller. Berisi: <code>&lt;head&gt;</code>, semua CDN CSS, navbar atas, sidebar navigasi, dan pembuka <code>.content-wrapper</code>.</div>
+    </div>
+
+    <div class="file-block" style="margin-top:1rem">
+      <div class="file-label php">application/views/layouts/header.php <span class="b-green">BARU</span></div>
+<pre><span class="tag">&lt;!DOCTYPE html&gt;
+&lt;html lang="id"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;</span><span class="cm">&lt;?= isset($page_title) ? $page_title.' — MyApp' : 'MyApp' ?&gt;</span><span class="tag">&lt;/title&gt;
+
+  &lt;!-- Google Fonts --&gt;
+  &lt;link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700&display=swap" rel="stylesheet"&gt;
+
+  &lt;!-- AdminLTE 3 + Bootstrap 4 --&gt;
+  &lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/admin-lte@3.2.0/dist/css/adminlte.min.css"&gt;
+
+  &lt;!-- Font Awesome 6 --&gt;
+  &lt;link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"&gt;
+
+  &lt;!-- DataTables --&gt;
+  &lt;link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/dataTables.bootstrap4.min.css"&gt;
+
+  &lt;!-- Select2 --&gt;
+  &lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/css/select2.min.css"&gt;
+  &lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@ttskch/select2-bootstrap4-theme@x.x.x/dist/select2-bootstrap4.min.css"&gt;
+
+  &lt;!-- Toastr --&gt;
+  &lt;link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css"&gt;
+
+  &lt;!-- Date Range Picker --&gt;
+  &lt;link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.css"&gt;
+
+  &lt;!-- Custom CSS --&gt;
+  &lt;link rel="stylesheet" href="</span><span class="cm">&lt;?= base_url('assets/css/app.css') ?&gt;</span><span class="tag">"&gt;
+
+  &lt;!-- Extra CSS per halaman --&gt;
+  </span><span class="cm">&lt;?php if (isset($extra_css)) echo $extra_css; ?&gt;</span><span class="tag">
+&lt;/head&gt;
+
+&lt;!-- body class AdminLTE wajib: sidebar-mini layout-fixed --&gt;
+&lt;body class="hold-transition sidebar-mini layout-fixed"&gt;
+&lt;div class="wrapper"&gt;
+
+  &lt;!-- ══════════ NAVBAR ATAS ══════════ --&gt;
+  &lt;nav class="main-header navbar navbar-expand navbar-white navbar-light"&gt;
+
+    &lt;!-- Toggle sidebar (kiri) --&gt;
+    &lt;ul class="navbar-nav"&gt;
+      &lt;li class="nav-item"&gt;
+        &lt;a class="nav-link" data-widget="pushmenu" href="#"&gt;
+          &lt;i class="fas fa-bars"&gt;&lt;/i&gt;
+        &lt;/a&gt;
+      &lt;/li&gt;
+      &lt;li class="nav-item d-none d-sm-inline-block"&gt;
+        &lt;a href="</span><span class="cm">&lt;?= site_url('dashboard') ?&gt;</span><span class="tag">" class="nav-link"&gt;Dashboard&lt;/a&gt;
+      &lt;/li&gt;
+    &lt;/ul&gt;
+
+    &lt;!-- Search Global --&gt;
+    &lt;ul class="navbar-nav ml-auto"&gt;
+      &lt;li class="nav-item"&gt;
+        &lt;a class="nav-link" data-widget="navbar-search" href="#"&gt;
+          &lt;i class="fas fa-search"&gt;&lt;/i&gt;
+        &lt;/a&gt;
+        &lt;div class="navbar-search-block"&gt;
+          &lt;form class="form-inline" action="</span><span class="cm">&lt;?= site_url('search') ?&gt;</span><span class="tag">" method="GET"&gt;
+            &lt;div class="input-group input-group-sm"&gt;
+              &lt;input class="form-control form-control-navbar" type="search"
+                     name="q" placeholder="Cari..." id="globalSearch"&gt;
+              &lt;div class="input-group-append"&gt;
+                &lt;button class="btn btn-navbar" type="submit"&gt;
+                  &lt;i class="fas fa-search"&gt;&lt;/i&gt;
+                &lt;/button&gt;
+              &lt;/div&gt;
+            &lt;/div&gt;
+          &lt;/form&gt;
+        &lt;/div&gt;
+      &lt;/li&gt;
+
+      &lt;!-- ══ ALERT LONCENG ══ --&gt;
+      &lt;li class="nav-item dropdown"&gt;
+        &lt;a class="nav-link" data-toggle="dropdown" href="#" id="notifBell"&gt;
+          &lt;i class="far fa-bell"&gt;&lt;/i&gt;
+          &lt;span class="badge badge-warning navbar-badge" id="notifCount" style="display:none"&gt;0&lt;/span&gt;
+        &lt;/a&gt;
+        &lt;div class="dropdown-menu dropdown-menu-lg dropdown-menu-right" id="notifDropdown"&gt;
+          &lt;span class="dropdown-item dropdown-header"&gt;
+            &lt;span id="notifHeader"&gt;Notifikasi&lt;/span&gt;
+          &lt;/span&gt;
+          &lt;div class="dropdown-divider"&gt;&lt;/div&gt;
+          &lt;div id="notifList"&gt;
+            &lt;div class="dropdown-item text-muted text-center py-3"&gt;
+              &lt;i class="fas fa-bell-slash"&gt;&lt;/i&gt; Tidak ada notifikasi
+            &lt;/div&gt;
+          &lt;/div&gt;
+          &lt;div class="dropdown-divider"&gt;&lt;/div&gt;
+          &lt;a href="</span><span class="cm">&lt;?= site_url('notification') ?&gt;</span><span class="tag">" class="dropdown-item dropdown-footer"&gt;
+            Lihat Semua Notifikasi
+          &lt;/a&gt;
+        &lt;/div&gt;
+      &lt;/li&gt;
+
+      &lt;!-- User Dropdown --&gt;
+      &lt;li class="nav-item dropdown user-menu"&gt;
+        &lt;a href="#" class="nav-link dropdown-toggle" data-toggle="dropdown"&gt;
+          &lt;img src="</span><span class="cm">&lt;?= base_url('uploads/avatars/'.$user['avatar']) ?&gt;</span><span class="tag">"
+               class="user-image img-circle elevation-2" alt="Avatar"&gt;
+          &lt;span class="d-none d-md-inline"&gt;</span><span class="cm">&lt;?= $user['name'] ?&gt;</span><span class="tag">&lt;/span&gt;
+        &lt;/a&gt;
+        &lt;ul class="dropdown-menu dropdown-menu-lg dropdown-menu-right"&gt;
+          &lt;li class="user-header bg-primary"&gt;
+            &lt;img src="</span><span class="cm">&lt;?= base_url('uploads/avatars/'.$user['avatar']) ?&gt;</span><span class="tag">"
+                 class="img-circle elevation-2" alt=""&gt;
+            &lt;p&gt;</span><span class="cm">&lt;?= $user['name'] ?&gt;</span><span class="tag">
+              &lt;small&gt;</span><span class="cm">&lt;?= ucfirst($user['role']) ?&gt;</span><span class="tag">&lt;/small&gt;
+            &lt;/p&gt;
+          &lt;/li&gt;
+          &lt;li class="user-footer"&gt;
+            &lt;a href="</span><span class="cm">&lt;?= site_url('profile') ?&gt;</span><span class="tag">" class="btn btn-default btn-flat"&gt;Profil&lt;/a&gt;
+            &lt;a href="</span><span class="cm">&lt;?= site_url('auth/logout') ?&gt;</span><span class="tag">" class="btn btn-default btn-flat float-right"
+               onclick="return confirm('Yakin ingin logout?')"&gt;Logout&lt;/a&gt;
+          &lt;/li&gt;
+        &lt;/ul&gt;
+      &lt;/li&gt;
+    &lt;/ul&gt;
+  &lt;/nav&gt;
+  &lt;!-- /Navbar --&gt;</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ===== SIDEBAR ===== -->
+<div class="section" id="sidebar">
+  <div class="section-header">
+    <span class="sec-num">2.3</span>
+    <h2>📋 Sidebar Navigasi (Lanjutan header.php)</h2>
+    <span class="badge">Sidebar</span>
+  </div>
+  <div class="section-body">
+    <div class="file-block">
+      <div class="file-label php">Sambungan header.php — Sidebar</div>
+<pre><span class="tag">  &lt;!-- ══════════ SIDEBAR KIRI ══════════ --&gt;
+  &lt;aside class="main-sidebar sidebar-dark-primary elevation-4"&gt;
+
+    &lt;!-- Logo Brand --&gt;
+    &lt;a href="</span><span class="cm">&lt;?= site_url('dashboard') ?&gt;</span><span class="tag">" class="brand-link"&gt;
+      &lt;img src="</span><span class="cm">&lt;?= base_url('assets/img/logo.png') ?&gt;</span><span class="tag">" alt="Logo"
+           class="brand-image img-circle elevation-3"&gt;
+      &lt;span class="brand-text font-weight-light"&gt;&lt;b&gt;My&lt;/b&gt;App&lt;/span&gt;
+    &lt;/a&gt;
+
+    &lt;div class="sidebar"&gt;
+      &lt;!-- User Panel Sidebar --&gt;
+      &lt;div class="user-panel mt-3 pb-3 mb-3 d-flex"&gt;
+        &lt;div class="image"&gt;
+          &lt;img src="</span><span class="cm">&lt;?= base_url('uploads/avatars/'.$user['avatar']) ?&gt;</span><span class="tag">"
+               class="img-circle elevation-2" alt=""&gt;
+        &lt;/div&gt;
+        &lt;div class="info"&gt;
+          &lt;a href="#" class="d-block"&gt;</span><span class="cm">&lt;?= $user['name'] ?&gt;</span><span class="tag">&lt;/a&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+
+      &lt;!-- Menu Navigasi --&gt;
+      &lt;nav class="mt-2"&gt;
+        &lt;ul class="nav nav-pills nav-sidebar flex-column"
+            data-widget="treeview" role="menu" data-accordion="false"&gt;
+
+          &lt;!-- Dashboard --&gt;
+          &lt;li class="nav-item"&gt;
+            &lt;a href="</span><span class="cm">&lt;?= site_url('dashboard') ?&gt;</span><span class="tag">"
+               class="nav-link </span><span class="cm">&lt;?= active_menu('dashboard') ?&gt;</span><span class="tag">"&gt;
+              &lt;i class="nav-icon fas fa-tachometer-alt"&gt;&lt;/i&gt;
+              &lt;p&gt;Dashboard&lt;/p&gt;
+            &lt;/a&gt;
+          &lt;/li&gt;
+
+          &lt;!-- Master Data (submenu) --&gt;
+          &lt;li class="nav-item </span><span class="cm">&lt;?= active_menu('produk|supplier|kategori','menu-open') ?&gt;</span><span class="tag">"&gt;
+            &lt;a href="#" class="nav-link </span><span class="cm">&lt;?= active_menu('produk|supplier|kategori') ?&gt;</span><span class="tag">"&gt;
+              &lt;i class="nav-icon fas fa-database"&gt;&lt;/i&gt;
+              &lt;p&gt;Master Data &lt;i class="right fas fa-angle-left"&gt;&lt;/i&gt;&lt;/p&gt;
+            &lt;/a&gt;
+            &lt;ul class="nav nav-treeview"&gt;
+              &lt;li class="nav-item"&gt;
+                &lt;a href="</span><span class="cm">&lt;?= site_url('produk') ?&gt;</span><span class="tag">" class="nav-link </span><span class="cm">&lt;?= active_menu('produk') ?&gt;</span><span class="tag">"&gt;
+                  &lt;i class="far fa-circle nav-icon"&gt;&lt;/i&gt;&lt;p&gt;Produk&lt;/p&gt;
+                &lt;/a&gt;
+              &lt;/li&gt;
+              &lt;li class="nav-item"&gt;
+                &lt;a href="</span><span class="cm">&lt;?= site_url('supplier') ?&gt;</span><span class="tag">" class="nav-link </span><span class="cm">&lt;?= active_menu('supplier') ?&gt;</span><span class="tag">"&gt;
+                  &lt;i class="far fa-circle nav-icon"&gt;&lt;/i&gt;&lt;p&gt;Supplier&lt;/p&gt;
+                &lt;/a&gt;
+              &lt;/li&gt;
+            &lt;/ul&gt;
+          &lt;/li&gt;
+
+          &lt;!-- Hanya tampil untuk Admin --&gt;
+          </span><span class="cm">&lt;?php if (has_role(['admin'])) : ?&gt;</span><span class="tag">
+          &lt;li class="nav-item"&gt;
+            &lt;a href="</span><span class="cm">&lt;?= site_url('usermanager') ?&gt;</span><span class="tag">" class="nav-link </span><span class="cm">&lt;?= active_menu('usermanager') ?&gt;</span><span class="tag">"&gt;
+              &lt;i class="nav-icon fas fa-users-cog"&gt;&lt;/i&gt;
+              &lt;p&gt;Manajemen User&lt;/p&gt;
+            &lt;/a&gt;
+          &lt;/li&gt;
+          </span><span class="cm">&lt;?php endif; ?&gt;</span><span class="tag">
+
+          &lt;!-- Separator --&gt;
+          &lt;li class="nav-header"&gt;LAPORAN&lt;/li&gt;
+          &lt;li class="nav-item"&gt;
+            &lt;a href="</span><span class="cm">&lt;?= site_url('laporan') ?&gt;</span><span class="tag">" class="nav-link </span><span class="cm">&lt;?= active_menu('laporan') ?&gt;</span><span class="tag">"&gt;
+              &lt;i class="nav-icon fas fa-chart-bar"&gt;&lt;/i&gt;
+              &lt;p&gt;Laporan&lt;/p&gt;
+            &lt;/a&gt;
+          &lt;/li&gt;
+
+        &lt;/ul&gt;
+      &lt;/nav&gt;
+    &lt;/div&gt;
+  &lt;/aside&gt;
+  &lt;!-- /Sidebar --&gt;
+
+  &lt;!-- ══════════ CONTENT WRAPPER ══════════ --&gt;
+  &lt;div class="content-wrapper"&gt;
+
+    &lt;!-- Page Header / Breadcrumb --&gt;
+    &lt;div class="content-header"&gt;
+      &lt;div class="container-fluid"&gt;
+        &lt;div class="row mb-2"&gt;
+          &lt;div class="col-sm-6"&gt;
+            &lt;h1 class="m-0"&gt;</span><span class="cm">&lt;?= isset($page_title) ? $page_title : '' ?&gt;</span><span class="tag">&lt;/h1&gt;
+          &lt;/div&gt;
+          &lt;div class="col-sm-6"&gt;
+            &lt;ol class="breadcrumb float-sm-right"&gt;
+              &lt;li class="breadcrumb-item"&gt;&lt;a href="</span><span class="cm">&lt;?= site_url('dashboard') ?&gt;</span><span class="tag">"&gt;Home&lt;/a&gt;&lt;/li&gt;
+              </span><span class="cm">&lt;?php if (isset($breadcrumb)) echo $breadcrumb; ?&gt;</span><span class="tag">
+            &lt;/ol&gt;
+          &lt;/div&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+
+    &lt;!-- ══ FLASH MESSAGE ══ --&gt;
+    &lt;div class="container-fluid px-3"&gt;
+      </span><span class="cm">&lt;?php
+        $types = ['success' =&gt; 'success', 'error' =&gt; 'danger',
+                  'warning' =&gt; 'warning', 'info' =&gt; 'info'];
+        foreach ($types as $key =&gt; $cls):
+          $msg = $this-&gt;session-&gt;flashdata($key);
+          if ($msg):
+      ?&gt;</span><span class="tag">
+        &lt;div class="alert alert-</span><span class="cm">&lt;?= $cls ?&gt;</span><span class="tag"> alert-dismissible fade show"&gt;
+          &lt;button type="button" class="close" data-dismiss="alert"&gt;&amp;times;&lt;/button&gt;
+          </span><span class="cm">&lt;?= $msg ?&gt;</span><span class="tag">
+        &lt;/div&gt;
+      </span><span class="cm">&lt;?php endif; endforeach; ?&gt;</span><span class="tag">
+    &lt;/div&gt;
+
+    &lt;!-- Konten halaman dimulai di sini --&gt;
+    &lt;section class="content"&gt;
+      &lt;div class="container-fluid"&gt;</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FOOTER ===== -->
+<div class="section" id="footer">
+  <div class="section-header">
+    <span class="sec-num">2.4</span>
+    <h2>⬇️ views/layouts/footer.php</h2>
+    <span class="badge">Layout</span>
+  </div>
+  <div class="section-body">
+    <div class="file-block">
+      <div class="file-label php">application/views/layouts/footer.php <span class="b-green">BARU</span></div>
+<pre><span class="tag">      &lt;/div&gt;&lt;/section&gt;
+  &lt;/div&gt;
+  &lt;!-- /content-wrapper --&gt;
+
+  &lt;footer class="main-footer"&gt;
+    &lt;strong&gt;MyApp&lt;/strong&gt; &amp;copy; </span><span class="cm">&lt;?= date('Y') ?&gt;</span><span class="tag">
+    &lt;div class="float-right"&gt;v1.0.0&lt;/div&gt;
+  &lt;/footer&gt;
+
+  &lt;aside class="control-sidebar control-sidebar-dark"&gt;&lt;/aside&gt;
+&lt;/div&gt;
+&lt;!-- /wrapper --&gt;
+
+&lt;!-- ══════════ JAVASCRIPT CDN ══════════ --&gt;
+
+&lt;!-- jQuery wajib duluan --&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/jquery@3.7.1/dist/jquery.min.js"&gt;&lt;/script&gt;
+
+&lt;!-- Bootstrap 4 --&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/bootstrap@4.6.2/dist/js/bootstrap.bundle.min.js"&gt;&lt;/script&gt;
+
+&lt;!-- AdminLTE 3 --&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/admin-lte@3.2.0/dist/js/adminlte.min.js"&gt;&lt;/script&gt;
+
+&lt;!-- DataTables --&gt;
+&lt;script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"&gt;&lt;/script&gt;
+&lt;script src="https://cdn.datatables.net/1.13.6/js/dataTables.bootstrap4.min.js"&gt;&lt;/script&gt;
+
+&lt;!-- Select2 --&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/select2@4.1.0-rc.0/dist/js/select2.min.js"&gt;&lt;/script&gt;
+
+&lt;!-- SweetAlert2 --&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.all.min.js"&gt;&lt;/script&gt;
+
+&lt;!-- Toastr --&gt;
+&lt;script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"&gt;&lt;/script&gt;
+
+&lt;!-- Moment.js + Date Range Picker --&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/moment/moment.min.js"&gt;&lt;/script&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/daterangepicker/daterangepicker.min.js"&gt;&lt;/script&gt;
+
+&lt;!-- Chart.js --&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/chart.js"&gt;&lt;/script&gt;
+
+&lt;!-- App JS Global --&gt;
+&lt;script&gt;
+  // Variabel global tersedia di semua halaman
+  var BASE_URL  = '</span><span class="cm">&lt;?= base_url() ?&gt;</span><span class="tag">';
+  var SITE_URL  = '</span><span class="cm">&lt;?= site_url() ?&gt;</span><span class="tag">';
+  var USER_ID   = </span><span class="cm">&lt;?= $user['id'] ?&gt;</span><span class="tag">;
+  var USER_ROLE = '</span><span class="cm">&lt;?= $user['role'] ?&gt;</span><span class="tag">';
+&lt;/script&gt;
+
+&lt;script src="</span><span class="cm">&lt;?= base_url('assets/js/app.js') ?&gt;</span><span class="tag">"&gt;&lt;/script&gt;
+
+&lt;!-- Extra JS per halaman (inject dari controller) --&gt;
+</span><span class="cm">&lt;?php if (isset($extra_js)) echo $extra_js; ?&gt;</span><span class="tag">
+
+&lt;/body&gt;
+&lt;/html&gt;</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ===== FLASH MSG ===== -->
+<div class="section" id="flash">
+  <div class="section-header">
+    <span class="sec-num">2.5</span>
+    <h2>⚡ Flash Message — Cara Penggunaan</h2>
+    <span class="badge">Session Flash</span>
+  </div>
+  <div class="section-body">
+    <div class="info-box tip">
+      <span class="icon">✅</span>
+      <div>Flash message sudah ter-render otomatis di header.php. Di controller, cukup panggil <code>$this->flash()</code> sebelum <code>redirect()</code>.</div>
+    </div>
+    <div class="file-block" style="margin-top:1rem">
+      <div class="file-label php">Contoh Penggunaan di Controller</div>
+<pre><span class="cm">// Sukses simpan data</span>
+<span class="var">$this</span>-><span class="fn">flash</span>(<span class="str">'success'</span>, <span class="str">'Data produk berhasil disimpan!'</span>);
+redirect(<span class="str">'produk'</span>);
+
+<span class="cm">// Error hapus data</span>
+<span class="var">$this</span>-><span class="fn">flash</span>(<span class="str">'error'</span>, <span class="str">'Data tidak dapat dihapus karena masih digunakan!'</span>);
+redirect(<span class="str">'produk'</span>);
+
+<span class="cm">// Warning</span>
+<span class="var">$this</span>-><span class="fn">flash</span>(<span class="str">'warning'</span>, <span class="str">'Stok produk hampir habis!'</span>);
+
+<span class="cm">// Info</span>
+<span class="var">$this</span>-><span class="fn">flash</span>(<span class="str">'info'</span>, <span class="str">'Data sedang diproses...'</span>);
+
+<span class="cm">// -------------------------------------------
+// Untuk response AJAX — pakai Toastr / SweetAlert2
+// (tidak pakai flash karena tidak ada redirect)
+// Lihat di assets/js/app.js method showAlert()
+// -------------------------------------------</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ===== NOTIF LONCENG ===== -->
+<div class="section" id="notif">
+  <div class="section-header">
+    <span class="sec-num">2.6</span>
+    <h2>🔔 Alert Lonceng — Notification System</h2>
+    <span class="badge">Controller + Model + JS</span>
+  </div>
+  <div class="section-body">
+
+    <div class="file-block">
+      <div class="file-label php">application/models/Notification_model.php <span class="b-green">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">Notification_model</span> <span class="kw">extends</span> CI_Model {
+
+  <span class="cm">/** Ambil notifikasi belum dibaca milik user */</span>
+  <span class="kw">public function</span> <span class="fn">get_unread</span>(<span class="var">$user_id</span>, <span class="var">$limit</span> = <span class="num">10</span>) {
+    <span class="kw">return</span> <span class="var">$this</span>->db
+      ->where(<span class="str">'user_id'</span>, <span class="var">$user_id</span>)
+      ->where(<span class="str">'is_read'</span>, <span class="num">0</span>)
+      ->order_by(<span class="str">'created_at'</span>, <span class="str">'DESC'</span>)
+      ->limit(<span class="var">$limit</span>)
+      ->get(<span class="str">'notifications'</span>)->result();
+  }
+
+  <span class="cm">/** Hitung notifikasi belum dibaca */</span>
+  <span class="kw">public function</span> <span class="fn">count_unread</span>(<span class="var">$user_id</span>) {
+    <span class="kw">return</span> <span class="var">$this</span>->db
+      ->where([<span class="str">'user_id'</span> => <span class="var">$user_id</span>, <span class="str">'is_read'</span> => <span class="num">0</span>])
+      ->count_all_results(<span class="str">'notifications'</span>);
+  }
+
+  <span class="cm">/** Tandai satu notifikasi sudah dibaca */</span>
+  <span class="kw">public function</span> <span class="fn">mark_read</span>(<span class="var">$id</span>, <span class="var">$user_id</span>) {
+    <span class="var">$this</span>->db
+      ->where([<span class="str">'id'</span> => <span class="var">$id</span>, <span class="str">'user_id'</span> => <span class="var">$user_id</span>])
+      ->update(<span class="str">'notifications'</span>, [<span class="str">'is_read'</span> => <span class="num">1</span>]);
+  }
+
+  <span class="cm">/** Tandai SEMUA sudah dibaca */</span>
+  <span class="kw">public function</span> <span class="fn">mark_all_read</span>(<span class="var">$user_id</span>) {
+    <span class="var">$this</span>->db
+      ->where([<span class="str">'user_id'</span> => <span class="var">$user_id</span>, <span class="str">'is_read'</span> => <span class="num">0</span>])
+      ->update(<span class="str">'notifications'</span>, [<span class="str">'is_read'</span> => <span class="num">1</span>]);
+  }
+
+  <span class="cm">/** Buat notifikasi baru — dipanggil dari mana saja */</span>
+  <span class="kw">public function</span> <span class="fn">create</span>(<span class="var">$user_id</span>, <span class="var">$title</span>, <span class="var">$message</span> = <span class="str">''</span>, <span class="var">$icon</span> = <span class="str">'bell'</span>, <span class="var">$url</span> = <span class="str">''</span>) {
+    <span class="var">$this</span>->db->insert(<span class="str">'notifications'</span>, [
+      <span class="str">'user_id'</span>    => <span class="var">$user_id</span>,
+      <span class="str">'title'</span>      => <span class="var">$title</span>,
+      <span class="str">'message'</span>    => <span class="var">$message</span>,
+      <span class="str">'icon'</span>       => <span class="var">$icon</span>,
+      <span class="str">'url'</span>        => <span class="var">$url</span>,
+      <span class="str">'is_read'</span>    => <span class="num">0</span>,
+      <span class="str">'created_at'</span> => date(<span class="str">'Y-m-d H:i:s'</span>),
+    ]);
+  }
+
+  <span class="cm">/** Kirim notif ke semua user dengan role tertentu */</span>
+  <span class="kw">public function</span> <span class="fn">broadcast</span>(<span class="var">$role</span>, <span class="var">$title</span>, <span class="var">$msg</span> = <span class="str">''</span>) {
+    <span class="var">$users</span> = <span class="var">$this</span>->db->where(<span class="str">'role'</span>, <span class="var">$role</span>)->get(<span class="str">'users'</span>)->result();
+    <span class="kw">foreach</span> (<span class="var">$users</span> <span class="kw">as</span> <span class="var">$u</span>) {
+      <span class="var">$this</span>-><span class="fn">create</span>(<span class="var">$u</span>->id, <span class="var">$title</span>, <span class="var">$msg</span>);
+    }
+  }
+}</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-label php">application/controllers/Notification.php <span class="b-green">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">Notification</span> <span class="kw">extends</span> MY_Controller {
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="kw">parent</span>::__construct();
+    <span class="var">$this</span>->load->model(<span class="str">'Notification_model'</span>);
+  }
+
+  <span class="cm">/** AJAX: ambil notifikasi untuk dropdown lonceng */</span>
+  <span class="kw">public function</span> <span class="fn">get_dropdown</span>() {
+    <span class="var">$notifs</span> = <span class="var">$this</span>->Notification_model->get_unread(<span class="var">$this</span>->user_id);
+    <span class="var">$count</span>  = <span class="var">$this</span>->Notification_model->count_unread(<span class="var">$this</span>->user_id);
+
+    <span class="cm">// Format data untuk dropdown</span>
+    <span class="var">$items</span> = array_map(<span class="kw">fn</span>(<span class="var">$n</span>) => [
+      <span class="str">'id'</span>      => <span class="var">$n</span>->id,
+      <span class="str">'title'</span>   => <span class="var">$n</span>->title,
+      <span class="str">'message'</span> => <span class="var">$n</span>->message,
+      <span class="str">'icon'</span>    => <span class="var">$n</span>->icon,
+      <span class="str">'url'</span>     => <span class="var">$n</span>->url ?: site_url(<span class="str">'notification'</span>),
+      <span class="str">'time'</span>    => time_ago(<span class="var">$n</span>->created_at), <span class="cm">// helper kustom</span>
+    ], <span class="var">$notifs</span>);
+
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([
+      <span class="str">'count'</span> => <span class="var">$count</span>,
+      <span class="str">'items'</span> => <span class="var">$items</span>,
+    ]);
+  }
+
+  <span class="cm">/** AJAX: tandai satu notif sudah dibaca */</span>
+  <span class="kw">public function</span> <span class="fn">mark_read</span>(<span class="var">$id</span>) {
+    <span class="var">$this</span>->Notification_model->mark_read(<span class="var">$id</span>, <span class="var">$this</span>->user_id);
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([<span class="str">'status'</span> => <span class="kw">true</span>]);
+  }
+
+  <span class="cm">/** AJAX: tandai semua sudah dibaca */</span>
+  <span class="kw">public function</span> <span class="fn">mark_all</span>() {
+    <span class="var">$this</span>->Notification_model->mark_all_read(<span class="var">$this</span>->user_id);
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([<span class="str">'status'</span> => <span class="kw">true</span>]);
+  }
+
+  <span class="cm">/** Halaman semua notifikasi */</span>
+  <span class="kw">public function</span> <span class="fn">index</span>() {
+    <span class="var">$this</span>-><span class="fn">render</span>(<span class="str">'notification/index'</span>, [
+      <span class="str">'page_title'</span> => <span class="str">'Notifikasi'</span>,
+      <span class="str">'notifs'</span>     => <span class="var">$this</span>->Notification_model->get_unread(<span class="var">$this</span>->user_id, <span class="num">50</span>),
+    ]);
+  }
+}</pre>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== APP.JS ===== -->
+<div class="section" id="assets">
+  <div class="section-header">
+    <span class="sec-num">2.7</span>
+    <h2>⚡ assets/js/app.js — Global JavaScript</h2>
+    <span class="badge">Frontend</span>
+  </div>
+  <div class="section-body">
+    <div class="file-block">
+      <div class="file-label js">assets/js/app.js <span class="b-green">BARU</span></div>
+<pre><span class="cm">/**
+ * app.js — Global JavaScript untuk MyApp CI3
+ * Tersedia di semua halaman via footer.php
+ */</span>
+
+<span class="kw">$(function</span>() {
+
+  <span class="cm">/* ── Toastr Default Config ── */</span>
+  toastr.options = {
+    closeButton: <span class="kw">true</span>,
+    progressBar: <span class="kw">true</span>,
+    positionClass: <span class="str">'toast-top-right'</span>,
+    timeOut: <span class="num">3500</span>,
+    extendedTimeOut: <span class="num">1000</span>,
+  };
+
+  <span class="cm">/* ── SweetAlert2 Default Config ── */</span>
+  <span class="kw">const</span> Swal2 = Swal.mixin({
+    confirmButtonColor: <span class="str">'#3085d6'</span>,
+    cancelButtonColor: <span class="str">'#d33'</span>,
+  });
+  window.swal = Swal2; <span class="cm">// alias global</span>
+
+  <span class="cm">/* ── Select2 Default Init ──
+     Semua elemen .select2 otomatis aktif */</span>
+  $(<span class="str">'.select2'</span>).select2({
+    theme: <span class="str">'bootstrap4'</span>,
+    width: <span class="str">'100%'</span>,
+  });
+
+  <span class="cm">/* ── CSRF Token Setup untuk semua AJAX ── */</span>
+  <span class="kw">var</span> csrfName  = $(<span class="str">'meta[name="csrf-name"]'</span>).attr(<span class="str">'content'</span>);
+  <span class="kw">var</span> csrfToken = $(<span class="str">'meta[name="csrf-hash"]'</span>).attr(<span class="str">'content'</span>);
+  $.ajaxSetup({
+    beforeSend: <span class="kw">function</span>(xhr, settings) {
+      <span class="kw">if</span> (settings.type === <span class="str">'POST'</span> && <span class="kw">typeof</span> settings.data === <span class="str">'string'</span>) {
+        settings.data += <span class="str">'&'</span> + csrfName + <span class="str">'='</span> + csrfToken;
+      }
+    }
+  });
+
+  <span class="cm">/* ── Konfirmasi Hapus via SweetAlert2 ──
+     Penggunaan: &lt;a href="..." class="btn-delete"&gt;Hapus&lt;/a&gt; */</span>
+  $(document).on(<span class="str">'click'</span>, <span class="str">'.btn-delete'</span>, <span class="kw">function</span>(e) {
+    e.preventDefault();
+    <span class="kw">const</span> url = $(<span class="kw">this</span>).attr(<span class="str">'href'</span>) || $(<span class="kw">this</span>).data(<span class="str">'url'</span>);
+    Swal2.fire({
+      title: <span class="str">'Hapus data ini?'</span>,
+      text: <span class="str">'Data yang dihapus tidak bisa dikembalikan!'</span>,
+      icon: <span class="str">'warning'</span>,
+      showCancelButton: <span class="kw">true</span>,
+      confirmButtonText: <span class="str">'Ya, Hapus!'</span>,
+      cancelButtonText: <span class="str">'Batal'</span>,
+    }).then(<span class="kw">function</span>(result) {
+      <span class="kw">if</span> (result.isConfirmed) window.location.href = url;
+    });
+  });
+
+  <span class="cm">/* ── Alert Response AJAX ──
+     Penggunaan: showAlert('success', 'Berhasil disimpan!') */</span>
+  window.showAlert = <span class="kw">function</span>(type, msg) {
+    <span class="kw">const</span> map = { success: <span class="str">'success'</span>, error: <span class="str">'error'</span>,
+                  warning: <span class="str">'warning'</span>, info: <span class="str">'info'</span> };
+    toastr[map[type] || <span class="str">'info'</span>](msg);
+  };
+
+  <span class="cm">/* ── Loading Overlay ── */</span>
+  window.showLoading = <span class="kw">function</span>() {
+    Swal2.fire({ title: <span class="str">'Memproses...'</span>, allowOutsideClick: <span class="kw">false</span>,
+      didOpen: () => Swal2.showLoading() });
+  };
+  window.hideLoading = <span class="kw">function</span>() { Swal2.close(); };
+
+  <span class="cm">/* ════════════════════════════
+     🔔 ALERT LONCENG SYSTEM
+     Poll tiap 30 detik
+     ════════════════════════════ */</span>
+  <span class="kw">function</span> <span class="fn">fetchNotifications</span>() {
+    $.ajax({
+      url: BASE_URL + <span class="str">'notification/get_dropdown'</span>,
+      method: <span class="str">'GET'</span>,
+      success: <span class="kw">function</span>(res) {
+        <span class="cm">// Update badge counter</span>
+        <span class="kw">if</span> (res.count > <span class="num">0</span>) {
+          $(<span class="str">'#notifCount'</span>).text(res.count).show();
+        } <span class="kw">else</span> {
+          $(<span class="str">'#notifCount'</span>).hide();
+        }
+
+        <span class="cm">// Update header text</span>
+        $(<span class="str">'#notifHeader'</span>).text(
+          res.count > <span class="num">0</span> ? res.count + <span class="str">' Notifikasi Baru'</span> : <span class="str">'Notifikasi'</span>
+        );
+
+        <span class="cm">// Render list item</span>
+        <span class="kw">if</span> (res.items.length === <span class="num">0</span>) {
+          $(<span class="str">'#notifList'</span>).html(
+            <span class="str">'&lt;div class="dropdown-item text-muted text-center py-3"&gt;'</span> +
+            <span class="str">'&lt;i class="fas fa-bell-slash"&gt;&lt;/i&gt; Tidak ada notifikasi&lt;/div&gt;'</span>
+          );
+          <span class="kw">return</span>;
+        }
+
+        <span class="kw">let</span> html = <span class="str">''</span>;
+        res.items.forEach(<span class="kw">function</span>(n) {
+          html += <span class="str">`
+            &lt;a href="${n.url}" class="dropdown-item notif-item" data-id="${n.id}"&gt;
+              &lt;div class="media"&gt;
+                &lt;i class="fas fa-${n.icon} mr-2 mt-1 text-warning"&gt;&lt;/i&gt;
+                &lt;div class="media-body"&gt;
+                  &lt;h3 class="dropdown-item-title"&gt;${n.title}&lt;/h3&gt;
+                  &lt;p class="text-sm text-muted"&gt;${n.message}&lt;/p&gt;
+                  &lt;p class="text-sm text-muted"&gt;
+                    &lt;i class="far fa-clock mr-1"&gt;&lt;/i&gt;${n.time}
+                  &lt;/p&gt;
+                &lt;/div&gt;
+              &lt;/div&gt;
+            &lt;/a&gt;
+            &lt;div class="dropdown-divider"&gt;&lt;/div&gt;
+          `</span>;
+        });
+
+        <span class="cm">// Tambah tombol mark all read</span>
+        html += <span class="str">`&lt;div class="text-center py-2"&gt;
+          &lt;a href="#" id="markAllRead" class="text-sm"&gt;
+            &lt;i class="fas fa-check-double"&gt;&lt;/i&gt; Tandai semua dibaca
+          &lt;/a&gt;&lt;/div&gt;`</span>;
+
+        $(<span class="str">'#notifList'</span>).html(html);
+      }
+    });
+  }
+
+  <span class="cm">// Jalankan pertama kali saat halaman load</span>
+  fetchNotifications();
+
+  <span class="cm">// Poll tiap 30 detik</span>
+  setInterval(fetchNotifications, <span class="num">30000</span>);
+
+  <span class="cm">// Mark read saat notif diklik</span>
+  $(document).on(<span class="str">'click'</span>, <span class="str">'.notif-item'</span>, <span class="kw">function</span>() {
+    <span class="kw">const</span> id = $(<span class="kw">this</span>).data(<span class="str">'id'</span>);
+    $.post(BASE_URL + <span class="str">'notification/mark_read/'</span> + id);
+    <span class="cm">// biarkan redirect ke url terjadi</span>
+  });
+
+  <span class="cm">// Mark all read</span>
+  $(document).on(<span class="str">'click'</span>, <span class="str">'#markAllRead'</span>, <span class="kw">function</span>(e) {
+    e.preventDefault();
+    $.post(BASE_URL + <span class="str">'notification/mark_all'</span>, <span class="kw">function</span>() {
+      fetchNotifications();
+      showAlert(<span class="str">'success'</span>, <span class="str">'Semua notifikasi sudah dibaca'</span>);
+    });
+  });
+
+  <span class="cm">/* ── Format Number ── */</span>
+  window.formatRp = <span class="kw">function</span>(n) {
+    <span class="kw">return</span> <span class="str">'Rp '</span> + parseFloat(n).toLocaleString(<span class="str">'id-ID'</span>);
+  };
+
+});</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP.CSS ===== -->
+<div class="section">
+  <div class="section-header">
+    <span class="sec-num">2.8</span>
+    <h2>🎨 assets/css/app.css — Custom Styles</h2>
+    <span class="badge">CSS</span>
+  </div>
+  <div class="section-body">
+    <div class="file-block">
+      <div class="file-label css">assets/css/app.css <span class="b-green">BARU</span></div>
+<pre><span class="cm">/* ── Font Global ── */</span>
+body { font-family: 'Nunito', sans-serif !important; }
+
+<span class="cm">/* ── Sidebar aktif lebih jelas ── */</span>
+.nav-sidebar .nav-link.active {
+  background-color: rgba(255,255,255,.1) !important;
+  color: #fff !important;
+}
+
+<span class="cm">/* ── Card Shadow ── */</span>
+.card { box-shadow: 0 2px 12px rgba(0,0,0,.08) !important; }
+.card-header { font-weight: 700; }
+
+<span class="cm">/* ── Tabel lebih rapi ── */</span>
+.table th { font-size: .8rem; text-transform: uppercase;
+            letter-spacing: .5px; font-weight: 700; color: #6c757d; }
+.table td { vertical-align: middle !important; font-size: .9rem; }
+
+<span class="cm">/* ── Badge Status ── */</span>
+.badge-aktif   { background: #28a745; color:#fff; }
+.badge-nonaktif{ background: #dc3545; color:#fff; }
+.badge-pending { background: #ffc107; color:#333; }
+
+<span class="cm">/* ── Button kecil di tabel ── */</span>
+.btn-xs { padding: .15rem .4rem; font-size: .75rem; line-height: 1.5; border-radius: .2rem; }
+
+<span class="cm">/* ── Select2 dalam modal ── */</span>
+.modal .select2-container { width: 100% !important; }
+
+<span class="cm">/* ── Loading state tabel ── */</span>
+.dataTables_processing { background: rgba(255,255,255,.85) !important; }
+
+<span class="cm">/* ── Notif dropdown lebar ── */</span>
+#notifDropdown { width: 320px; max-height: 400px; overflow-y: auto; }
+.notif-item { white-space: normal; border-bottom: 1px solid #f0f0f0; }
+.notif-item:hover { background: #f8f9fa; }
+
+<span class="cm">/* ── Content header shadow ── */</span>
+.content-header { border-bottom: 1px solid #dee2e6; margin-bottom: 1rem; }
+
+<span class="cm">/* ── Required field mark ── */</span>
+label.required::after { content: ' *'; color: #dc3545; }</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ===== APP HELPER ===== -->
+<div class="section" id="helper">
+  <div class="section-header">
+    <span class="sec-num">2.9</span>
+    <h2>🔧 app_helper.php — Helper Kustom</h2>
+    <span class="badge">application/helpers/</span>
+  </div>
+  <div class="section-body">
+    <div class="file-block">
+      <div class="file-label php">application/helpers/app_helper.php <span class="b-green">BARU</span></div>
+<pre><span class="kw">if</span> (!function_exists(<span class="str">'active_menu'</span>)) {
+  <span class="cm">/**
+   * Tandai menu sidebar aktif berdasarkan URI segment
+   * @param string $segments  URI segment dipisah '|' (atau|begini)
+   * @param string $class     Class yang dikembalikan jika aktif
+   */</span>
+  <span class="kw">function</span> <span class="fn">active_menu</span>(<span class="var">$segments</span>, <span class="var">$class</span> = <span class="str">'active'</span>) {
+    <span class="var">$CI</span>      =& get_instance();
+    <span class="var">$current</span> = <span class="var">$CI</span>->uri->segment(<span class="num">1</span>);
+    <span class="kw">foreach</span> (explode(<span class="str">'|'</span>, <span class="var">$segments</span>) <span class="kw">as</span> <span class="var">$seg</span>) {
+      <span class="kw">if</span> (strtolower(<span class="var">$current</span>) === strtolower(trim(<span class="var">$seg</span>)))
+        <span class="kw">return</span> <span class="var">$class</span>;
+    }
+    <span class="kw">return</span> <span class="str">''</span>;
+  }
+}
+
+<span class="kw">if</span> (!function_exists(<span class="str">'has_role'</span>)) {
+  <span class="cm">/** Cek apakah user punya role tertentu */</span>
+  <span class="kw">function</span> <span class="fn">has_role</span>(<span class="var">$roles</span>) {
+    <span class="var">$CI</span>   =& get_instance();
+    <span class="var">$role</span> = <span class="var">$CI</span>->session->userdata(<span class="str">'user'</span>)[<span class="str">'role'</span>] ?? <span class="str">''</span>;
+    <span class="kw">return</span> in_array(<span class="var">$role</span>, (<span class="kw">array</span>) <span class="var">$roles</span>);
+  }
+}
+
+<span class="kw">if</span> (!function_exists(<span class="str">'time_ago'</span>)) {
+  <span class="cm">/** Convert datetime ke format "X menit lalu" */</span>
+  <span class="kw">function</span> <span class="fn">time_ago</span>(<span class="var">$datetime</span>) {
+    <span class="var">$diff</span> = time() - strtotime(<span class="var">$datetime</span>);
+    <span class="kw">if</span>      (<span class="var">$diff</span> < <span class="num">60</span>)      <span class="kw">return</span> <span class="var">$diff</span> . <span class="str">' detik lalu'</span>;
+    <span class="kw">elseif</span> (<span class="var">$diff</span> < <span class="num">3600</span>)    <span class="kw">return</span> floor(<span class="var">$diff</span>/<span class="num">60</span>) . <span class="str">' menit lalu'</span>;
+    <span class="kw">elseif</span> (<span class="var">$diff</span> < <span class="num">86400</span>)   <span class="kw">return</span> floor(<span class="var">$diff</span>/<span class="num">3600</span>) . <span class="str">' jam lalu'</span>;
+    <span class="kw">elseif</span> (<span class="var">$diff</span> < <span class="num">2592000</span>) <span class="kw">return</span> floor(<span class="var">$diff</span>/<span class="num">86400</span>) . <span class="str">' hari lalu'</span>;
+    <span class="kw">else</span>                      <span class="kw">return</span> date(<span class="str">'d M Y'</span>, strtotime(<span class="var">$datetime</span>));
+  }
+}
+
+<span class="kw">if</span> (!function_exists(<span class="str">'rupiah'</span>)) {
+  <span class="cm">/** Format angka ke format Rupiah */</span>
+  <span class="kw">function</span> <span class="fn">rupiah</span>(<span class="var">$angka</span>) {
+    <span class="kw">return</span> <span class="str">'Rp '</span> . number_format(<span class="var">$angka</span>, <span class="num">0</span>, <span class="str">','</span>, <span class="str">'.'</span>);
+  }
+}
+
+<span class="kw">if</span> (!function_exists(<span class="str">'tgl_indo'</span>)) {
+  <span class="cm">/** Format tanggal ke format Indonesia: 20 Maret 2025 */</span>
+  <span class="kw">function</span> <span class="fn">tgl_indo</span>(<span class="var">$date</span>) {
+    <span class="var">$bulan</span> = [<span class="str">''</span>,<span class="str">'Januari'</span>,<span class="str">'Februari'</span>,<span class="str">'Maret'</span>,<span class="str">'April'</span>,<span class="str">'Mei'</span>,<span class="str">'Juni'</span>,
+              <span class="str">'Juli'</span>,<span class="str">'Agustus'</span>,<span class="str">'September'</span>,<span class="str">'Oktober'</span>,<span class="str">'November'</span>,<span class="str">'Desember'</span>];
+    <span class="var">$d</span> = explode(<span class="str">'-'</span>, date(<span class="str">'Y-m-d'</span>, strtotime(<span class="var">$date</span>)));
+    <span class="kw">return</span> <span class="var">$d</span>[<span class="num">2</span>].<span class="str">' '</span>.<span class="var">$bulan</span>[(int)<span class="var">$d</span>[<span class="num">1</span>]].<span class="str">' '</span>.<span class="var">$d</span>[<span class="num">0</span>];
+  }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DASHBOARD VIEW ===== -->
+<div class="section" id="dashboard">
+  <div class="section-header">
+    <span class="sec-num">2.10</span>
+    <h2>🖥️ views/dashboard/index.php</h2>
+    <span class="badge">View</span>
+  </div>
+  <div class="section-body">
+    <div class="file-block">
+      <div class="file-label php">application/views/dashboard/index.php <span class="b-green">BARU</span></div>
+<pre><span class="cm">&lt;!-- Stat Cards --&gt;</span>
+<span class="tag">&lt;div class="row"&gt;
+  &lt;div class="col-lg-3 col-6"&gt;
+    &lt;div class="small-box bg-info"&gt;
+      &lt;div class="inner"&gt;
+        &lt;h3&gt;</span><span class="cm">&lt;?= $total_users ?&gt;</span><span class="tag">&lt;/h3&gt;
+        &lt;p&gt;Total User&lt;/p&gt;
+      &lt;/div&gt;
+      &lt;div class="icon"&gt;&lt;i class="fas fa-users"&gt;&lt;/i&gt;&lt;/div&gt;
+      &lt;a href="</span><span class="cm">&lt;?= site_url('usermanager') ?&gt;</span><span class="tag">" class="small-box-footer"&gt;
+        Detail &lt;i class="fas fa-arrow-circle-right"&gt;&lt;/i&gt;
+      &lt;/a&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;!-- Tambah card lain sesuai kebutuhan --&gt;
+&lt;/div&gt;
+
+&lt;!-- Chart --&gt;
+&lt;div class="row"&gt;
+  &lt;div class="col-md-8"&gt;
+    &lt;div class="card"&gt;
+      &lt;div class="card-header"&gt;
+        &lt;h3 class="card-title"&gt;Statistik Bulanan&lt;/h3&gt;
+      &lt;/div&gt;
+      &lt;div class="card-body"&gt;
+        &lt;canvas id="chartBulanan" height="80"&gt;&lt;/canvas&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="col-md-4"&gt;
+    &lt;div class="card"&gt;
+      &lt;div class="card-header"&gt;
+        &lt;h3 class="card-title"&gt;Login Terakhir&lt;/h3&gt;
+      &lt;/div&gt;
+      &lt;div class="card-body p-0"&gt;
+        &lt;table class="table table-sm"&gt;
+          &lt;thead&gt;&lt;tr&gt;&lt;th&gt;User&lt;/th&gt;&lt;th&gt;Waktu&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+          &lt;tbody&gt;</span>
+          <span class="cm">&lt;?php foreach ($login_history as $log): ?&gt;</span>
+          <span class="tag">  &lt;tr&gt;
+              &lt;td&gt;</span><span class="cm">&lt;?= $log-&gt;name ?&gt;</span><span class="tag">&lt;/td&gt;
+              &lt;td&gt;&lt;small&gt;</span><span class="cm">&lt;?= time_ago($log-&gt;created_at) ?&gt;</span><span class="tag">&lt;/small&gt;&lt;/td&gt;
+            &lt;/tr&gt;</span>
+          <span class="cm">&lt;?php endforeach; ?&gt;</span>
+          <span class="tag">&lt;/tbody&gt;
+        &lt;/table&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- Chart.js Init --&gt;
+&lt;script&gt;
+new Chart(document.getElementById('chartBulanan'), {
+  type: 'line',
+  data: {
+    labels: ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'],
+    datasets: [{
+      label: 'Data Masuk',
+      data: [12,19,8,15,22,18,25,20,17,24,30,28],
+      borderColor: '#17a2b8',
+      tension: 0.4,
+      fill: false,
+    }]
+  },
+  options: { responsive: true, plugins: { legend: { position: 'top' } } }
+});
+&lt;/script&gt;</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ===== INJECT JS PER HALAMAN ===== -->
+<div class="section">
+  <div class="section-header">
+    <span class="sec-num">2.11</span>
+    <h2>💉 Cara Inject CSS/JS Per Halaman</h2>
+    <span class="badge">Best Practice</span>
+  </div>
+  <div class="section-body">
+    <div class="info-box info">
+      <span class="icon">ℹ️</span>
+      <div>Karena footer.php sudah load semua CDN global, tambahan CSS/JS per halaman cukup di-<em>inject</em> via variabel <code>$extra_css</code> dan <code>$extra_js</code> dari controller.</div>
+    </div>
+    <div class="file-block" style="margin-top:1rem">
+      <div class="file-label php">Contoh di Controller — Inject Script Halaman Spesifik</div>
+<pre><span class="kw">public function</span> <span class="fn">index</span>() {
+  <span class="var">$this</span>-><span class="fn">render</span>(<span class="str">'produk/index'</span>, [
+    <span class="str">'page_title'</span> => <span class="str">'Data Produk'</span>,
+    <span class="str">'breadcrumb'</span> => <span class="str">'&lt;li class="breadcrumb-item active"&gt;Produk&lt;/li&gt;'</span>,
+
+    <span class="cm">// JS spesifik halaman ini saja</span>
+    <span class="str">'extra_js'</span>   => <span class="str">'&lt;script src="'</span>.base_url(<span class="str">'assets/js/produk.js'</span>).<span class="str">'"&gt;&lt;/script&gt;'</span>,
+  ]);
+}</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-label php">Kirim Notifikasi dari Controller Mana Saja</div>
+<pre><span class="cm">// Contoh: kirim notif ke admin setelah ada order baru</span>
+<span class="var">$this</span>->load->model(<span class="str">'Notification_model'</span>);
+
+<span class="cm">// Notif ke 1 user (admin dengan id 1)</span>
+<span class="var">$this</span>->Notification_model->create(
+  <span class="num">1</span>,                          <span class="cm">// user_id tujuan</span>
+  <span class="str">'Order Baru Masuk'</span>,         <span class="cm">// judul</span>
+  <span class="str">'Order #'</span>.<span class="var">$order_id</span>.<span class="str">' dari '</span>.<span class="var">$customer</span>, <span class="cm">// pesan</span>
+  <span class="str">'shopping-cart'</span>,            <span class="cm">// icon Font Awesome</span>
+  site_url(<span class="str">'order/'</span>.<span class="var">$order_id</span>) <span class="cm">// URL saat diklik</span>
+);
+
+<span class="cm">// Notif ke semua admin</span>
+<span class="var">$this</span>->Notification_model->broadcast(<span class="str">'admin'</span>, <span class="str">'Stok Habis!'</span>, <span class="str">'Produk: Mie Goreng'</span>);</pre>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKLIST -->
+<div class="section">
+  <div class="section-header">
+    <span class="sec-num">✅</span>
+    <h2>Checklist Phase 2</h2>
+    <span class="badge">Verifikasi</span>
+  </div>
+  <div class="section-body">
+    <table class="tbl">
+      <tr><th>#</th><th>Task</th></tr>
+      <tr><td>01</td><td>header.php dibuat — CDN CSS, navbar, sidebar, flash message</td></tr>
+      <tr><td>02</td><td>footer.php dibuat — CDN JS, BASE_URL/SITE_URL global var</td></tr>
+      <tr><td>03</td><td>assets/js/app.js dibuat — Toastr, SweetAlert2, notif lonceng polling</td></tr>
+      <tr><td>04</td><td>assets/css/app.css dibuat — custom style tambahan</td></tr>
+      <tr><td>05</td><td>app_helper.php dibuat — active_menu, has_role, time_ago, rupiah, tgl_indo</td></tr>
+      <tr><td>06</td><td>Notification_model.php dibuat — create, get_unread, mark_read, broadcast</td></tr>
+      <tr><td>07</td><td>Notification controller dibuat — get_dropdown, mark_read, mark_all</td></tr>
+      <tr><td>08</td><td>Dashboard tampil dengan chart & stat cards</td></tr>
+      <tr><td>09</td><td>Lonceng notif muncul di navbar & update tiap 30 detik</td></tr>
+      <tr><td>10</td><td>Sidebar menu aktif otomatis sesuai halaman (active_menu helper)</td></tr>
+      <tr><td>11</td><td>Flash message muncul setelah redirect dengan warna yang benar</td></tr>
+      <tr><td>12</td><td>.btn-delete confirm hapus via SweetAlert2</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="done-banner">
+  <div style="font-size:2.5rem;margin-bottom:.75rem">🎨</div>
+  <h3>Phase 2 Selesai!</h3>
+  <p>Template AdminLTE, layout system, notifikasi lonceng, dan semua helper sudah siap.<br>Selanjutnya kita bangun sistem CRUD 4 jenis dengan 1 modul contoh lengkap.</p>
+  <div class="next-btn">→ Phase 3: CRUD Biasa + AJAX + Server-Side + API</div>
+</div>
+
+</div>
+</body>
+</html>

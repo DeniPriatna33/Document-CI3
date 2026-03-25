@@ -1,0 +1,1147 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 1 — Setup CI3 Lengkap</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Raleway:wght@400;600;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0c0f0a;
+  --surface: #131710;
+  --surface2: #1a1f16;
+  --border: #252d20;
+  --accent: #7ecb4f;
+  --accent-dim: rgba(126,203,79,0.12);
+  --accent2: #f0a500;
+  --accent3: #3b9eff;
+  --accent4: #ff5e5e;
+  --text: #d8e4cc;
+  --muted: #5a6b4e;
+  --code-bg: #080b07;
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Raleway', sans-serif;
+  line-height: 1.65;
+}
+
+/* NAV */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(12,15,10,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0.75rem 2rem;
+  display: flex; align-items: center; gap: 1.5rem;
+  overflow-x: auto;
+}
+nav .logo {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.75rem; font-weight: 700;
+  color: var(--accent); letter-spacing: 2px;
+  text-transform: uppercase; white-space: nowrap;
+  border: 1px solid rgba(126,203,79,0.3);
+  padding: 0.3rem 0.7rem; border-radius: 3px;
+}
+nav a {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem; color: var(--muted);
+  text-decoration: none; white-space: nowrap;
+  letter-spacing: 0.5px;
+  transition: color 0.2s;
+}
+nav a:hover { color: var(--accent); }
+
+/* HERO */
+.hero {
+  padding: 5rem 2rem 4rem;
+  max-width: 900px; margin: 0 auto;
+  position: relative;
+}
+.hero::after {
+  content: '01';
+  position: absolute; right: 1rem; top: 3rem;
+  font-family: 'Raleway', sans-serif;
+  font-size: 10rem; font-weight: 900;
+  color: rgba(126,203,79,0.04);
+  line-height: 1; pointer-events: none;
+  user-select: none;
+}
+.phase-tag {
+  display: inline-flex; align-items: center; gap: 0.5rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--accent);
+  border: 1px solid rgba(126,203,79,0.3);
+  background: var(--accent-dim);
+  padding: 0.35rem 0.9rem; border-radius: 2px;
+  margin-bottom: 1.5rem;
+}
+.phase-tag::before { content: '▶'; font-size: 0.5rem; }
+h1 {
+  font-size: clamp(2rem, 5vw, 3.2rem);
+  font-weight: 900; line-height: 1.1;
+  margin-bottom: 1rem;
+}
+h1 em { font-style: normal; color: var(--accent); }
+.hero p { color: var(--muted); font-size: 1rem; max-width: 580px; }
+
+/* PROGRESS */
+.progress-bar {
+  display: flex; gap: 0.4rem;
+  padding: 1.5rem 2rem;
+  max-width: 900px; margin: 0 auto 2rem;
+}
+.pb-step {
+  flex: 1; height: 4px; border-radius: 2px;
+  background: var(--border);
+}
+.pb-step.done { background: var(--accent); }
+.pb-step.current {
+  background: linear-gradient(90deg, var(--accent) 60%, var(--border));
+}
+
+/* MAIN */
+.container { max-width: 900px; margin: 0 auto; padding: 0 2rem 4rem; }
+
+/* SECTION */
+.section {
+  margin-bottom: 3rem;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--surface);
+}
+.section-header {
+  display: flex; align-items: center; gap: 1rem;
+  padding: 1.1rem 1.5rem;
+  background: var(--surface2);
+  border-bottom: 1px solid var(--border);
+}
+.sec-num {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem; font-weight: 700;
+  letter-spacing: 1.5px; text-transform: uppercase;
+  color: var(--accent); background: var(--accent-dim);
+  border: 1px solid rgba(126,203,79,0.25);
+  padding: 0.2rem 0.55rem; border-radius: 3px;
+}
+.section-header h2 {
+  font-size: 1rem; font-weight: 700; flex: 1;
+}
+.section-header .badge {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem; color: var(--muted);
+  border: 1px solid var(--border);
+  padding: 0.2rem 0.5rem; border-radius: 3px;
+}
+.section-body { padding: 1.5rem; }
+
+/* FILE BLOCK */
+.file-block { margin-bottom: 1.5rem; }
+.file-block:last-child { margin-bottom: 0; }
+.file-label {
+  display: flex; align-items: center; gap: 0.6rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem; color: var(--accent2);
+  margin-bottom: 0.5rem;
+}
+.file-label::before { content: '📄'; font-size: 0.85rem; }
+.file-label.folder::before { content: '📁'; }
+.file-label.php::before { content: '🐘'; }
+.file-label.sql::before { content: '🗄️'; }
+.file-label.htaccess::before { content: '🔧'; }
+
+/* CODE */
+pre {
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 1.2rem 1.4rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  overflow-x: auto;
+  line-height: 1.8;
+  position: relative;
+}
+pre .line-nums {
+  position: absolute; left: 0; top: 0; bottom: 0;
+  width: 2.5rem;
+  background: rgba(0,0,0,0.3);
+  border-right: 1px solid var(--border);
+  padding: 1.2rem 0;
+  display: flex; flex-direction: column;
+  align-items: center;
+  gap: 0;
+}
+
+/* Syntax colors */
+.kw  { color: #ff79c6; }
+.fn  { color: #8be9fd; }
+.str { color: #f1fa8c; }
+.cm  { color: #4a5a3e; font-style: italic; }
+.var { color: #ffb86c; }
+.num { color: #bd93f9; }
+.cls { color: #50fa7b; }
+.tag { color: #ff79c6; }
+.atr { color: #8be9fd; }
+.val { color: #f1fa8c; }
+.pun { color: #6272a4; }
+
+/* Inline code */
+code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.82em;
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  padding: 0.1rem 0.4rem;
+  border-radius: 3px;
+  color: var(--accent);
+}
+
+/* INFO BOXES */
+.info-box {
+  border-radius: 6px;
+  padding: 0.9rem 1.1rem;
+  font-size: 0.87rem;
+  margin: 1rem 0;
+  display: flex; gap: 0.75rem; align-items: flex-start;
+}
+.info-box .icon { font-size: 1rem; flex-shrink: 0; margin-top: 1px; }
+.info-box.tip  { background: rgba(126,203,79,0.06); border: 1px solid rgba(126,203,79,0.2); }
+.info-box.warn { background: rgba(240,165,0,0.07); border: 1px solid rgba(240,165,0,0.25); color: #d4a843; }
+.info-box.info { background: rgba(59,158,255,0.07); border: 1px solid rgba(59,158,255,0.2); color: #7ab8f5; }
+
+/* STEP LIST */
+.steps { list-style: none; }
+.steps li {
+  display: flex; gap: 0.8rem;
+  padding: 0.65rem 0;
+  border-bottom: 1px solid rgba(37,45,32,0.6);
+  font-size: 0.9rem; align-items: flex-start;
+}
+.steps li:last-child { border-bottom: none; }
+.sn {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem; font-weight: 700;
+  color: var(--accent); background: var(--accent-dim);
+  border: 1px solid rgba(126,203,79,0.2);
+  padding: 0.15rem 0.45rem; border-radius: 3px;
+  white-space: nowrap; margin-top: 2px;
+}
+
+/* GRID */
+.grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+@media(max-width:640px) { .grid2 { grid-template-columns: 1fr; } }
+
+/* FOLDER TREE */
+.tree {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  background: var(--code-bg);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  padding: 1.2rem 1.4rem;
+  line-height: 2.1;
+}
+.tree .d { color: var(--accent); font-weight: 700; }
+.tree .f { color: var(--text); }
+.tree .c { color: var(--muted); font-size: 0.72rem; }
+.tree .new { color: var(--accent2); }
+
+/* TABLE */
+.tbl { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
+.tbl th {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem; text-transform: uppercase;
+  letter-spacing: 1px; color: var(--muted);
+  text-align: left; padding: 0.5rem 0.8rem;
+  border-bottom: 1px solid var(--border);
+}
+.tbl td {
+  padding: 0.6rem 0.8rem;
+  border-bottom: 1px solid rgba(37,45,32,0.5);
+  vertical-align: top;
+}
+.tbl tr:last-child td { border-bottom: none; }
+.tbl td:first-child { font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; color: var(--accent); }
+.tbl td:nth-child(2) { color: var(--muted); font-size: 0.82rem; }
+
+/* DIVIDER */
+.divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+
+/* BADGE */
+.b-green { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:0.65rem; padding:0.15rem 0.45rem; border-radius:3px; background:rgba(126,203,79,0.1); color:var(--accent); border:1px solid rgba(126,203,79,0.25); }
+.b-orange { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:0.65rem; padding:0.15rem 0.45rem; border-radius:3px; background:rgba(240,165,0,0.1); color:var(--accent2); border:1px solid rgba(240,165,0,0.25); }
+.b-blue { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:0.65rem; padding:0.15rem 0.45rem; border-radius:3px; background:rgba(59,158,255,0.1); color:var(--accent3); border:1px solid rgba(59,158,255,0.25); }
+.b-red { display:inline-block; font-family:'JetBrains Mono',monospace; font-size:0.65rem; padding:0.15rem 0.45rem; border-radius:3px; background:rgba(255,94,94,0.1); color:var(--accent4); border:1px solid rgba(255,94,94,0.25); }
+
+/* DONE BANNER */
+.done-banner {
+  text-align: center;
+  padding: 3rem 2rem;
+  border: 1px solid rgba(126,203,79,0.2);
+  border-radius: 10px;
+  background: rgba(126,203,79,0.04);
+  margin-top: 2rem;
+}
+.done-banner h3 { font-size: 1.4rem; font-weight: 800; color: var(--accent); margin-bottom: 0.5rem; }
+.done-banner p { color: var(--muted); font-size: 0.9rem; }
+.next-btn {
+  display: inline-block; margin-top: 1.5rem;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem; letter-spacing: 1px; text-transform: uppercase;
+  background: var(--accent); color: var(--bg);
+  padding: 0.75rem 2rem; border-radius: 4px;
+  font-weight: 700; text-decoration: none;
+}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">CI3 · Phase 1</span>
+  <a href="#install">Install</a>
+  <a href="#struktur">Struktur</a>
+  <a href="#config">Config</a>
+  <a href="#database">Database</a>
+  <a href="#base">Base Controller</a>
+  <a href="#auth">Auth System</a>
+  <a href="#middleware">Middleware</a>
+  <a href="#htaccess">.htaccess</a>
+  <a href="#sql">SQL</a>
+</nav>
+
+<div class="hero">
+  <div class="phase-tag">Phase 01 · Foundation</div>
+  <h1>Setup & Konfigurasi<br><em>CodeIgniter 3</em></h1>
+  <p>Semua file yang dibutuhkan untuk membangun fondasi aplikasi CI3 yang solid: instalasi, konfigurasi, base controller, sistem autentikasi, dan manajemen role.</p>
+</div>
+
+<div class="progress-bar">
+  <div class="pb-step current"></div>
+  <div class="pb-step"></div>
+  <div class="pb-step"></div>
+  <div class="pb-step"></div>
+  <div class="pb-step"></div>
+  <div class="pb-step"></div>
+  <div class="pb-step"></div>
+</div>
+
+<div class="container">
+
+  <!-- ========== 1. INSTALL ========== -->
+  <div class="section" id="install">
+    <div class="section-header">
+      <span class="sec-num">1.1</span>
+      <h2>⬇️ Instalasi CodeIgniter 3</h2>
+      <span class="badge">Setup Awal</span>
+    </div>
+    <div class="section-body">
+      <ul class="steps">
+        <li><span class="sn">01</span> Download CI3 dari <strong>codeigniter.com</strong> versi <code>3.1.13</code> (versi stabil terakhir)</li>
+        <li><span class="sn">02</span> Ekstrak ke folder htdocs/www (XAMPP/Laragon) → rename folder jadi <code>myapp</code></li>
+        <li><span class="sn">03</span> Install Composer: <code>composer init</code> di root project</li>
+        <li><span class="sn">04</span> Install dependencies: <code>composer require phpoffice/phpspreadsheet phpmailer/phpmailer picqer/php-barcode-generator</code></li>
+        <li><span class="sn">05</span> Buat folder: <code>uploads/</code>, <code>assets/css/</code>, <code>assets/js/</code>, <code>assets/plugins/</code></li>
+        <li><span class="sn">06</span> Set permission folder uploads: <code>chmod 755 uploads/</code></li>
+      </ul>
+
+      <div class="info-box tip">
+        <span class="icon">💡</span>
+        <div>Gunakan <strong>Laragon</strong> sebagai local server — lebih cepat dari XAMPP, auto virtual host, dan mudah switch PHP version. Download di laragon.org</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 2. STRUKTUR ========== -->
+  <div class="section" id="struktur">
+    <div class="section-header">
+      <span class="sec-num">1.2</span>
+      <h2>📁 Struktur Folder Lengkap</h2>
+      <span class="badge">File Structure</span>
+    </div>
+    <div class="section-body">
+      <div class="tree">
+<span class="d">myapp/</span><br>
+├── <span class="d">application/</span><br>
+│   ├── <span class="d">config/</span><br>
+│   │   ├── <span class="new f">autoload.php</span>        <span class="c">← library, helper, model yg auto-load</span><br>
+│   │   ├── <span class="new f">config.php</span>          <span class="c">← base_url, encryption_key, dll</span><br>
+│   │   ├── <span class="new f">database.php</span>        <span class="c">← koneksi MySQL</span><br>
+│   │   └── <span class="new f">routes.php</span>          <span class="c">← custom URL routing</span><br>
+│   ├── <span class="d">controllers/</span><br>
+│   │   ├── <span class="new f">MY_Controller.php</span>   <span class="c">← base controller (extends CI)</span><br>
+│   │   ├── <span class="new f">Auth.php</span>            <span class="c">← login, logout, register</span><br>
+│   │   ├── <span class="new f">Dashboard.php</span>       <span class="c">← halaman utama setelah login</span><br>
+│   │   └── <span class="new f">Errors.php</span>          <span class="c">← halaman 403, 404</span><br>
+│   ├── <span class="d">models/</span><br>
+│   │   ├── <span class="new f">Auth_model.php</span>      <span class="c">← query user, login check</span><br>
+│   │   └── <span class="new f">Base_model.php</span>      <span class="c">← CRUD generik reusable</span><br>
+│   ├── <span class="d">views/</span><br>
+│   │   ├── <span class="d new">layouts/</span><br>
+│   │   │   ├── <span class="new f">header.php</span>      <span class="c">← &lt;head&gt; + navbar + sidebar</span><br>
+│   │   │   └── <span class="new f">footer.php</span>      <span class="c">← JS scripts + close tags</span><br>
+│   │   ├── <span class="d new">auth/</span><br>
+│   │   │   ├── <span class="new f">login.php</span>       <span class="c">← halaman login</span><br>
+│   │   │   └── <span class="new f">register.php</span>    <span class="c">← halaman register</span><br>
+│   │   ├── <span class="d new">dashboard/</span><br>
+│   │   │   └── <span class="new f">index.php</span>       <span class="c">← dashboard utama</span><br>
+│   │   └── <span class="d new">errors/</span><br>
+│   │       ├── <span class="new f">404.php</span><br>
+│   │       └── <span class="new f">403.php</span><br>
+│   ├── <span class="d">helpers/</span><br>
+│   │   └── <span class="new f">app_helper.php</span>      <span class="c">← helper kustom (format angka, dll)</span><br>
+│   └── <span class="d">libraries/</span><br>
+│       └── <span class="new f">MY_Form_validation.php</span> <span class="c">← extend validasi CI3</span><br>
+├── <span class="d">assets/</span><br>
+│   ├── <span class="d">css/</span>  <span class="d">js/</span>  <span class="d">img/</span>  <span class="d">fonts/</span><br>
+│   └── <span class="d">plugins/</span>            <span class="c">← select2, datatables, sweetalert2</span><br>
+├── <span class="d">uploads/</span>                <span class="c">← chmod 755</span><br>
+├── <span class="d">vendor/</span>                 <span class="c">← composer dependencies</span><br>
+├── <span class="new f">.htaccess</span>               <span class="c">← hapus index.php dari URL</span><br>
+└── <span class="f">index.php</span>
+      </div>
+      <div class="info-box info">
+        <span class="icon">ℹ️</span>
+        <div>File berwarna <span style="color:var(--accent2)">kuning/orange</span> = file yang perlu dibuat/dimodifikasi. Semua kodenya ada di bawah.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== 3. CONFIG ========== -->
+  <div class="section" id="config">
+    <div class="section-header">
+      <span class="sec-num">1.3</span>
+      <h2>⚙️ File Konfigurasi</h2>
+      <span class="badge">application/config/</span>
+    </div>
+    <div class="section-body">
+
+      <div class="file-block">
+        <div class="file-label php">application/config/config.php <span class="b-orange" style="margin-left:.5rem">EDIT</span></div>
+        <pre><span class="cm">/*
+|-----------------------------------------------------------
+| Base Site URL — WAJIB diisi sesuai nama folder project
+|-----------------------------------------------------------
+*/</span>
+<span class="var">$config</span>[<span class="str">'base_url'</span>] = <span class="str">'http://localhost/myapp/'</span>;
+
+<span class="cm">// Encryption key — generate random 32 karakter</span>
+<span class="var">$config</span>[<span class="str">'encryption_key'</span>] = <span class="str">'MyS3cur3K3y_G3n3r4t3R4nd0m32Chr'</span>;
+
+<span class="cm">// Index file — kosongkan biar URL bersih</span>
+<span class="var">$config</span>[<span class="str">'index_page'</span>] = <span class="str">''</span>;
+
+<span class="cm">// Session settings</span>
+<span class="var">$config</span>[<span class="str">'sess_driver'</span>]        = <span class="str">'database'</span>; <span class="cm">// simpan session di DB</span>
+<span class="var">$config</span>[<span class="str">'sess_save_path'</span>]     = <span class="str">'ci_sessions'</span>; <span class="cm">// nama tabel</span>
+<span class="var">$config</span>[<span class="str">'sess_expiration'</span>]    = <span class="num">7200</span>; <span class="cm">// 2 jam</span>
+<span class="var">$config</span>[<span class="str">'sess_cookie_name'</span>]   = <span class="str">'myapp_session'</span>;
+<span class="var">$config</span>[<span class="str">'sess_match_ip'</span>]      = <span class="kw">FALSE</span>;
+<span class="var">$config</span>[<span class="str">'sess_time_to_update'</span>] = <span class="num">300</span>;
+
+<span class="cm">// Upload max size</span>
+<span class="var">$config</span>[<span class="str">'upload_path'</span>]     = <span class="str">'./uploads/'</span>;
+<span class="var">$config</span>[<span class="str">'max_file_size'</span>]   = <span class="num">5120</span>; <span class="cm">// 5MB</span></pre>
+      </div>
+
+      <div class="file-block">
+        <div class="file-label php">application/config/autoload.php <span class="b-orange" style="margin-left:.5rem">EDIT</span></div>
+        <pre><span class="cm">// Library yang otomatis di-load setiap request</span>
+<span class="var">$autoload</span>[<span class="str">'libraries'</span>] = [
+  <span class="str">'database'</span>,
+  <span class="str">'session'</span>,
+  <span class="str">'form_validation'</span>,
+];
+
+<span class="cm">// Helper yang otomatis tersedia</span>
+<span class="var">$autoload</span>[<span class="str">'helper'</span>] = [
+  <span class="str">'url'</span>,       <span class="cm">// base_url(), site_url(), redirect()</span>
+  <span class="str">'form'</span>,      <span class="cm">// form_open(), form_input()</span>
+  <span class="str">'html'</span>,      <span class="cm">// heading(), img()</span>
+  <span class="str">'file'</span>,      <span class="cm">// get_filenames(), dll</span>
+  <span class="str">'string'</span>,    <span class="cm">// random_string()</span>
+  <span class="str">'app'</span>,       <span class="cm">// helper kustom kita</span>
+];
+
+<span class="cm">// Model — jangan load semua di sini, load per controller saja</span>
+<span class="var">$autoload</span>[<span class="str">'model'</span>] = [];</pre>
+      </div>
+
+      <div class="file-block">
+        <div class="file-label php">application/config/routes.php <span class="b-orange" style="margin-left:.5rem">EDIT</span></div>
+        <pre><span class="cm">// Default controller → halaman login</span>
+<span class="var">$route</span>[<span class="str">'default_controller'</span>] = <span class="str">'Auth/login'</span>;
+<span class="var">$route</span>[<span class="str">'404_override'</span>]       = <span class="str">'Errors/page_404'</span>;
+<span class="var">$route</span>[<span class="str">'translate_uri_dashes'</span>] = <span class="kw">FALSE</span>;
+
+<span class="cm">// Auth routes</span>
+<span class="var">$route</span>[<span class="str">'login'</span>]           = <span class="str">'Auth/login'</span>;
+<span class="var">$route</span>[<span class="str">'logout'</span>]          = <span class="str">'Auth/logout'</span>;
+<span class="var">$route</span>[<span class="str">'register'</span>]        = <span class="str">'Auth/register'</span>;
+
+<span class="cm">// Dashboard</span>
+<span class="var">$route</span>[<span class="str">'dashboard'</span>]       = <span class="str">'Dashboard/index'</span>;
+
+<span class="cm">// API Routes (Phase 3 nanti)</span>
+<span class="var">$route</span>[<span class="str">'api/(:any)'</span>]      = <span class="str">'Api/$1'</span>;</pre>
+      </div>
+
+      <div class="file-block">
+        <div class="file-label php">application/config/database.php <span class="b-orange" style="margin-left:.5rem">EDIT</span></div>
+        <pre><span class="var">$active_group</span> = <span class="str">'default'</span>;
+<span class="var">$query_builder</span> = <span class="kw">TRUE</span>;
+
+<span class="var">$db</span>[<span class="str">'default'</span>] = <span class="kw">array</span>(
+  <span class="str">'dsn'</span>          => <span class="str">''</span>,
+  <span class="str">'hostname'</span>     => <span class="str">'localhost'</span>,
+  <span class="str">'username'</span>     => <span class="str">'root'</span>,        <span class="cm">// sesuaikan</span>
+  <span class="str">'password'</span>     => <span class="str">''</span>,            <span class="cm">// sesuaikan</span>
+  <span class="str">'database'</span>     => <span class="str">'db_myapp'</span>,   <span class="cm">// nama database</span>
+  <span class="str">'dbdriver'</span>     => <span class="str">'mysqli'</span>,
+  <span class="str">'dbprefix'</span>     => <span class="str">''</span>,
+  <span class="str">'pconnect'</span>     => <span class="kw">FALSE</span>,
+  <span class="str">'db_debug'</span>     => (ENVIRONMENT !== <span class="str">'production'</span>),
+  <span class="str">'cache_on'</span>     => <span class="kw">FALSE</span>,
+  <span class="str">'cachedir'</span>     => <span class="str">''</span>,
+  <span class="str">'char_set'</span>     => <span class="str">'utf8'</span>,
+  <span class="str">'dbcollat'</span>     => <span class="str">'utf8_general_ci'</span>,
+  <span class="str">'swap_pre'</span>     => <span class="str">''</span>,
+  <span class="str">'encrypt'</span>      => <span class="kw">FALSE</span>,
+  <span class="str">'compress'</span>     => <span class="kw">FALSE</span>,
+  <span class="str">'stricton'</span>     => <span class="kw">FALSE</span>,
+  <span class="str">'failover'</span>     => <span class="kw">array</span>(),
+  <span class="str">'save_queries'</span> => <span class="kw">TRUE</span>,
+);</pre>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========== 4. BASE MODEL ========== -->
+  <div class="section" id="database">
+    <div class="section-header">
+      <span class="sec-num">1.4</span>
+      <h2>🗃️ Base Model — CRUD Generik</h2>
+      <span class="badge">application/models/</span>
+    </div>
+    <div class="section-body">
+
+      <div class="file-block">
+        <div class="file-label php">application/models/Base_model.php <span class="b-green" style="margin-left:.5rem">BARU</span></div>
+        <pre><span class="cm"><?php
+/**
+ * Base_model — model generik yang bisa dipakai semua modul
+ * Cara pakai: class Produk_model extends Base_model { protected $table = 'produk'; }
+ */</span>
+<span class="kw">class</span> <span class="cls">Base_model</span> <span class="kw">extends</span> CI_Model {
+
+  <span class="kw">protected</span> <span class="var">$table</span>      = <span class="str">''</span>;
+  <span class="kw">protected</span> <span class="var">$primary</span>    = <span class="str">'id'</span>;
+  <span class="kw">protected</span> <span class="var">$fillable</span>   = []; <span class="cm">// kolom yang boleh diisi massal</span>
+  <span class="kw">protected</span> <span class="var">$timestamps</span> = <span class="kw">TRUE</span>; <span class="cm">// auto set created_at, updated_at</span>
+
+  <span class="cm">/** Ambil semua data */</span>
+  <span class="kw">public function</span> <span class="fn">get_all</span>(<span class="var">$where</span> = []) {
+    <span class="kw">if</span> (!<span class="kw">empty</span>(<span class="var">$where</span>)) <span class="var">$this</span>->db->where(<span class="var">$where</span>);
+    <span class="kw">return</span> <span class="var">$this</span>->db->get(<span class="var">$this</span>->table)->result();
+  }
+
+  <span class="cm">/** Ambil satu data by ID */</span>
+  <span class="kw">public function</span> <span class="fn">find</span>(<span class="var">$id</span>) {
+    <span class="kw">return</span> <span class="var">$this</span>->db->where(<span class="var">$this</span>->primary, <span class="var">$id</span>)
+                    ->get(<span class="var">$this</span>->table)->row();
+  }
+
+  <span class="cm">/** Ambil satu data by kondisi */</span>
+  <span class="kw">public function</span> <span class="fn">find_by</span>(<span class="var">$field</span>, <span class="var">$value</span>) {
+    <span class="kw">return</span> <span class="var">$this</span>->db->where(<span class="var">$field</span>, <span class="var">$value</span>)
+                    ->get(<span class="var">$this</span>->table)->row();
+  }
+
+  <span class="cm">/** Insert data baru */</span>
+  <span class="kw">public function</span> <span class="fn">insert</span>(<span class="var">$data</span>) {
+    <span class="kw">if</span> (<span class="var">$this</span>->timestamps) {
+      <span class="var">$data</span>[<span class="str">'created_at'</span>] = date(<span class="str">'Y-m-d H:i:s'</span>);
+      <span class="var">$data</span>[<span class="str">'updated_at'</span>] = date(<span class="str">'Y-m-d H:i:s'</span>);
+    }
+    <span class="var">$this</span>->db->insert(<span class="var">$this</span>->table, <span class="var">$data</span>);
+    <span class="kw">return</span> <span class="var">$this</span>->db->insert_id();
+  }
+
+  <span class="cm">/** Update data */</span>
+  <span class="kw">public function</span> <span class="fn">update</span>(<span class="var">$id</span>, <span class="var">$data</span>) {
+    <span class="kw">if</span> (<span class="var">$this</span>->timestamps) <span class="var">$data</span>[<span class="str">'updated_at'</span>] = date(<span class="str">'Y-m-d H:i:s'</span>);
+    <span class="kw">return</span> <span class="var">$this</span>->db->where(<span class="var">$this</span>->primary, <span class="var">$id</span>)->update(<span class="var">$this</span>->table, <span class="var">$data</span>);
+  }
+
+  <span class="cm">/** Soft delete (set deleted_at) */</span>
+  <span class="kw">public function</span> <span class="fn">delete</span>(<span class="var">$id</span>, <span class="var">$soft</span> = <span class="kw">TRUE</span>) {
+    <span class="kw">if</span> (<span class="var">$soft</span>) <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">update</span>(<span class="var">$id</span>, [<span class="str">'deleted_at'</span> => date(<span class="str">'Y-m-d H:i:s'</span>)]);
+    <span class="kw">return</span> <span class="var">$this</span>->db->where(<span class="var">$this</span>->primary, <span class="var">$id</span>)->delete(<span class="var">$this</span>->table);
+  }
+
+  <span class="cm">/** Hitung total baris */</span>
+  <span class="kw">public function</span> <span class="fn">count</span>(<span class="var">$where</span> = []) {
+    <span class="kw">if</span> (!<span class="kw">empty</span>(<span class="var">$where</span>)) <span class="var">$this</span>->db->where(<span class="var">$where</span>);
+    <span class="kw">return</span> <span class="var">$this</span>->db->count_all_results(<span class="var">$this</span>->table);
+  }
+
+  <span class="cm">/** Cek apakah nilai unique (untuk validasi) */</span>
+  <span class="kw">public function</span> <span class="fn">is_unique</span>(<span class="var">$field</span>, <span class="var">$value</span>, <span class="var">$except_id</span> = <span class="kw">NULL</span>) {
+    <span class="var">$this</span>->db->where(<span class="var">$field</span>, <span class="var">$value</span>);
+    <span class="kw">if</span> (<span class="var">$except_id</span>) <span class="var">$this</span>->db->where(<span class="var">$this</span>->primary.<span class="str">' !='</span>, <span class="var">$except_id</span>);
+    <span class="kw">return</span> <span class="var">$this</span>->db->count_all_results(<span class="var">$this</span>->table) === <span class="num">0</span>;
+  }
+}</pre>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========== 5. BASE CONTROLLER ========== -->
+  <div class="section" id="base">
+    <div class="section-header">
+      <span class="sec-num">1.5</span>
+      <h2>🎮 MY_Controller — Base Controller</h2>
+      <span class="badge">application/controllers/</span>
+    </div>
+    <div class="section-body">
+
+      <div class="info-box info">
+        <span class="icon">ℹ️</span>
+        <div>File dengan prefix <code>MY_</code> di folder <code>controllers/</code> otomatis dikenali CI3 sebagai extend dari CI_Controller. Semua controller project kita akan extends <code>MY_Controller</code>.</div>
+      </div>
+
+      <div class="file-block" style="margin-top:1rem">
+        <div class="file-label php">application/core/MY_Controller.php <span class="b-green" style="margin-left:.5rem">BARU</span></div>
+        <pre><span class="kw">class</span> <span class="cls">MY_Controller</span> <span class="kw">extends</span> CI_Controller {
+
+  <span class="kw">protected</span> <span class="var">$data</span>        = [];  <span class="cm">// data yg dikirim ke view</span>
+  <span class="kw">protected</span> <span class="var">$user</span>        = <span class="kw">null</span>;
+  <span class="kw">protected</span> <span class="var">$user_id</span>     = <span class="kw">null</span>;
+  <span class="kw">protected</span> <span class="var">$user_role</span>   = <span class="kw">null</span>;
+  <span class="kw">protected</span> <span class="var">$page_title</span>  = <span class="str">'MyApp'</span>;
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="kw">parent</span>::__construct();
+
+    <span class="cm">// Ambil data user dari session</span>
+    <span class="var">$this</span>->user      = <span class="var">$this</span>->session->userdata(<span class="str">'user'</span>);
+    <span class="var">$this</span>->user_id   = <span class="var">$this</span>->user[<span class="str">'id'</span>]   ?? <span class="kw">null</span>;
+    <span class="var">$this</span>->user_role = <span class="var">$this</span>->user[<span class="str">'role'</span>] ?? <span class="kw">null</span>;
+
+    <span class="cm">// Cek login — jika belum login, redirect ke halaman login</span>
+    <span class="kw">if</span> (!<span class="var">$this</span>->user) {
+      redirect(<span class="str">'auth/login'</span>);
+    }
+
+    <span class="cm">// Data global yang tersedia di semua view</span>
+    <span class="var">$this</span>->data = [
+      <span class="str">'user'</span>       => <span class="var">$this</span>->user,
+      <span class="str">'page_title'</span> => <span class="var">$this</span>->page_title,
+    ];
+
+    <span class="cm">// Load composer autoload</span>
+    require_once APPPATH . <span class="str">'../vendor/autoload.php'</span>;
+  }
+
+  <span class="cm">/**
+   * Render view dengan layout (header + konten + footer)
+   * @param string $view   path view relatif dari folder views/
+   * @param array  $data   data tambahan untuk view
+   */</span>
+  <span class="kw">protected function</span> <span class="fn">render</span>(<span class="var">$view</span>, <span class="var">$data</span> = []) {
+    <span class="var">$data</span> = array_merge(<span class="var">$this</span>->data, <span class="var">$data</span>);
+    <span class="var">$this</span>->load->view(<span class="str">'layouts/header'</span>, <span class="var">$data</span>);
+    <span class="var">$this</span>->load->view(<span class="var">$view</span>, <span class="var">$data</span>);
+    <span class="var">$this</span>->load->view(<span class="str">'layouts/footer'</span>, <span class="var">$data</span>);
+  }
+
+  <span class="cm">/**
+   * Kirim response JSON
+   * @param mixed $data  data yang dikirim
+   * @param int   $code  HTTP status code
+   */</span>
+  <span class="kw">protected function</span> <span class="fn">json</span>(<span class="var">$data</span>, <span class="var">$code</span> = <span class="num">200</span>) {
+    http_response_code(<span class="var">$code</span>);
+    <span class="var">$this</span>->output
+         ->set_content_type(<span class="str">'application/json'</span>)
+         ->set_output(json_encode(<span class="var">$data</span>, JSON_UNESCAPED_UNICODE));
+  }
+
+  <span class="cm">/**
+   * Cek role user — panggil di awal method controller
+   * Contoh: $this->require_role(['admin', 'manager'])
+   */</span>
+  <span class="kw">protected function</span> <span class="fn">require_role</span>(<span class="var">$roles</span> = []) {
+    <span class="kw">if</span> (!in_array(<span class="var">$this</span>->user_role, (<span class="kw">array</span>) <span class="var">$roles</span>)) {
+      show_error(<span class="str">'Anda tidak memiliki akses ke halaman ini.'</span>, <span class="num">403</span>);
+    }
+  }
+
+  <span class="cm">/**
+   * Set flash message (tampil sekali setelah redirect)
+   */</span>
+  <span class="kw">protected function</span> <span class="fn">flash</span>(<span class="var">$type</span>, <span class="var">$msg</span>) {
+    <span class="var">$this</span>->session->set_flashdata(<span class="var">$type</span>, <span class="var">$msg</span>);
+  }
+}</pre>
+      </div>
+
+      <div class="info-box tip">
+        <span class="icon">💡</span>
+        <div>Simpan di <code>application/core/MY_Controller.php</code> (bukan controllers). CI3 otomatis load file dari folder <code>core/</code> yang prefix-nya <code>MY_</code>.</div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========== 6. AUTH ========== -->
+  <div class="section" id="auth">
+    <div class="section-header">
+      <span class="sec-num">1.6</span>
+      <h2>🔐 Sistem Autentikasi</h2>
+      <span class="badge">Auth Controller + Model</span>
+    </div>
+    <div class="section-body">
+
+      <div class="file-block">
+        <div class="file-label php">application/models/Auth_model.php <span class="b-green" style="margin-left:.5rem">BARU</span></div>
+        <pre><span class="kw">class</span> <span class="cls">Auth_model</span> <span class="kw">extends</span> CI_Model {
+
+  <span class="cm">/** Cek login — cocokkan email + password */</span>
+  <span class="kw">public function</span> <span class="fn">login</span>(<span class="var">$email</span>, <span class="var">$password</span>) {
+    <span class="var">$user</span> = <span class="var">$this</span>->db
+                ->where(<span class="str">'email'</span>, <span class="var">$email</span>)
+                ->where(<span class="str">'is_active'</span>, <span class="num">1</span>)
+                ->get(<span class="str">'users'</span>)->row();
+
+    <span class="kw">if</span> (<span class="var">$user</span> && password_verify(<span class="var">$password</span>, <span class="var">$user</span>->password)) {
+      <span class="kw">return</span> <span class="var">$user</span>; <span class="cm">// login sukses</span>
+    }
+    <span class="kw">return</span> <span class="kw">false</span>; <span class="cm">// gagal</span>
+  }
+
+  <span class="cm">/** Daftarkan user baru */</span>
+  <span class="kw">public function</span> <span class="fn">register</span>(<span class="var">$data</span>) {
+    <span class="var">$insert</span> = [
+      <span class="str">'name'</span>       => <span class="var">$data</span>[<span class="str">'name'</span>],
+      <span class="str">'email'</span>      => <span class="var">$data</span>[<span class="str">'email'</span>],
+      <span class="str">'password'</span>   => password_hash(<span class="var">$data</span>[<span class="str">'password'</span>], PASSWORD_DEFAULT),
+      <span class="str">'role'</span>       => <span class="str">'user'</span>, <span class="cm">// default role</span>
+      <span class="str">'is_active'</span>  => <span class="num">1</span>,
+      <span class="str">'created_at'</span> => date(<span class="str">'Y-m-d H:i:s'</span>),
+    ];
+    <span class="var">$this</span>->db->insert(<span class="str">'users'</span>, <span class="var">$insert</span>);
+    <span class="kw">return</span> <span class="var">$this</span>->db->insert_id();
+  }
+
+  <span class="cm">/** Cek apakah email sudah terdaftar */</span>
+  <span class="kw">public function</span> <span class="fn">email_exists</span>(<span class="var">$email</span>) {
+    <span class="kw">return</span> <span class="var">$this</span>->db->where(<span class="str">'email'</span>, <span class="var">$email</span>)
+                    ->count_all_results(<span class="str">'users'</span>) > <span class="num">0</span>;
+  }
+}</pre>
+      </div>
+
+      <div class="file-block">
+        <div class="file-label php">application/controllers/Auth.php <span class="b-green" style="margin-left:.5rem">BARU</span></div>
+        <pre><span class="cm">// ⚠️ Auth TIDAK extends MY_Controller (biar tidak kena cek login)</span>
+<span class="kw">class</span> <span class="cls">Auth</span> <span class="kw">extends</span> CI_Controller {
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="kw">parent</span>::__construct();
+    <span class="var">$this</span>->load->model(<span class="str">'Auth_model'</span>);
+    <span class="var">$this</span>->load->library([<span class="str">'session'</span>, <span class="str">'form_validation'</span>]);
+    <span class="var">$this</span>->load->helper([<span class="str">'url'</span>, <span class="str">'form'</span>]);
+
+    <span class="cm">// Jika sudah login, langsung ke dashboard</span>
+    <span class="kw">if</span> (<span class="var">$this</span>->session->userdata(<span class="str">'user'</span>)) {
+      redirect(<span class="str">'dashboard'</span>);
+    }
+  }
+
+  <span class="cm">/** GET: tampilkan form login */</span>
+  <span class="kw">public function</span> <span class="fn">login</span>() {
+    <span class="var">$this</span>->load->view(<span class="str">'auth/login'</span>);
+  }
+
+  <span class="cm">/** POST: proses login */</span>
+  <span class="kw">public function</span> <span class="fn">do_login</span>() {
+    <span class="var">$this</span>->form_validation->set_rules(<span class="str">'email'</span>,    <span class="str">'Email'</span>,    <span class="str">'required|valid_email'</span>);
+    <span class="var">$this</span>->form_validation->set_rules(<span class="str">'password'</span>, <span class="str">'Password'</span>, <span class="str">'required|min_length[6]'</span>);
+
+    <span class="kw">if</span> (!<span class="var">$this</span>->form_validation->run()) {
+      <span class="var">$this</span>->load->view(<span class="str">'auth/login'</span>, [
+        <span class="str">'errors'</span> => validation_errors()
+      ]);
+      <span class="kw">return</span>;
+    }
+
+    <span class="var">$email</span>    = <span class="var">$this</span>->input->post(<span class="str">'email'</span>,    <span class="kw">TRUE</span>);
+    <span class="var">$password</span> = <span class="var">$this</span>->input->post(<span class="str">'password'</span>, <span class="kw">TRUE</span>);
+    <span class="var">$user</span>     = <span class="var">$this</span>->Auth_model->login(<span class="var">$email</span>, <span class="var">$password</span>);
+
+    <span class="kw">if</span> (!<span class="var">$user</span>) {
+      <span class="var">$this</span>->load->view(<span class="str">'auth/login'</span>, [
+        <span class="str">'error_login'</span> => <span class="str">'Email atau password salah!'</span>
+      ]);
+      <span class="kw">return</span>;
+    }
+
+    <span class="cm">// Simpan data user ke session (JANGAN simpan password!)</span>
+    <span class="var">$this</span>->session->set_userdata(<span class="str">'user'</span>, [
+      <span class="str">'id'</span>     => <span class="var">$user</span>->id,
+      <span class="str">'name'</span>   => <span class="var">$user</span>->name,
+      <span class="str">'email'</span>  => <span class="var">$user</span>->email,
+      <span class="str">'role'</span>   => <span class="var">$user</span>->role,
+      <span class="str">'avatar'</span> => <span class="var">$user</span>->avatar ?? <span class="str">'default.png'</span>,
+    ]);
+
+    <span class="cm">// Catat login log</span>
+    <span class="var">$this</span>->db->insert(<span class="str">'login_logs'</span>, [
+      <span class="str">'user_id'</span>    => <span class="var">$user</span>->id,
+      <span class="str">'ip_address'</span> => <span class="var">$this</span>->input->ip_address(),
+      <span class="str">'user_agent'</span> => <span class="var">$this</span>->input->user_agent(),
+      <span class="str">'created_at'</span> => date(<span class="str">'Y-m-d H:i:s'</span>),
+    ]);
+
+    redirect(<span class="str">'dashboard'</span>);
+  }
+
+  <span class="cm">/** Logout */</span>
+  <span class="kw">public function</span> <span class="fn">logout</span>() {
+    <span class="var">$this</span>->session->unset_userdata(<span class="str">'user'</span>);
+    <span class="var">$this</span>->session->sess_destroy();
+    redirect(<span class="str">'auth/login'</span>);
+  }
+
+  <span class="cm">/** GET: tampilkan form register */</span>
+  <span class="kw">public function</span> <span class="fn">register</span>() {
+    <span class="var">$this</span>->load->view(<span class="str">'auth/register'</span>);
+  }
+
+  <span class="cm">/** POST: proses registrasi */</span>
+  <span class="kw">public function</span> <span class="fn">do_register</span>() {
+    <span class="var">$this</span>->form_validation->set_rules(<span class="str">'name'</span>,             <span class="str">'Nama'</span>,            <span class="str">'required|trim|min_length[3]'</span>);
+    <span class="var">$this</span>->form_validation->set_rules(<span class="str">'email'</span>,            <span class="str">'Email'</span>,           <span class="str">'required|valid_email'</span>);
+    <span class="var">$this</span>->form_validation->set_rules(<span class="str">'password'</span>,         <span class="str">'Password'</span>,        <span class="str">'required|min_length[8]'</span>);
+    <span class="var">$this</span>->form_validation->set_rules(<span class="str">'confirm_password'</span>, <span class="str">'Konfirmasi'</span>,      <span class="str">'required|matches[password]'</span>);
+
+    <span class="kw">if</span> (!<span class="var">$this</span>->form_validation->run()) {
+      <span class="var">$this</span>->load->view(<span class="str">'auth/register'</span>, [<span class="str">'errors'</span> => validation_errors()]);
+      <span class="kw">return</span>;
+    }
+
+    <span class="kw">if</span> (<span class="var">$this</span>->Auth_model->email_exists(<span class="var">$this</span>->input->post(<span class="str">'email'</span>, <span class="kw">TRUE</span>))) {
+      <span class="var">$this</span>->load->view(<span class="str">'auth/register'</span>, [<span class="str">'error_register'</span> => <span class="str">'Email sudah terdaftar!'</span>]);
+      <span class="kw">return</span>;
+    }
+
+    <span class="var">$this</span>->Auth_model->register(<span class="var">$this</span>->input->post(<span class="kw">NULL</span>, <span class="kw">TRUE</span>));
+    redirect(<span class="str">'auth/login?registered=1'</span>);
+  }
+}</pre>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========== 7. MIDDLEWARE / ROLE ========== -->
+  <div class="section" id="middleware">
+    <div class="section-header">
+      <span class="sec-num">1.7</span>
+      <h2>🛡️ Middleware & Role Management</h2>
+      <span class="badge">Access Control</span>
+    </div>
+    <div class="section-body">
+
+      <div class="info-box warn">
+        <span class="icon">⚠️</span>
+        <div>CI3 tidak punya middleware built-in seperti Laravel. Kita emulasi dengan <strong>konstruktor di MY_Controller</strong> + method <code>require_role()</code>. Cukup efektif untuk sebagian besar kasus.</div>
+      </div>
+
+      <div class="file-block" style="margin-top:1rem">
+        <div class="file-label php">Contoh: Controller dengan Role Check</div>
+        <pre><span class="cm">// Hanya admin yang bisa akses controller ini</span>
+<span class="kw">class</span> <span class="cls">UserManager</span> <span class="kw">extends</span> MY_Controller {
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="kw">parent</span>::__construct(); <span class="cm">// cek login otomatis</span>
+    <span class="var">$this</span>-><span class="fn">require_role</span>([<span class="str">'admin'</span>]); <span class="cm">// cek role</span>
+    <span class="var">$this</span>->load->model(<span class="str">'User_model'</span>);
+  }
+
+  <span class="kw">public function</span> <span class="fn">index</span>() {
+    <span class="var">$this</span>-><span class="fn">render</span>(<span class="str">'user_manager/index'</span>, [
+      <span class="str">'page_title'</span> => <span class="str">'Manajemen User'</span>,
+    ]);
+  }
+}
+
+<span class="cm">// -----------------------------------------------
+// Role yang tersedia di aplikasi kita:
+// - 'admin'    : akses penuh semua fitur
+// - 'manager'  : akses sebagian fitur + laporan
+// - 'user'     : akses fitur standar saja
+// -----------------------------------------------</span></pre>
+      </div>
+
+      <div class="file-block">
+        <div class="file-label php">Helper: Cek Permission di View</div>
+        <pre><span class="cm">// application/helpers/app_helper.php</span>
+<span class="kw">if</span> (!function_exists(<span class="str">'has_role'</span>)) {
+  <span class="kw">function</span> <span class="fn">has_role</span>(<span class="var">$roles</span>) {
+    <span class="var">$CI</span> =& get_instance();
+    <span class="var">$role</span> = <span class="var">$CI</span>->session->userdata(<span class="str">'user'</span>)[<span class="str">'role'</span>] ?? <span class="str">''</span>;
+    <span class="kw">return</span> in_array(<span class="var">$role</span>, (<span class="kw">array</span>) <span class="var">$roles</span>);
+  }
+}
+
+<span class="cm">// Penggunaan di view/layout:</span>
+<span class="cm">// &lt;?php if (has_role(['admin'])) : ?&gt;</span>
+<span class="cm">//   &lt;a href="&lt;?= site_url('usermanager') ?&gt;"&gt;Kelola User&lt;/a&gt;</span>
+<span class="cm">// &lt;?php endif; ?&gt;</span></pre>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========== 8. HTACCESS ========== -->
+  <div class="section" id="htaccess">
+    <div class="section-header">
+      <span class="sec-num">1.8</span>
+      <h2>🔧 .htaccess — URL Bersih</h2>
+      <span class="badge">Root Project</span>
+    </div>
+    <div class="section-body">
+
+      <div class="file-block">
+        <div class="file-label htaccess">.htaccess (di root project)</div>
+        <pre>RewriteEngine On
+RewriteBase /myapp/
+
+<span class="cm"># Arahkan semua request ke index.php</span>
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^(.*)$ index.php/$1 [L]
+
+<span class="cm"># Sembunyikan index.php dari URL</span>
+RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /.*index\.php
+RewriteRule ^index\.php/(.*)$ /$1 [R=301,L]
+
+<span class="cm"># Security headers</span>
+Header always set X-Content-Type-Options "nosniff"
+Header always set X-Frame-Options "SAMEORIGIN"
+Header always set X-XSS-Protection "1; mode=block"
+
+<span class="cm"># Larang akses ke folder application/</span>
+&lt;FilesMatch "\.(php)$"&gt;
+  Order Deny,Allow
+  Deny from all
+&lt;/FilesMatch&gt;</pre>
+      </div>
+
+      <div class="file-block">
+        <div class="file-label htaccess">.htaccess di folder application/</div>
+        <pre>Deny from all</pre>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========== 9. SQL ========== -->
+  <div class="section" id="sql">
+    <div class="section-header">
+      <span class="sec-num">1.9</span>
+      <h2>🗄️ Database Schema</h2>
+      <span class="badge">MySQL</span>
+    </div>
+    <div class="section-body">
+
+      <div class="file-block">
+        <div class="file-label sql">db_myapp.sql — Jalankan di phpMyAdmin</div>
+        <pre><span class="cm">-- Buat database</span>
+<span class="kw">CREATE DATABASE IF NOT EXISTS</span> <span class="fn">db_myapp</span>
+  <span class="kw">CHARACTER SET</span> utf8mb4 <span class="kw">COLLATE</span> utf8mb4_unicode_ci;
+<span class="kw">USE</span> <span class="fn">db_myapp</span>;
+
+<span class="cm">-- Tabel users</span>
+<span class="kw">CREATE TABLE</span> <span class="fn">users</span> (
+  <span class="var">id</span>         INT AUTO_INCREMENT PRIMARY KEY,
+  <span class="var">name</span>       VARCHAR(100) NOT NULL,
+  <span class="var">email</span>      VARCHAR(150) NOT NULL UNIQUE,
+  <span class="var">password</span>   VARCHAR(255) NOT NULL,
+  <span class="var">role</span>       ENUM(<span class="str">'admin'</span>,<span class="str">'manager'</span>,<span class="str">'user'</span>) DEFAULT <span class="str">'user'</span>,
+  <span class="var">avatar</span>     VARCHAR(200) DEFAULT <span class="str">'default.png'</span>,
+  <span class="var">is_active</span>  TINYINT(1) DEFAULT <span class="num">1</span>,
+  <span class="var">created_at</span> DATETIME DEFAULT CURRENT_TIMESTAMP,
+  <span class="var">updated_at</span> DATETIME DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP
+);
+
+<span class="cm">-- Insert admin default (password: admin123)</span>
+<span class="kw">INSERT INTO</span> <span class="fn">users</span> (name, email, password, role) <span class="kw">VALUES</span>
+(<span class="str">'Administrator'</span>, <span class="str">'admin@myapp.com'</span>,
+ <span class="str">'$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi'</span>, <span class="str">'admin'</span>);
+
+<span class="cm">-- Tabel session CI3 (wajib jika sess_driver = 'database')</span>
+<span class="kw">CREATE TABLE</span> <span class="fn">ci_sessions</span> (
+  <span class="var">id</span>         VARCHAR(128) NOT NULL,
+  <span class="var">ip_address</span> VARCHAR(45) NOT NULL,
+  <span class="var">timestamp</span>  INT(10) UNSIGNED DEFAULT 0 NOT NULL,
+  <span class="var">data</span>       BLOB NOT NULL,
+  KEY <span class="fn">ci_sessions_timestamp</span> (timestamp)
+);
+
+<span class="cm">-- Tabel notifikasi (untuk lonceng alert Phase 2)</span>
+<span class="kw">CREATE TABLE</span> <span class="fn">notifications</span> (
+  <span class="var">id</span>         INT AUTO_INCREMENT PRIMARY KEY,
+  <span class="var">user_id</span>    INT NOT NULL,
+  <span class="var">title</span>      VARCHAR(200) NOT NULL,
+  <span class="var">message</span>    TEXT,
+  <span class="var">icon</span>       VARCHAR(50) DEFAULT <span class="str">'bell'</span>,
+  <span class="var">url</span>        VARCHAR(300),
+  <span class="var">is_read</span>    TINYINT(1) DEFAULT <span class="num">0</span>,
+  <span class="var">created_at</span> DATETIME DEFAULT CURRENT_TIMESTAMP,
+  FOREIGN KEY (<span class="var">user_id</span>) REFERENCES <span class="fn">users</span>(id) ON DELETE CASCADE
+);
+
+<span class="cm">-- Tabel login log</span>
+<span class="kw">CREATE TABLE</span> <span class="fn">login_logs</span> (
+  <span class="var">id</span>         INT AUTO_INCREMENT PRIMARY KEY,
+  <span class="var">user_id</span>    INT NOT NULL,
+  <span class="var">ip_address</span> VARCHAR(45),
+  <span class="var">user_agent</span> VARCHAR(300),
+  <span class="var">created_at</span> DATETIME DEFAULT CURRENT_TIMESTAMP
+);</pre>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========== 10. VIEW LOGIN ========== -->
+  <div class="section">
+    <div class="section-header">
+      <span class="sec-num">1.10</span>
+      <h2>🖥️ View Login & Dashboard</h2>
+      <span class="badge">application/views/</span>
+    </div>
+    <div class="section-body">
+
+      <div class="file-block">
+        <div class="file-label php">application/views/auth/login.php</div>
+        <pre><span class="tag">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;</span>
+  <span class="tag">&lt;title&gt;</span>Login — MyApp<span class="tag">&lt;/title&gt;</span>
+  <span class="tag">&lt;link</span> <span class="atr">rel</span>=<span class="val">"stylesheet"</span> <span class="atr">href</span>=<span class="val">"https://cdn.jsdelivr.net/npm/admin-lte@3/dist/css/adminlte.min.css"</span><span class="tag">&gt;</span>
+  <span class="tag">&lt;link</span> <span class="atr">rel</span>=<span class="val">"stylesheet"</span> <span class="atr">href</span>=<span class="val">"https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"</span><span class="tag">&gt;</span>
+<span class="tag">&lt;/head&gt;
+&lt;body class="hold-transition login-page"&gt;
+&lt;div class="login-box"&gt;
+  &lt;div class="login-logo"&gt;&lt;b&gt;</span>My<span class="tag">&lt;/b&gt;</span>App<span class="tag">&lt;/div&gt;
+  &lt;div class="card"&gt;
+    &lt;div class="card-body login-card-body"&gt;</span>
+
+      <span class="cm">&lt;?php if (isset($error_login)) : ?&gt;</span>
+        <span class="tag">&lt;div class="alert alert-danger"&gt;</span><span class="cm">&lt;?= $error_login ?&gt;</span><span class="tag">&lt;/div&gt;</span>
+      <span class="cm">&lt;?php endif; ?&gt;</span>
+      <span class="cm">&lt;?php if ($this-&gt;input-&gt;get('registered')) : ?&gt;</span>
+        <span class="tag">&lt;div class="alert alert-success"&gt;</span>Registrasi sukses! Silakan login.<span class="tag">&lt;/div&gt;</span>
+      <span class="cm">&lt;?php endif; ?&gt;</span>
+
+      <span class="tag">&lt;form</span> <span class="atr">action</span>=<span class="val">"&lt;?= site_url('auth/do_login') ?&gt;"</span> <span class="atr">method</span>=<span class="val">"post"</span><span class="tag">&gt;</span>
+        <span class="cm">&lt;?= form_open('') ?&gt;</span> <span class="cm">&lt;!-- CSRF token --&gt;</span>
+        <span class="tag">&lt;div class="input-group mb-3"&gt;
+          &lt;input type="email" name="email" class="form-control" placeholder="Email" required&gt;
+          &lt;div class="input-group-append"&gt;&lt;div class="input-group-text"&gt;&lt;span class="fas fa-envelope"&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;div class="input-group mb-3"&gt;
+          &lt;input type="password" name="password" class="form-control" placeholder="Password" required&gt;
+          &lt;div class="input-group-append"&gt;&lt;div class="input-group-text"&gt;&lt;span class="fas fa-lock"&gt;&lt;/span&gt;&lt;/div&gt;&lt;/div&gt;
+        &lt;/div&gt;
+        &lt;button type="submit" class="btn btn-primary btn-block"&gt;Masuk&lt;/button&gt;
+      &lt;/form&gt;</span>
+      <span class="tag">&lt;p class="mt-3 mb-1"&gt;
+        &lt;a href="&lt;?= site_url('register') ?&gt;"&gt;</span>Daftar Akun Baru<span class="tag">&lt;/a&gt;
+      &lt;/p&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/jquery/dist/jquery.min.js"&gt;&lt;/script&gt;
+&lt;script src="https://cdn.jsdelivr.net/npm/admin-lte@3/dist/js/adminlte.min.js"&gt;&lt;/script&gt;
+&lt;/body&gt;&lt;/html&gt;</span></pre>
+      </div>
+
+      <div class="file-block">
+        <div class="file-label php">application/controllers/Dashboard.php</div>
+        <pre><span class="kw">class</span> <span class="cls">Dashboard</span> <span class="kw">extends</span> MY_Controller {
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="kw">parent</span>::__construct(); <span class="cm">// cek login otomatis</span>
+  }
+
+  <span class="kw">public function</span> <span class="fn">index</span>() {
+    <span class="var">$data</span> = [
+      <span class="str">'page_title'</span>    => <span class="str">'Dashboard'</span>,
+      <span class="str">'total_users'</span>   => <span class="var">$this</span>->db->count_all(<span class="str">'users'</span>),
+      <span class="str">'login_history'</span> => <span class="var">$this</span>->db
+                            ->select(<span class="str">'ll.*, u.name, u.email'</span>)
+                            ->from(<span class="str">'login_logs ll'</span>)
+                            ->join(<span class="str">'users u'</span>, <span class="str">'u.id = ll.user_id'</span>)
+                            ->order_by(<span class="str">'ll.created_at'</span>, <span class="str">'DESC'</span>)
+                            ->limit(<span class="num">10</span>)
+                            ->get()->result(),
+    ];
+    <span class="var">$this</span>-><span class="fn">render</span>(<span class="str">'dashboard/index'</span>, <span class="var">$data</span>);
+  }
+}</pre>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ========== CHECKLIST ========== -->
+  <div class="section">
+    <div class="section-header">
+      <span class="sec-num">✅</span>
+      <h2>Checklist Phase 1</h2>
+      <span class="badge">Verifikasi</span>
+    </div>
+    <div class="section-body">
+      <table class="tbl">
+        <tr><th>#</th><th>Task</th><th>Status</th></tr>
+        <tr><td>01</td><td>CI3 didownload & diekstrak ke htdocs/myapp</td><td><span class="b-orange">TODO</span></td></tr>
+        <tr><td>02</td><td>Composer install (phpmailer, spreadsheet, barcode)</td><td><span class="b-orange">TODO</span></td></tr>
+        <tr><td>03</td><td>config.php: base_url & encryption_key diset</td><td><span class="b-orange">TODO</span></td></tr>
+        <tr><td>04</td><td>database.php: koneksi ke db_myapp berhasil</td><td><span class="b-orange">TODO</span></td></tr>
+        <tr><td>05</td><td>SQL diimport: tabel users, ci_sessions, notifications</td><td><span class="b-orange">TODO</span></td></tr>
+        <tr><td>06</td><td>application/core/MY_Controller.php dibuat</td><td><span class="b-orange">TODO</span></td></tr>
+        <tr><td>07</td><td>application/models/Base_model.php dibuat</td><td><span class="b-orange">TODO</span></td></tr>
+        <tr><td>08</td><td>Auth.php + Auth_model.php dibuat</td><td><span class="b-orange">TODO</span></td></tr>
+        <tr><td>09</td><td>.htaccess aktif, URL tanpa index.php</td><td><span class="b-orange">TODO</span></td></tr>
+        <tr><td>10</td><td>Login dengan admin@myapp.com / admin123 berhasil</td><td><span class="b-orange">TODO</span></td></tr>
+        <tr><td>11</td><td>Logout membersihkan session dengan benar</td><td><span class="b-orange">TODO</span></td></tr>
+        <tr><td>12</td><td>Akses dashboard tanpa login → redirect ke login</td><td><span class="b-orange">TODO</span></td></tr>
+      </table>
+    </div>
+  </div>
+
+  <!-- DONE BANNER -->
+  <div class="done-banner">
+    <div style="font-size:2.5rem; margin-bottom:0.75rem">🎉</div>
+    <h3>Phase 1 Selesai!</h3>
+    <p>Fondasi aplikasi CI3 sudah siap. Selanjutnya kita bangun template AdminLTE + sistem layout + alert lonceng.</p>
+    <div class="next-btn">→ Phase 2: Template & Layout System</div>
+  </div>
+
+</div>
+
+</body>
+</html>

@@ -1,0 +1,1101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 10 — Stok & FIFO</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Bricolage+Grotesque:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #06070b;
+  --surface: #0b0d14;
+  --surface2: #11141f;
+  --border: #1a1e2e;
+  --accent: #fb923c;
+  --accent-dim: rgba(251,146,60,0.09);
+  --accent2: #34d399;
+  --accent3: #818cf8;
+  --accent4: #f472b6;
+  --accent5: #facc15;
+  --accent6: #38bdf8;
+  --text: #c8d0e8;
+  --muted: #445070;
+  --code-bg: #030408;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Bricolage Grotesque',sans-serif;line-height:1.65;}
+
+nav{position:sticky;top:0;z-index:100;background:rgba(6,7,11,0.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:.6rem 2rem;display:flex;align-items:center;gap:1rem;overflow-x:auto;}
+nav .logo{font-family:'JetBrains Mono',monospace;font-size:.66rem;font-weight:700;color:var(--accent);letter-spacing:2px;text-transform:uppercase;white-space:nowrap;border:1px solid rgba(251,146,60,.3);padding:.24rem .6rem;border-radius:3px;}
+nav a{font-family:'JetBrains Mono',monospace;font-size:.63rem;color:var(--muted);text-decoration:none;white-space:nowrap;transition:color .2s;}
+nav a:hover{color:var(--accent);}
+
+.hero{padding:4.5rem 2rem 3rem;max-width:1020px;margin:0 auto;position:relative;overflow:hidden;}
+.hero::after{content:'10';position:absolute;right:0;top:2rem;font-size:11rem;font-weight:800;color:rgba(251,146,60,0.04);line-height:1;pointer-events:none;user-select:none;}
+.phase-tag{display:inline-flex;align-items:center;gap:.5rem;font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent);border:1px solid rgba(251,146,60,.3);background:var(--accent-dim);padding:.28rem .75rem;border-radius:2px;margin-bottom:1.2rem;}
+h1{font-size:clamp(2rem,5vw,3rem);font-weight:800;line-height:1.1;margin-bottom:.8rem;}
+h1 em{font-style:normal;color:var(--accent);}
+.hero p{color:var(--muted);font-size:.95rem;max-width:600px;}
+
+.pb{display:flex;gap:.35rem;padding:0 2rem 2rem;max-width:1020px;margin:0 auto;}
+.pb-s{flex:1;height:4px;border-radius:2px;background:var(--border);}
+.pb-s.done{background:var(--accent2);}
+.pb-s.cur{background:linear-gradient(90deg,var(--accent) 70%,var(--border));}
+
+.container{max-width:1020px;margin:0 auto;padding:0 2rem 5rem;}
+
+.feat-row{display:flex;flex-wrap:wrap;gap:.6rem;margin-bottom:2rem;}
+.feat-pill{font-family:'JetBrains Mono',monospace;font-size:.68rem;padding:.3rem .8rem;border-radius:999px;border:1px solid;font-weight:600;}
+.fp-o{background:rgba(251,146,60,.1);color:var(--accent);border-color:rgba(251,146,60,.3);}
+.fp-g{background:rgba(52,211,153,.1);color:var(--accent2);border-color:rgba(52,211,153,.3);}
+.fp-v{background:rgba(129,140,248,.1);color:var(--accent3);border-color:rgba(129,140,248,.3);}
+.fp-p{background:rgba(244,114,182,.1);color:var(--accent4);border-color:rgba(244,114,182,.3);}
+.fp-y{background:rgba(250,204,21,.1);color:var(--accent5);border-color:rgba(250,204,21,.3);}
+.fp-c{background:rgba(56,189,248,.1);color:var(--accent6);border-color:rgba(56,189,248,.3);}
+
+.sub-phase{display:flex;align-items:center;gap:.8rem;margin:2.5rem 0 1rem;padding:.75rem 1.1rem;background:var(--surface2);border:1px solid var(--border);border-radius:8px;}
+.sub-phase.sp-a{border-left:3px solid var(--accent);}
+.sub-phase.sp-b{border-left:3px solid var(--accent2);}
+.sub-phase.sp-c{border-left:3px solid var(--accent3);}
+.sub-phase.sp-d{border-left:3px solid var(--accent4);}
+.sp-badge{font-family:'JetBrains Mono',monospace;font-size:.65rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:.2rem .55rem;border-radius:3px;}
+.sp-a .sp-badge{background:rgba(251,146,60,.12);color:var(--accent);border:1px solid rgba(251,146,60,.25);}
+.sp-b .sp-badge{background:rgba(52,211,153,.1);color:var(--accent2);border:1px solid rgba(52,211,153,.25);}
+.sp-c .sp-badge{background:rgba(129,140,248,.1);color:var(--accent3);border:1px solid rgba(129,140,248,.25);}
+.sp-d .sp-badge{background:rgba(244,114,182,.1);color:var(--accent4);border:1px solid rgba(244,114,182,.25);}
+.sub-phase h2{font-size:1rem;font-weight:700;flex:1;}
+.sub-phase .sp-desc{font-size:.8rem;color:var(--muted);}
+
+.section{background:var(--surface);border:1px solid var(--border);border-radius:10px;margin-bottom:2rem;overflow:hidden;}
+.sec-top{display:flex;align-items:center;gap:.8rem;padding:1rem 1.4rem;background:var(--surface2);border-bottom:1px solid var(--border);}
+.sec-n{font-family:'JetBrains Mono',monospace;font-size:.6rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);background:var(--accent-dim);border:1px solid rgba(251,146,60,.2);padding:.16rem .48rem;border-radius:3px;}
+.sec-top h2{font-size:.95rem;font-weight:700;flex:1;}
+.sec-top .badge{font-family:'JetBrains Mono',monospace;font-size:.6rem;color:var(--muted);border:1px solid var(--border);padding:.16rem .42rem;border-radius:3px;}
+.sec-body{padding:1.4rem;}
+
+.file-block{margin-bottom:1.6rem;}
+.file-block:last-child{margin-bottom:0;}
+.file-lbl{display:flex;align-items:center;gap:.5rem;font-family:'JetBrains Mono',monospace;font-size:.73rem;color:var(--accent3);margin-bottom:.4rem;}
+.file-lbl::before{content:'📄';font-size:.8rem;}
+.file-lbl.php::before{content:'🐘';}
+.file-lbl.js::before{content:'⚡';}
+.file-lbl.html::before{content:'🌐';}
+.file-lbl.sql::before{content:'🗄️';}
+.file-lbl.cmd::before{content:'💻';}
+
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:7px;padding:1.1rem 1.3rem;font-family:'JetBrains Mono',monospace;font-size:.77rem;overflow-x:auto;line-height:1.85;}
+.kw{color:#fdba74;}.fn{color:#67e8f9;}.str{color:#86efac;}.cm{color:#252d42;font-style:italic;}.var{color:#fcd34d;}.num{color:#a78bfa;}.cls{color:#fde68a;}.tag{color:#86efac;}.val{color:#86efac;}
+
+code{font-family:'JetBrains Mono',monospace;font-size:.8em;background:var(--surface2);border:1px solid var(--border);padding:.07rem .33rem;border-radius:3px;color:var(--accent);}
+
+.info-box{border-radius:6px;padding:.82rem 1rem;font-size:.84rem;margin:.75rem 0;display:flex;gap:.68rem;align-items:flex-start;}
+.info-box .icon{font-size:.92rem;flex-shrink:0;margin-top:1px;}
+.info-box.tip{background:rgba(52,211,153,.06);border:1px solid rgba(52,211,153,.2);color:#6ee7b7;}
+.info-box.warn{background:rgba(250,204,21,.07);border:1px solid rgba(250,204,21,.25);color:#fef08a;}
+.info-box.info{background:rgba(129,140,248,.07);border:1px solid rgba(129,140,248,.2);color:#c7d2fe;}
+.info-box.danger{background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.2);color:#fca5a5;}
+
+.b-o{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.1rem .38rem;border-radius:3px;background:rgba(251,146,60,.1);color:var(--accent);border:1px solid rgba(251,146,60,.25);margin-left:.4rem;}
+.b-g{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.1rem .38rem;border-radius:3px;background:rgba(52,211,153,.1);color:var(--accent2);border:1px solid rgba(52,211,153,.25);margin-left:.4rem;}
+.b-v{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.1rem .38rem;border-radius:3px;background:rgba(129,140,248,.1);color:var(--accent3);border:1px solid rgba(129,140,248,.25);margin-left:.4rem;}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;}
+@media(max-width:700px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+.mini-card{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:1rem 1.1rem;}
+.mini-card .mc-icon{font-size:1.4rem;margin-bottom:.4rem;}
+.mini-card h4{font-size:.88rem;font-weight:700;margin-bottom:.3rem;}
+.mini-card p{font-size:.78rem;color:var(--muted);line-height:1.5;}
+.mini-card .mc-tag{font-family:'JetBrains Mono',monospace;font-size:.6rem;padding:.1rem .35rem;border-radius:3px;display:inline-block;margin-top:.5rem;}
+
+/* Kartu stok demo */
+.kartu-stok{background:var(--surface2);border:1px solid var(--border);border-radius:7px;overflow:hidden;margin:.75rem 0;}
+.kartu-header{background:rgba(251,146,60,.08);border-bottom:1px solid var(--border);padding:.6rem 1rem;display:flex;justify-content:space-between;align-items:center;}
+.kartu-header span{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--accent);}
+.kartu-table{width:100%;border-collapse:collapse;font-family:'JetBrains Mono',monospace;font-size:.72rem;}
+.kartu-table th{background:var(--surface2);color:var(--muted);padding:.35rem .6rem;text-align:left;border-bottom:1px solid var(--border);font-size:.62rem;text-transform:uppercase;letter-spacing:.8px;}
+.kartu-table th.r{text-align:right;}
+.kartu-table td{padding:.35rem .6rem;border-bottom:1px solid rgba(26,30,46,.5);font-size:.72rem;}
+.kartu-table td.r{text-align:right;}
+.kartu-table .in{color:var(--accent2);}
+.kartu-table .out{color:#f87171;}
+.kartu-table .bal{color:var(--accent);font-weight:700;}
+
+.tbl{width:100%;border-collapse:collapse;font-size:.82rem;}
+.tbl th{font-family:'JetBrains Mono',monospace;font-size:.62rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left;padding:.42rem .7rem;border-bottom:1px solid var(--border);}
+.tbl td{padding:.52rem .7rem;border-bottom:1px solid rgba(26,30,46,.8);vertical-align:top;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl td:first-child{font-family:'JetBrains Mono',monospace;font-size:.7rem;color:var(--accent3);}
+
+.done-banner{text-align:center;padding:2.5rem 2rem;border:1px solid rgba(251,146,60,.2);border-radius:10px;background:rgba(251,146,60,.04);margin-top:2rem;}
+.done-banner h3{font-size:1.35rem;font-weight:800;color:var(--accent);margin-bottom:.4rem;}
+.done-banner p{color:var(--muted);font-size:.88rem;line-height:1.8;}
+.next-btn{display:inline-block;margin-top:1.2rem;font-family:'JetBrains Mono',monospace;font-size:.72rem;letter-spacing:1px;text-transform:uppercase;background:var(--accent);color:var(--bg);padding:.68rem 1.7rem;border-radius:4px;font-weight:700;}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">CI3 · Phase 10</span>
+  <a href="#overview">Overview</a>
+  <a href="#sql">SQL</a>
+  <a href="#stok-model">Stok Model</a>
+  <a href="#fifo">FIFO Model</a>
+  <a href="#masuk">Stok Masuk</a>
+  <a href="#keluar">Stok Keluar</a>
+  <a href="#kartu">Kartu Stok</a>
+  <a href="#opname">Stok Opname</a>
+  <a href="#adjustment">Adjustment</a>
+  <a href="#alert">Alert Stok</a>
+  <a href="#checklist">Checklist</a>
+</nav>
+
+<div class="hero">
+  <div class="phase-tag">▶ Phase 10 · Inventory</div>
+  <h1>Manajemen <em>Stok &amp; FIFO</em><br>Kartu Stok &amp; Opname</h1>
+  <p>Sistem inventory lengkap: metode FIFO (First In First Out), kartu stok per produk, pencatatan masuk/keluar otomatis, stok opname, adjustment, dan alert stok minimum.</p>
+</div>
+
+<div class="pb">
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s cur"></div>
+  <div class="pb-s"></div><div class="pb-s"></div>
+  <div class="pb-s"></div><div class="pb-s"></div>
+  <div class="pb-s"></div>
+</div>
+
+<div class="container">
+
+<div class="feat-row">
+  <span class="feat-pill fp-o">📦 FIFO Method</span>
+  <span class="feat-pill fp-g">📋 Kartu Stok Lengkap</span>
+  <span class="feat-pill fp-v">➕ Stok Masuk (Pembelian)</span>
+  <span class="feat-pill fp-p">➖ Stok Keluar (Penjualan)</span>
+  <span class="feat-pill fp-y">📊 Stok Opname</span>
+  <span class="feat-pill fp-c">🔧 Adjustment Manual</span>
+  <span class="feat-pill fp-o">⚠️ Alert Stok Minimum</span>
+  <span class="feat-pill fp-g">💰 Nilai HPP Otomatis</span>
+</div>
+
+<!-- OVERVIEW -->
+<div class="section" id="overview">
+  <div class="sec-top">
+    <span class="sec-n">10.1</span>
+    <h2>🗺️ Overview — Konsep FIFO &amp; Kartu Stok</h2>
+    <span class="badge">Concept</span>
+  </div>
+  <div class="sec-body">
+    <div class="grid3">
+      <div class="mini-card">
+        <div class="mc-icon">📦</div>
+        <h4>Metode FIFO</h4>
+        <p>Barang yang masuk pertama, keluar pertama. Setiap batch pembelian disimpan terpisah dengan harga beli masing-masing. HPP dihitung dari batch tertua.</p>
+        <span class="mc-tag" style="background:rgba(251,146,60,.1);color:var(--accent);border:1px solid rgba(251,146,60,.2);">First In First Out</span>
+      </div>
+      <div class="mini-card">
+        <div class="mc-icon">📋</div>
+        <h4>Kartu Stok</h4>
+        <p>Riwayat lengkap setiap pergerakan stok: tanggal, jenis (masuk/keluar/adjust), qty, saldo, referensi dokumen. Dapat dicetak per produk.</p>
+        <span class="mc-tag" style="background:rgba(52,211,153,.1);color:var(--accent2);border:1px solid rgba(52,211,153,.2);">Stock Card</span>
+      </div>
+      <div class="mini-card">
+        <div class="mc-icon">📊</div>
+        <h4>Stok Opname</h4>
+        <p>Penghitungan fisik stok secara berkala. Bandingkan stok sistem vs stok fisik. Selisih dicatat dan di-adjust. Generate laporan opname PDF.</p>
+        <span class="mc-tag" style="background:rgba(129,140,248,.1);color:var(--accent3);border:1px solid rgba(129,140,248,.2);">Physical Count</span>
+      </div>
+    </div>
+
+    <!-- Contoh kartu stok -->
+    <div class="info-box info" style="margin-top:1rem">
+      <span class="icon">📋</span>
+      <div><strong>Contoh tampilan Kartu Stok Produk:</strong> PRD-001 · Laptop ASUS VivoBook</div>
+    </div>
+    <div class="kartu-stok">
+      <div class="kartu-header">
+        <span>PRD-001 — Laptop ASUS VivoBook</span>
+        <span>Saldo Awal: 10 pcs</span>
+      </div>
+      <table class="kartu-table">
+        <thead><tr>
+          <th>Tanggal</th><th>Keterangan</th><th>Ref</th>
+          <th class="r">Masuk</th><th class="r">Keluar</th><th class="r">Saldo</th><th class="r">HPP/unit</th>
+        </tr></thead>
+        <tbody>
+          <tr><td>01/03/25</td><td>Saldo Awal</td><td>—</td><td class="r">—</td><td class="r">—</td><td class="r bal">10</td><td class="r">7.500.000</td></tr>
+          <tr><td>05/03/25</td><td class="in">Pembelian</td><td>PO-001</td><td class="r in">+5</td><td class="r">—</td><td class="r bal">15</td><td class="r">7.800.000</td></tr>
+          <tr><td>08/03/25</td><td class="out">Penjualan</td><td>TRX-042</td><td class="r">—</td><td class="r out">-2</td><td class="r bal">13</td><td class="r">7.500.000</td></tr>
+          <tr><td>12/03/25</td><td class="out">Penjualan</td><td>TRX-055</td><td class="r">—</td><td class="r out">-3</td><td class="r bal">10</td><td class="r">7.500.000</td></tr>
+          <tr><td>20/03/25</td><td>Adjustment</td><td>OPN-001</td><td class="r">—</td><td class="r out">-1</td><td class="r bal" style="color:#f87171">9</td><td class="r">—</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- SQL -->
+<div class="section" id="sql">
+  <div class="sec-top">
+    <span class="sec-n">10.2</span>
+    <h2>🗄️ SQL — Tabel Stok Phase 10</h2>
+    <span class="badge">MySQL</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl sql">Tambahkan ke db_myapp.sql</div>
+<pre><span class="cm">-- ════════════════════════════════════════════
+   TABEL INTI STOK
+   ════════════════════════════════════════════</span>
+
+<span class="cm">-- Kartu stok: setiap pergerakan stok dicatat di sini</span>
+<span class="kw">CREATE TABLE</span> <span class="fn">stok_kartu</span> (
+  <span class="var">id</span>          BIGINT AUTO_INCREMENT PRIMARY KEY,
+  <span class="var">produk_id</span>   INT          NOT NULL,
+  <span class="var">tipe</span>        ENUM(<span class="str">'masuk'</span>,<span class="str">'keluar'</span>,<span class="str">'adjustment'</span>,<span class="str">'opname'</span>) NOT NULL,
+  <span class="var">qty</span>         INT          NOT NULL,   <span class="cm">-- selalu positif, tipe yg menentukan +/-</span>
+  <span class="var">saldo</span>       INT          NOT NULL,   <span class="cm">-- saldo setelah transaksi ini</span>
+  <span class="var">hpp_per_unit</span> DECIMAL(<span class="num">12</span>,<span class="num">2</span>) DEFAULT <span class="num">0</span>, <span class="cm">-- harga pokok unit ini</span>
+  <span class="var">ref_type</span>    VARCHAR(<span class="num">50</span>),              <span class="cm">-- 'penjualan', 'pembelian', 'opname', 'manual'</span>
+  <span class="var">ref_id</span>      INT,                       <span class="cm">-- id referensi dokumen</span>
+  <span class="var">keterangan</span>  VARCHAR(<span class="num">300</span>),
+  <span class="var">user_id</span>     INT,
+  <span class="var">tanggal</span>     DATE         NOT NULL,
+  <span class="var">created_at</span>  DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX (<span class="var">produk_id</span>),
+  INDEX (<span class="var">tanggal</span>),
+  INDEX (<span class="var">ref_type</span>, <span class="var">ref_id</span>)
+);
+
+<span class="cm">-- Batch pembelian untuk FIFO: setiap pembelian = 1 batch</span>
+<span class="kw">CREATE TABLE</span> <span class="fn">stok_batch</span> (
+  <span class="var">id</span>           INT AUTO_INCREMENT PRIMARY KEY,
+  <span class="var">produk_id</span>    INT          NOT NULL,
+  <span class="var">tanggal_beli</span> DATE         NOT NULL,
+  <span class="var">qty_awal</span>     INT          NOT NULL,   <span class="cm">-- qty saat masuk</span>
+  <span class="var">qty_sisa</span>     INT          NOT NULL,   <span class="cm">-- qty yang belum dipakai</span>
+  <span class="var">harga_beli</span>   DECIMAL(<span class="num">12</span>,<span class="num">2</span>) NOT NULL,
+  <span class="var">no_po</span>        VARCHAR(<span class="num">50</span>),             <span class="cm">-- nomor purchase order</span>
+  <span class="var">supplier</span>     VARCHAR(<span class="num">150</span>),
+  <span class="var">expired_date</span> DATE DEFAULT NULL,       <span class="cm">-- untuk produk kadaluarsa</span>
+  <span class="var">created_at</span>   DATETIME DEFAULT CURRENT_TIMESTAMP,
+  INDEX (<span class="var">produk_id</span>),
+  INDEX (<span class="var">tanggal_beli</span>)
+);
+
+<span class="cm">-- Pembelian / Purchase Order</span>
+<span class="kw">CREATE TABLE</span> <span class="fn">pembelian</span> (
+  <span class="var">id</span>           INT AUTO_INCREMENT PRIMARY KEY,
+  <span class="var">no_po</span>        VARCHAR(<span class="num">30</span>) NOT NULL UNIQUE,  <span class="cm">-- PO/2025/03/0001</span>
+  <span class="var">supplier</span>     VARCHAR(<span class="num">150</span>),
+  <span class="var">total</span>        DECIMAL(<span class="num">14</span>,<span class="num">2</span>) DEFAULT <span class="num">0</span>,
+  <span class="var">status</span>       ENUM(<span class="str">'draft'</span>,<span class="str">'ordered'</span>,<span class="str">'received'</span>) DEFAULT <span class="str">'draft'</span>,
+  <span class="var">tanggal</span>      DATE,
+  <span class="var">catatan</span>      TEXT,
+  <span class="var">created_by</span>   INT,
+  <span class="var">created_at</span>   DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+<span class="kw">CREATE TABLE</span> <span class="fn">pembelian_detail</span> (
+  <span class="var">id</span>            INT AUTO_INCREMENT PRIMARY KEY,
+  <span class="var">pembelian_id</span>  INT NOT NULL,
+  <span class="var">produk_id</span>     INT NOT NULL,
+  <span class="var">qty</span>           INT DEFAULT <span class="num">1</span>,
+  <span class="var">harga_beli</span>    DECIMAL(<span class="num">12</span>,<span class="num">2</span>),
+  <span class="var">subtotal</span>      DECIMAL(<span class="num">14</span>,<span class="num">2</span>),
+  FOREIGN KEY (<span class="var">pembelian_id</span>) REFERENCES <span class="fn">pembelian</span>(<span class="var">id</span>) ON DELETE CASCADE
+);
+
+<span class="cm">-- Stok Opname header</span>
+<span class="kw">CREATE TABLE</span> <span class="fn">stok_opname</span> (
+  <span class="var">id</span>          INT AUTO_INCREMENT PRIMARY KEY,
+  <span class="var">no_opname</span>   VARCHAR(<span class="num">30</span>) NOT NULL UNIQUE,
+  <span class="var">tanggal</span>     DATE        NOT NULL,
+  <span class="var">status</span>      ENUM(<span class="str">'draft'</span>,<span class="str">'selesai'</span>) DEFAULT <span class="str">'draft'</span>,
+  <span class="var">catatan</span>     TEXT,
+  <span class="var">created_by</span>  INT,
+  <span class="var">created_at</span>  DATETIME DEFAULT CURRENT_TIMESTAMP
+);
+
+<span class="kw">CREATE TABLE</span> <span class="fn">stok_opname_detail</span> (
+  <span class="var">id</span>           INT AUTO_INCREMENT PRIMARY KEY,
+  <span class="var">opname_id</span>    INT NOT NULL,
+  <span class="var">produk_id</span>    INT NOT NULL,
+  <span class="var">stok_sistem</span>  INT DEFAULT <span class="num">0</span>,   <span class="cm">-- stok menurut database</span>
+  <span class="var">stok_fisik</span>   INT DEFAULT <span class="num">0</span>,   <span class="cm">-- stok hasil hitung fisik</span>
+  <span class="var">selisih</span>      INT GENERATED ALWAYS AS (<span class="var">stok_fisik</span> - <span class="var">stok_sistem</span>) STORED,
+  <span class="var">keterangan</span>  VARCHAR(<span class="num">200</span>),
+  FOREIGN KEY (<span class="var">opname_id</span>) REFERENCES <span class="fn">stok_opname</span>(<span class="var">id</span>) ON DELETE CASCADE
+);
+
+<span class="cm">-- Tambah kolom ke tabel produk (dari Phase 1)</span>
+<span class="kw">ALTER TABLE</span> <span class="fn">produk</span>
+  <span class="kw">ADD COLUMN</span> <span class="var">stok_minimum</span> INT DEFAULT <span class="num">5</span>  <span class="kw">AFTER</span> <span class="var">stok</span>,
+  <span class="kw">ADD COLUMN</span> <span class="var">hpp</span> DECIMAL(<span class="num">12</span>,<span class="num">2</span>) DEFAULT <span class="num">0</span> <span class="kw">AFTER</span> <span class="var">harga_beli</span>; <span class="cm">-- HPP rata-rata FIFO</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ 10A: STOK MODEL ════════ -->
+<div class="sub-phase sp-a" id="stok-model">
+  <span class="sp-badge">10A</span>
+  <div>
+    <h2>📦 Stok_model — Inti Pergerakan Stok</h2>
+    <span class="sp-desc">Pencatatan masuk/keluar/adjust · Update saldo · Trigger notifikasi</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-top">
+    <span class="sec-n">10.3</span>
+    <h2>🗃️ application/models/Stok_model.php</h2>
+    <span class="badge">Core Inventory Model</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl php">application/models/Stok_model.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">Stok_model</span> <span class="kw">extends</span> CI_Model {
+
+  <span class="cm">/**
+   * Catat stok MASUK (pembelian/retur) dan buat batch FIFO
+   * @param int    $produk_id
+   * @param int    $qty         jumlah masuk
+   * @param float  $harga_beli  harga beli per unit
+   * @param string $ref_type    'pembelian' | 'retur_penjualan'
+   * @param int    $ref_id      id dokumen referensi
+   * @param array  $extra       data tambahan (no_po, supplier, expired_date)
+   */</span>
+  <span class="kw">public function</span> <span class="fn">stok_masuk</span>(<span class="var">$produk_id</span>, <span class="var">$qty</span>, <span class="var">$harga_beli</span>,
+                              <span class="var">$ref_type</span> = <span class="str">'pembelian'</span>, <span class="var">$ref_id</span> = <span class="kw">null</span>, <span class="var">$extra</span> = []) {
+    <span class="cm">// 1. Buat batch FIFO baru</span>
+    <span class="var">$this</span>->db->insert(<span class="str">'stok_batch'</span>, [
+      <span class="str">'produk_id'</span>    => <span class="var">$produk_id</span>,
+      <span class="str">'tanggal_beli'</span> => <span class="var">$extra</span>[<span class="str">'tanggal'</span>] ?? date(<span class="str">'Y-m-d'</span>),
+      <span class="str">'qty_awal'</span>     => <span class="var">$qty</span>,
+      <span class="str">'qty_sisa'</span>     => <span class="var">$qty</span>,
+      <span class="str">'harga_beli'</span>   => <span class="var">$harga_beli</span>,
+      <span class="str">'no_po'</span>        => <span class="var">$extra</span>[<span class="str">'no_po'</span>]       ?? <span class="kw">null</span>,
+      <span class="str">'supplier'</span>     => <span class="var">$extra</span>[<span class="str">'supplier'</span>]   ?? <span class="kw">null</span>,
+      <span class="str">'expired_date'</span> => <span class="var">$extra</span>[<span class="str">'expired'</span>]    ?? <span class="kw">null</span>,
+    ]);
+
+    <span class="cm">// 2. Update stok produk</span>
+    <span class="var">$this</span>->db->query(<span class="str">"UPDATE produk SET stok = stok + ? WHERE id = ?"</span>, [<span class="var">$qty</span>, <span class="var">$produk_id</span>]);
+
+    <span class="cm">// 3. Catat ke kartu stok</span>
+    <span class="var">$saldo</span> = <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$produk_id</span>)->get(<span class="str">'produk'</span>)->row()->stok;
+    <span class="var">$this</span>-><span class="fn">_catat_kartu</span>(<span class="var">$produk_id</span>, <span class="str">'masuk'</span>, <span class="var">$qty</span>, <span class="var">$saldo</span>, <span class="var">$harga_beli</span>, <span class="var">$ref_type</span>, <span class="var">$ref_id</span>,
+      <span class="var">$extra</span>[<span class="str">'keterangan'</span>] ?? <span class="str">'Stok masuk: '</span>.<span class="var">$ref_type</span>
+    );
+  }
+
+  <span class="cm">/**
+   * Catat stok KELUAR dengan metode FIFO
+   * Konsumsi batch terlama terlebih dahulu
+   */</span>
+  <span class="kw">public function</span> <span class="fn">stok_keluar</span>(<span class="var">$produk_id</span>, <span class="var">$qty</span>,
+                               <span class="var">$ref_type</span> = <span class="str">'penjualan'</span>, <span class="var">$ref_id</span> = <span class="kw">null</span>, <span class="var">$keterangan</span> = <span class="str">''</span>) {
+    <span class="cm">// Ambil batch tersedia urut dari yang terlama (FIFO)</span>
+    <span class="var">$batches</span>    = <span class="var">$this</span>->db
+                    ->where(<span class="str">'produk_id'</span>, <span class="var">$produk_id</span>)
+                    ->where(<span class="str">'qty_sisa >'</span>, <span class="num">0</span>)
+                    ->order_by(<span class="str">'tanggal_beli'</span>, <span class="str">'ASC'</span>)
+                    ->order_by(<span class="str">'id'</span>, <span class="str">'ASC'</span>)
+                    ->get(<span class="str">'stok_batch'</span>)->result();
+
+    <span class="var">$sisa_keluar</span> = <span class="var">$qty</span>;
+    <span class="var">$total_hpp</span>   = <span class="num">0</span>;
+
+    <span class="kw">foreach</span> (<span class="var">$batches</span> <span class="kw">as</span> <span class="var">$batch</span>) {
+      <span class="kw">if</span> (<span class="var">$sisa_keluar</span> <= <span class="num">0</span>) <span class="kw">break</span>;
+
+      <span class="var">$ambil</span>       = min(<span class="var">$sisa_keluar</span>, <span class="var">$batch</span>->qty_sisa);
+      <span class="var">$total_hpp</span>   += <span class="var">$ambil</span> * <span class="var">$batch</span>->harga_beli;
+      <span class="var">$sisa_keluar</span> -= <span class="var">$ambil</span>;
+
+      <span class="cm">// Kurangi qty_sisa batch ini</span>
+      <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$batch</span>->id)
+               ->update(<span class="str">'stok_batch'</span>, [<span class="str">'qty_sisa'</span> => <span class="var">$batch</span>->qty_sisa - <span class="var">$ambil</span>]);
+    }
+
+    <span class="cm">// Update stok produk</span>
+    <span class="var">$this</span>->db->query(<span class="str">"UPDATE produk SET stok = stok - ? WHERE id = ?"</span>, [<span class="var">$qty</span>, <span class="var">$produk_id</span>]);
+
+    <span class="cm">// Hitung HPP rata-rata per unit</span>
+    <span class="var">$hpp_per_unit</span> = <span class="var">$qty</span> > <span class="num">0</span> ? round(<span class="var">$total_hpp</span> / <span class="var">$qty</span>, <span class="num">2</span>) : <span class="num">0</span>;
+
+    <span class="cm">// Catat ke kartu stok</span>
+    <span class="var">$saldo</span> = <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$produk_id</span>)->get(<span class="str">'produk'</span>)->row()->stok;
+    <span class="var">$this</span>-><span class="fn">_catat_kartu</span>(<span class="var">$produk_id</span>, <span class="str">'keluar'</span>, <span class="var">$qty</span>, <span class="var">$saldo</span>, <span class="var">$hpp_per_unit</span>,
+      <span class="var">$ref_type</span>, <span class="var">$ref_id</span>, <span class="var">$keterangan</span> ?: <span class="str">'Stok keluar: '</span>.<span class="var">$ref_type</span>
+    );
+
+    <span class="cm">// Alert jika stok menipis</span>
+    <span class="var">$this</span>-><span class="fn">_check_stok_minimum</span>(<span class="var">$produk_id</span>);
+
+    <span class="kw">return</span> <span class="var">$hpp_per_unit</span>;
+  }
+
+  <span class="cm">/**
+   * Adjustment manual (selisih opname, kerusakan, dll)
+   * @param string $tipe 'masuk' | 'keluar'
+   */</span>
+  <span class="kw">public function</span> <span class="fn">adjustment</span>(<span class="var">$produk_id</span>, <span class="var">$tipe</span>, <span class="var">$qty</span>,
+                              <span class="var">$keterangan</span> = <span class="str">''</span>, <span class="var">$ref_id</span> = <span class="kw">null</span>) {
+    <span class="kw">if</span> (<span class="var">$tipe</span> === <span class="str">'masuk'</span>) {
+      <span class="var">$this</span>->db->query(<span class="str">"UPDATE produk SET stok = stok + ? WHERE id = ?"</span>, [<span class="var">$qty</span>, <span class="var">$produk_id</span>]);
+    } <span class="kw">else</span> {
+      <span class="var">$this</span>->db->query(<span class="str">"UPDATE produk SET stok = GREATEST(0, stok - ?) WHERE id = ?"</span>, [<span class="var">$qty</span>, <span class="var">$produk_id</span>]);
+    }
+    <span class="var">$saldo</span> = <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$produk_id</span>)->get(<span class="str">'produk'</span>)->row()->stok;
+    <span class="var">$this</span>-><span class="fn">_catat_kartu</span>(<span class="var">$produk_id</span>, <span class="str">'adjustment'</span>, <span class="var">$qty</span>, <span class="var">$saldo</span>,
+      <span class="num">0</span>, <span class="str">'opname'</span>, <span class="var">$ref_id</span>, <span class="var">$keterangan</span>
+    );
+  }
+
+  <span class="cm">/** Ambil kartu stok per produk */</span>
+  <span class="kw">public function</span> <span class="fn">get_kartu</span>(<span class="var">$produk_id</span>, <span class="var">$dari</span> = <span class="kw">null</span>, <span class="var">$sampai</span> = <span class="kw">null</span>) {
+    <span class="var">$this</span>->db->where(<span class="str">'produk_id'</span>, <span class="var">$produk_id</span>);
+    <span class="kw">if</span> (<span class="var">$dari</span>)   <span class="var">$this</span>->db->where(<span class="str">'tanggal >='</span>, <span class="var">$dari</span>);
+    <span class="kw">if</span> (<span class="var">$sampai</span>) <span class="var">$this</span>->db->where(<span class="str">'tanggal <='</span>, <span class="var">$sampai</span>);
+    <span class="kw">return</span> <span class="var">$this</span>->db->order_by(<span class="str">'tanggal,id'</span>, <span class="str">'ASC'</span>)->get(<span class="str">'stok_kartu'</span>)->result();
+  }
+
+  <span class="cm">/** Ambil stok batch tersedia (untuk info FIFO) */</span>
+  <span class="kw">public function</span> <span class="fn">get_batches</span>(<span class="var">$produk_id</span>) {
+    <span class="kw">return</span> <span class="var">$this</span>->db
+      ->where(<span class="str">'produk_id'</span>, <span class="var">$produk_id</span>)
+      ->where(<span class="str">'qty_sisa >'</span>, <span class="num">0</span>)
+      ->order_by(<span class="str">'tanggal_beli'</span>, <span class="str">'ASC'</span>)
+      ->get(<span class="str">'stok_batch'</span>)->result();
+  }
+
+  <span class="cm">/** Produk dengan stok di bawah minimum */</span>
+  <span class="kw">public function</span> <span class="fn">get_stok_menipis</span>() {
+    <span class="kw">return</span> <span class="var">$this</span>->db->query(<span class="str">"
+      SELECT id, kode, nama, stok, stok_minimum, satuan,
+             (stok_minimum - stok) AS kekurangan
+      FROM produk
+      WHERE stok <= stok_minimum
+        AND deleted_at IS NULL
+        AND is_active = 1
+      ORDER BY (stok_minimum - stok) DESC
+    "</span>)->result();
+  }
+
+  <span class="cm">/** Helper: catat ke tabel stok_kartu */</span>
+  <span class="kw">private function</span> <span class="fn">_catat_kartu</span>(<span class="var">$produk_id</span>, <span class="var">$tipe</span>, <span class="var">$qty</span>, <span class="var">$saldo</span>,
+                                  <span class="var">$hpp</span>, <span class="var">$ref_type</span>, <span class="var">$ref_id</span>, <span class="var">$ket</span>) {
+    <span class="var">$CI</span> =& get_instance();
+    <span class="var">$this</span>->db->insert(<span class="str">'stok_kartu'</span>, [
+      <span class="str">'produk_id'</span>   => <span class="var">$produk_id</span>,
+      <span class="str">'tipe'</span>        => <span class="var">$tipe</span>,
+      <span class="str">'qty'</span>         => <span class="var">$qty</span>,
+      <span class="str">'saldo'</span>       => <span class="var">$saldo</span>,
+      <span class="str">'hpp_per_unit'</span>=> <span class="var">$hpp</span>,
+      <span class="str">'ref_type'</span>    => <span class="var">$ref_type</span>,
+      <span class="str">'ref_id'</span>      => <span class="var">$ref_id</span>,
+      <span class="str">'keterangan'</span>  => <span class="var">$ket</span>,
+      <span class="str">'user_id'</span>     => <span class="var">$CI</span>->session->userdata(<span class="str">'user'</span>)[<span class="str">'id'</span>] ?? <span class="kw">null</span>,
+      <span class="str">'tanggal'</span>     => date(<span class="str">'Y-m-d'</span>),
+    ]);
+  }
+
+  <span class="cm">/** Helper: cek dan kirim alert stok minimum */</span>
+  <span class="kw">private function</span> <span class="fn">_check_stok_minimum</span>(<span class="var">$produk_id</span>) {
+    <span class="var">$produk</span> = <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$produk_id</span>)->get(<span class="str">'produk'</span>)->row();
+    <span class="kw">if</span> (<span class="var">$produk</span> && <span class="var">$produk</span>->stok <= <span class="var">$produk</span>->stok_minimum) {
+      <span class="cm">// Kirim notifikasi via Notification_service</span>
+      <span class="kw">$CI</span> =& get_instance();
+      <span class="kw">if</span> (<span class="kw">class_exists</span>(<span class="str">'Notification_service'</span>)) {
+        <span class="var">$CI</span>->load->library(<span class="str">'Notification_service'</span>, [], <span class="str">'notif'</span>);
+        <span class="var">$CI</span>->notif->trigger(<span class="str">'stok_habis'</span>, [<span class="str">'produk'</span> => <span class="var">$produk</span>]);
+      }
+    }
+  }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ 10B: STOK MASUK / PEMBELIAN ════════ -->
+<div class="sub-phase sp-b" id="masuk">
+  <span class="sp-badge">10B</span>
+  <div>
+    <h2>➕ Stok Masuk — Modul Pembelian</h2>
+    <span class="sp-desc">CRUD Purchase Order · Penerimaan barang · Otomatis update batch FIFO</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-top">
+    <span class="sec-n">10.4</span>
+    <h2>🛒 Controller Pembelian — Terima Barang</h2>
+    <span class="badge">application/controllers/Pembelian.php</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl php">application/controllers/Pembelian.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">Pembelian</span> <span class="kw">extends</span> MY_Controller {
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="kw">parent</span>::__construct();
+    <span class="var">$this</span>->load->model([<span class="str">'Stok_model'</span>, <span class="str">'Produk_model'</span>]);
+    <span class="var">$this</span>-><span class="fn">require_permission</span>(<span class="str">'produk'</span>, <span class="str">'create'</span>);
+  }
+
+  <span class="kw">public function</span> <span class="fn">index</span>() {
+    <span class="var">$this</span>-><span class="fn">render</span>(<span class="str">'pembelian/index'</span>, [
+      <span class="str">'page_title'</span> => <span class="str">'Pembelian & Stok Masuk'</span>,
+      <span class="str">'pembelian'</span>  => <span class="var">$this</span>->db->order_by(<span class="str">'id'</span>,<span class="str">'DESC'</span>)->get(<span class="str">'pembelian'</span>)->result(),
+      <span class="str">'extra_js'</span>   => <span class="str">'&lt;script src="'</span>.base_url(<span class="str">'assets/js/pembelian.js'</span>).<span class="str">'"&gt;&lt;/script&gt;'</span>,
+    ]);
+  }
+
+  <span class="cm">/**
+   * Terima barang — ubah status PO → received
+   * dan jalankan stok_masuk() untuk setiap item
+   */</span>
+  <span class="kw">public function</span> <span class="fn">terima</span>(<span class="var">$id</span>) {
+    <span class="var">$po</span> = <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$id</span>)->get(<span class="str">'pembelian'</span>)->row();
+    <span class="kw">if</span> (!<span class="var">$po</span> || <span class="var">$po</span>->status === <span class="str">'received'</span>) {
+      <span class="var">$this</span>-><span class="fn">flash</span>(<span class="str">'error'</span>, <span class="str">'PO tidak valid atau sudah diterima!'</span>);
+      redirect(<span class="str">'pembelian'</span>); <span class="kw">return</span>;
+    }
+
+    <span class="cm">// Ambil detail item PO</span>
+    <span class="var">$items</span> = <span class="var">$this</span>->db->where(<span class="str">'pembelian_id'</span>, <span class="var">$id</span>)->get(<span class="str">'pembelian_detail'</span>)->result();
+
+    <span class="cm">// Jalankan stok_masuk untuk setiap item</span>
+    <span class="kw">foreach</span> (<span class="var">$items</span> <span class="kw">as</span> <span class="var">$item</span>) {
+      <span class="var">$this</span>->Stok_model->stok_masuk(
+        <span class="var">$item</span>->produk_id,
+        <span class="var">$item</span>->qty,
+        <span class="var">$item</span>->harga_beli,
+        <span class="str">'pembelian'</span>,
+        <span class="var">$id</span>,
+        [
+          <span class="str">'no_po'</span>      => <span class="var">$po</span>->no_po,
+          <span class="str">'supplier'</span>   => <span class="var">$po</span>->supplier,
+          <span class="str">'keterangan'</span> => <span class="str">'Terima barang: '</span>.<span class="var">$po</span>->no_po,
+          <span class="str">'tanggal'</span>    => <span class="var">$po</span>->tanggal,
+        ]
+      );
+    }
+
+    <span class="cm">// Update status PO</span>
+    <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$id</span>)->update(<span class="str">'pembelian'</span>, [<span class="str">'status'</span>=><span class="str">'received'</span>]);
+
+    <span class="var">$this</span>-><span class="fn">flash</span>(<span class="str">'success'</span>, <span class="str">'Barang berhasil diterima! Stok telah diperbarui.'</span>);
+    redirect(<span class="str">'pembelian'</span>);
+  }
+
+  <span class="cm">/** AJAX DataTables untuk daftar PO */</span>
+  <span class="kw">public function</span> <span class="fn">datatable</span>() {
+    <span class="var">$draw</span>   = <span class="var">$this</span>->input->post(<span class="str">'draw'</span>);
+    <span class="var">$start</span>  = <span class="var">$this</span>->input->post(<span class="str">'start'</span>)  ?: <span class="num">0</span>;
+    <span class="var">$length</span> = <span class="var">$this</span>->input->post(<span class="str">'length'</span>) ?: <span class="num">10</span>;
+    <span class="var">$search</span> = <span class="var">$this</span>->input->post(<span class="str">'search'</span>)[<span class="str">'value'</span>] ?? <span class="str">''</span>;
+
+    <span class="var">$this</span>->db->from(<span class="str">'pembelian'</span>);
+    <span class="kw">if</span> (<span class="var">$search</span>) <span class="var">$this</span>->db->like(<span class="str">'no_po'</span>,<span class="var">$search</span>)->or_like(<span class="str">'supplier'</span>,<span class="var">$search</span>);
+    <span class="var">$total</span> = <span class="var">$this</span>->db->count_all_results(<span class="str">''</span>, <span class="kw">false</span>);
+    <span class="var">$data</span>  = <span class="var">$this</span>->db->order_by(<span class="str">'id'</span>,<span class="str">'DESC'</span>)->limit(<span class="var">$length</span>,<span class="var">$start</span>)->get()->result();
+    <span class="kw">foreach</span> (<span class="var">$data</span> <span class="kw">as</span> <span class="var">$i</span>=><span class="var">$r</span>) <span class="var">$r</span>->DT_RowIndex = <span class="var">$start</span>+<span class="var">$i</span>+<span class="num">1</span>;
+
+    <span class="kw">return</span> <span class="var">$this</span>-><span class="fn">json</span>([
+      <span class="str">'draw'</span>            => (int)<span class="var">$draw</span>,
+      <span class="str">'recordsTotal'</span>    => <span class="var">$total</span>,
+      <span class="str">'recordsFiltered'</span> => <span class="var">$total</span>,
+      <span class="str">'data'</span>            => <span class="var">$data</span>,
+    ]);
+  }
+}
+
+<span class="cm">// ── Hubungkan stok_keluar ke penjualan (di Produk controller, method store_ajax) ──
+// Setelah penjualan tersimpan, panggil stok_keluar untuk setiap item:
+//
+// $this->load->model('Stok_model');
+// foreach ($items as $item) {
+//   $this->Stok_model->stok_keluar(
+//     $item['produk_id'],
+//     $item['qty'],
+//     'penjualan',
+//     $penjualan_id,
+//     'Penjualan: ' . $no_transaksi
+//   );
+// }</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ 10C: KARTU STOK ════════ -->
+<div class="sub-phase sp-c" id="kartu">
+  <span class="sp-badge">10C</span>
+  <div>
+    <h2>📋 Kartu Stok &amp; Laporan Stok</h2>
+    <span class="sp-desc">Lihat riwayat per produk · Filter tanggal · Export PDF/Excel · Info batch FIFO</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-top">
+    <span class="sec-n">10.5</span>
+    <h2>📋 Controller &amp; View Kartu Stok</h2>
+    <span class="badge">application/controllers/KartuStok.php</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl php">application/controllers/KartuStok.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">KartuStok</span> <span class="kw">extends</span> MY_Controller {
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="kw">parent</span>::__construct();
+    <span class="var">$this</span>->load->model([<span class="str">'Stok_model'</span>, <span class="str">'Produk_model'</span>]);
+    <span class="var">$this</span>-><span class="fn">require_permission</span>(<span class="str">'laporan'</span>, <span class="str">'view'</span>);
+  }
+
+  <span class="cm">/** Halaman kartu stok satu produk */</span>
+  <span class="kw">public function</span> <span class="fn">produk</span>(<span class="var">$produk_id</span>) {
+    <span class="var">$produk</span>  = <span class="var">$this</span>->Produk_model->find(<span class="var">$produk_id</span>);
+    <span class="kw">if</span> (!<span class="var">$produk</span>) show_404();
+
+    <span class="var">$dari</span>    = <span class="var">$this</span>->input->get(<span class="str">'dari'</span>)    ?: date(<span class="str">'Y-m-01'</span>);
+    <span class="var">$sampai</span>  = <span class="var">$this</span>->input->get(<span class="str">'sampai'</span>)  ?: date(<span class="str">'Y-m-d'</span>);
+
+    <span class="var">$this</span>-><span class="fn">render</span>(<span class="str">'kartu_stok/produk'</span>, [
+      <span class="str">'page_title'</span> => <span class="str">'Kartu Stok: '</span>.<span class="var">$produk</span>->nama,
+      <span class="str">'produk'</span>     => <span class="var">$produk</span>,
+      <span class="str">'kartu'</span>      => <span class="var">$this</span>->Stok_model->get_kartu(<span class="var">$produk_id</span>, <span class="var">$dari</span>, <span class="var">$sampai</span>),
+      <span class="str">'batches'</span>    => <span class="var">$this</span>->Stok_model->get_batches(<span class="var">$produk_id</span>),
+      <span class="str">'dari'</span>       => <span class="var">$dari</span>,
+      <span class="str">'sampai'</span>     => <span class="var">$sampai</span>,
+    ]);
+  }
+
+  <span class="cm">/** Laporan stok menipis — semua produk di bawah minimum */</span>
+  <span class="kw">public function</span> <span class="fn">menipis</span>() {
+    <span class="var">$this</span>-><span class="fn">render</span>(<span class="str">'kartu_stok/menipis'</span>, [
+      <span class="str">'page_title'</span> => <span class="str">'Stok Menipis'</span>,
+      <span class="str">'produk'</span>     => <span class="var">$this</span>->Stok_model->get_stok_menipis(),
+    ]);
+  }
+
+  <span class="cm">/** Laporan nilai stok (HPP x stok tersedia) */</span>
+  <span class="kw">public function</span> <span class="fn">nilai_stok</span>() {
+    <span class="var">$data</span> = <span class="var">$this</span>->db->query(<span class="str">"
+      SELECT
+        p.kode, p.nama, p.satuan, p.stok,
+        COALESCE(
+          (SELECT SUM(sb.qty_sisa * sb.harga_beli)
+           FROM stok_batch sb
+           WHERE sb.produk_id = p.id AND sb.qty_sisa > 0), 0
+        ) AS nilai_stok,
+        p.harga_jual,
+        p.stok * p.harga_jual AS nilai_jual
+      FROM produk p
+      WHERE p.deleted_at IS NULL AND p.is_active = 1
+      ORDER BY nilai_stok DESC
+    "</span>)->result();
+
+    <span class="var">$this</span>-><span class="fn">render</span>(<span class="str">'kartu_stok/nilai_stok'</span>, [
+      <span class="str">'page_title'</span> => <span class="str">'Laporan Nilai Stok'</span>,
+      <span class="str">'data'</span>       => <span class="var">$data</span>,
+      <span class="str">'total_hpp'</span>  => array_sum(array_column((array)<span class="var">$data</span>, <span class="str">'nilai_stok'</span>)),
+      <span class="str">'total_jual'</span> => array_sum(array_column((array)<span class="var">$data</span>, <span class="str">'nilai_jual'</span>)),
+    ]);
+  }
+
+  <span class="cm">/** Export kartu stok ke Excel */</span>
+  <span class="kw">public function</span> <span class="fn">export_excel</span>(<span class="var">$produk_id</span>) {
+    <span class="var">$produk</span> = <span class="var">$this</span>->Produk_model->find(<span class="var">$produk_id</span>);
+    <span class="var">$kartu</span>  = <span class="var">$this</span>->Stok_model->get_kartu(<span class="var">$produk_id</span>);
+    <span class="var">$this</span>->load->library(<span class="str">'Excel_export'</span>);
+    <span class="var">$this</span>->excel_export
+      -><span class="fn">set_title</span>(<span class="str">'Kartu Stok: '</span>.<span class="var">$produk</span>->nama, <span class="num">6</span>)
+      -><span class="fn">set_header</span>([<span class="str">'Tanggal'</span>,<span class="str">'Keterangan'</span>,<span class="str">'Ref'</span>,<span class="str">'Masuk'</span>,<span class="str">'Keluar'</span>,<span class="str">'Saldo'</span>])
+      -><span class="fn">add_rows</span>(<span class="var">$kartu</span>, [
+        <span class="kw">fn</span>(<span class="var">$r</span>) => tgl_indo(<span class="var">$r</span>->tanggal),
+        <span class="str">'keterangan'</span>,
+        <span class="str">'ref_type'</span>,
+        <span class="kw">fn</span>(<span class="var">$r</span>) => <span class="var">$r</span>->tipe === <span class="str">'masuk'</span> ? <span class="var">$r</span>->qty : <span class="str">''</span>,
+        <span class="kw">fn</span>(<span class="var">$r</span>) => <span class="var">$r</span>->tipe !== <span class="str">'masuk'</span> ? <span class="var">$r</span>->qty : <span class="str">''</span>,
+        <span class="str">'saldo'</span>,
+      ])
+      -><span class="fn">download</span>(<span class="str">'kartu_stok_'</span>.<span class="var">$produk</span>->kode);
+  }
+}</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl html">views/kartu_stok/produk.php — Tampilan Kartu Stok</div>
+<pre><span class="cm">&lt;!-- Filter tanggal --&gt;</span>
+<span class="tag">&lt;form method="GET" class="form-inline mb-3"&gt;
+  &lt;label class="mr-2"&gt;Dari:&lt;/label&gt;
+  &lt;input type="date" name="dari" class="form-control form-control-sm mr-3"
+         value="</span><span class="cm">&lt;?= $dari ?&gt;</span><span class="tag">"&gt;
+  &lt;label class="mr-2"&gt;Sampai:&lt;/label&gt;
+  &lt;input type="date" name="sampai" class="form-control form-control-sm mr-3"
+         value="</span><span class="cm">&lt;?= $sampai ?&gt;</span><span class="tag">"&gt;
+  &lt;button type="submit" class="btn btn-primary btn-sm mr-2"&gt;
+    &lt;i class="fas fa-search"&gt;&lt;/i&gt; Tampilkan
+  &lt;/button&gt;
+  &lt;a href="</span><span class="cm">&lt;?= site_url('kartustok/export_excel/'.$produk->id) ?&gt;</span><span class="tag">"
+     class="btn btn-success btn-sm"&gt;
+    &lt;i class="fas fa-file-excel"&gt;&lt;/i&gt; Export
+  &lt;/a&gt;
+&lt;/form&gt;
+
+&lt;!-- Info produk + saldo sekarang --&gt;
+&lt;div class="row mb-3"&gt;
+  &lt;div class="col-md-3"&gt;
+    &lt;div class="small-box bg-info"&gt;
+      &lt;div class="inner"&gt;&lt;h3&gt;</span><span class="cm">&lt;?= $produk-&gt;stok ?&gt;</span><span class="tag">&lt;/h3&gt;&lt;p&gt;Stok Sekarang&lt;/p&gt;&lt;/div&gt;
+      &lt;div class="icon"&gt;&lt;i class="fas fa-boxes"&gt;&lt;/i&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+  &lt;div class="col-md-3"&gt;
+    &lt;div class="small-box bg-warning"&gt;
+      &lt;div class="inner"&gt;&lt;h3&gt;</span><span class="cm">&lt;?= $produk-&gt;stok_minimum ?&gt;</span><span class="tag">&lt;/h3&gt;&lt;p&gt;Stok Minimum&lt;/p&gt;&lt;/div&gt;
+      &lt;div class="icon"&gt;&lt;i class="fas fa-exclamation-triangle"&gt;&lt;/i&gt;&lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- Kartu stok tabel --&gt;
+&lt;div class="card"&gt;
+  &lt;div class="card-header"&gt;
+    &lt;h3 class="card-title"&gt;&lt;i class="fas fa-list mr-2"&gt;&lt;/i&gt;Riwayat Pergerakan Stok&lt;/h3&gt;
+  &lt;/div&gt;
+  &lt;div class="card-body p-0"&gt;
+    &lt;table class="table table-sm table-hover mb-0"&gt;
+      &lt;thead class="thead-light"&gt;
+        &lt;tr&gt;
+          &lt;th&gt;Tanggal&lt;/th&gt;&lt;th&gt;Keterangan&lt;/th&gt;&lt;th&gt;Referensi&lt;/th&gt;
+          &lt;th class="text-center text-success"&gt;Masuk&lt;/th&gt;
+          &lt;th class="text-center text-danger"&gt;Keluar&lt;/th&gt;
+          &lt;th class="text-center"&gt;Saldo&lt;/th&gt;
+          &lt;th class="text-right"&gt;HPP/unit&lt;/th&gt;
+        &lt;/tr&gt;
+      &lt;/thead&gt;
+      &lt;tbody&gt;</span>
+      <span class="cm">&lt;?php foreach ($kartu as $k): ?&gt;</span>
+        <span class="tag">&lt;tr class="</span><span class="cm">&lt;?= $k-&gt;tipe==='masuk' ? 'table-success' : ($k-&gt;tipe==='keluar'?'table-danger':'table-warning') ?&gt;</span><span class="tag" style="--bs-table-bg:transparent"&gt;
+          &lt;td&gt;</span><span class="cm">&lt;?= date('d/m/Y',strtotime($k-&gt;tanggal)) ?&gt;</span><span class="tag">&lt;/td&gt;
+          &lt;td&gt;</span><span class="cm">&lt;?= $k-&gt;keterangan ?&gt;</span><span class="tag">&lt;/td&gt;
+          &lt;td&gt;&lt;small class="text-muted"&gt;</span><span class="cm">&lt;?= $k-&gt;ref_type ?&gt;</span><span class="tag">&lt;/small&gt;&lt;/td&gt;
+          &lt;td class="text-center text-success font-weight-bold"&gt;
+            </span><span class="cm">&lt;?= $k-&gt;tipe==='masuk' ? '+'.$k-&gt;qty : '—' ?&gt;</span>
+          <span class="tag">&lt;/td&gt;
+          &lt;td class="text-center text-danger font-weight-bold"&gt;
+            </span><span class="cm">&lt;?= $k-&gt;tipe!=='masuk' ? '-'.$k-&gt;qty : '—' ?&gt;</span>
+          <span class="tag">&lt;/td&gt;
+          &lt;td class="text-center font-weight-bold"&gt;</span><span class="cm">&lt;?= $k-&gt;saldo ?&gt;</span><span class="tag">&lt;/td&gt;
+          &lt;td class="text-right"&gt;
+            </span><span class="cm">&lt;?= $k-&gt;hpp_per_unit > 0 ? rupiah($k-&gt;hpp_per_unit) : '—' ?&gt;</span>
+          <span class="tag">&lt;/td&gt;
+        &lt;/tr&gt;</span>
+      <span class="cm">&lt;?php endforeach; ?&gt;</span>
+      <span class="tag">&lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/div&gt;
+&lt;/div&gt;
+
+&lt;!-- Info Batch FIFO --&gt;
+&lt;div class="card mt-3"&gt;
+  &lt;div class="card-header"&gt;
+    &lt;h3 class="card-title"&gt;&lt;i class="fas fa-layer-group mr-2"&gt;&lt;/i&gt;Batch FIFO Tersedia&lt;/h3&gt;
+  &lt;/div&gt;
+  &lt;div class="card-body p-0"&gt;
+    &lt;table class="table table-sm mb-0"&gt;
+      &lt;thead&gt;&lt;tr&gt;&lt;th&gt;Tgl Beli&lt;/th&gt;&lt;th&gt;No PO&lt;/th&gt;&lt;th&gt;Supplier&lt;/th&gt;
+        &lt;th class="text-right"&gt;Qty Awal&lt;/th&gt;&lt;th class="text-right"&gt;Sisa&lt;/th&gt;
+        &lt;th class="text-right"&gt;Harga Beli&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;
+      &lt;tbody&gt;</span>
+      <span class="cm">&lt;?php foreach ($batches as $b): ?&gt;</span>
+      <span class="tag">  &lt;tr&gt;
+          &lt;td&gt;</span><span class="cm">&lt;?= date('d/m/Y',strtotime($b-&gt;tanggal_beli)) ?&gt;</span><span class="tag">&lt;/td&gt;
+          &lt;td&gt;&lt;code&gt;</span><span class="cm">&lt;?= $b-&gt;no_po ?: '—' ?&gt;</span><span class="tag">&lt;/code&gt;&lt;/td&gt;
+          &lt;td&gt;</span><span class="cm">&lt;?= $b-&gt;supplier ?: '—' ?&gt;</span><span class="tag">&lt;/td&gt;
+          &lt;td class="text-right"&gt;</span><span class="cm">&lt;?= $b-&gt;qty_awal ?&gt;</span><span class="tag">&lt;/td&gt;
+          &lt;td class="text-right font-weight-bold text-success"&gt;</span><span class="cm">&lt;?= $b-&gt;qty_sisa ?&gt;</span><span class="tag">&lt;/td&gt;
+          &lt;td class="text-right"&gt;</span><span class="cm">&lt;?= rupiah($b-&gt;harga_beli) ?&gt;</span><span class="tag">&lt;/td&gt;
+        &lt;/tr&gt;</span>
+      <span class="cm">&lt;?php endforeach; ?&gt;</span>
+      <span class="tag">&lt;/tbody&gt;
+    &lt;/table&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ 10D: STOK OPNAME ════════ -->
+<div class="sub-phase sp-d" id="opname">
+  <span class="sp-badge">10D</span>
+  <div>
+    <h2>📊 Stok Opname &amp; Adjustment</h2>
+    <span class="sp-desc">Buat session opname · Input stok fisik · Hitung selisih · Apply adjustment otomatis</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-top">
+    <span class="sec-n">10.6</span>
+    <h2>📊 Controller StokOpname</h2>
+    <span class="badge">application/controllers/StokOpname.php</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl php">application/controllers/StokOpname.php <span class="b-g">BARU</span></div>
+<pre><span class="kw">class</span> <span class="cls">StokOpname</span> <span class="kw">extends</span> MY_Controller {
+
+  <span class="kw">public function</span> <span class="fn">__construct</span>() {
+    <span class="kw">parent</span>::__construct();
+    <span class="var">$this</span>->load->model([<span class="str">'Stok_model'</span>, <span class="str">'Produk_model'</span>]);
+    <span class="var">$this</span>-><span class="fn">require_permission</span>(<span class="str">'produk'</span>, <span class="str">'edit'</span>);
+  }
+
+  <span class="kw">public function</span> <span class="fn">index</span>() {
+    <span class="var">$this</span>-><span class="fn">render</span>(<span class="str">'stok_opname/index'</span>, [
+      <span class="str">'page_title'</span> => <span class="str">'Stok Opname'</span>,
+      <span class="str">'opname_list'</span>=> <span class="var">$this</span>->db->order_by(<span class="str">'id'</span>,<span class="str">'DESC'</span>)->get(<span class="str">'stok_opname'</span>)->result(),
+    ]);
+  }
+
+  <span class="cm">/** Buat sesi opname baru — snapshot semua stok saat ini */</span>
+  <span class="kw">public function</span> <span class="fn">create</span>() {
+    <span class="cm">// Generate nomor opname: OPN/2025/03/001</span>
+    <span class="var">$bulan</span>   = date(<span class="str">'Y/m'</span>);
+    <span class="var">$last</span>    = <span class="var">$this</span>->db->like(<span class="str">'no_opname'</span>, <span class="str">'OPN/'</span>.<span class="var">$bulan</span>)->order_by(<span class="str">'id'</span>,<span class="str">'DESC'</span>)->limit(<span class="num">1</span>)->get(<span class="str">'stok_opname'</span>)->row();
+    <span class="var">$urutan</span>  = <span class="var">$last</span> ? ((int)substr(<span class="var">$last</span>->no_opname, -<span class="num">3</span>) + <span class="num">1</span>) : <span class="num">1</span>;
+    <span class="var">$no</span>      = <span class="str">'OPN/'</span>.<span class="var">$bulan</span>.<span class="str">'/'</span>.str_pad(<span class="var">$urutan</span>,<span class="num">3</span>,<span class="str">'0'</span>,STR_PAD_LEFT);
+
+    <span class="cm">// Insert header opname</span>
+    <span class="var">$this</span>->db->insert(<span class="str">'stok_opname'</span>, [
+      <span class="str">'no_opname'</span>  => <span class="var">$no</span>,
+      <span class="str">'tanggal'</span>    => date(<span class="str">'Y-m-d'</span>),
+      <span class="str">'status'</span>     => <span class="str">'draft'</span>,
+      <span class="str">'created_by'</span> => <span class="var">$this</span>->user_id,
+    ]);
+    <span class="var">$opname_id</span> = <span class="var">$this</span>->db->insert_id();
+
+    <span class="cm">// Snapshot semua produk aktif</span>
+    <span class="var">$produk_list</span> = <span class="var">$this</span>->db->where([<span class="str">'deleted_at'</span>=><span class="kw">null</span>, <span class="str">'is_active'</span>=><span class="num">1</span>])->get(<span class="str">'produk'</span>)->result();
+    <span class="var">$batch</span> = [];
+    <span class="kw">foreach</span> (<span class="var">$produk_list</span> <span class="kw">as</span> <span class="var">$p</span>) {
+      <span class="var">$batch</span>[] = [
+        <span class="str">'opname_id'</span>   => <span class="var">$opname_id</span>,
+        <span class="str">'produk_id'</span>   => <span class="var">$p</span>->id,
+        <span class="str">'stok_sistem'</span> => <span class="var">$p</span>->stok,
+        <span class="str">'stok_fisik'</span>  => <span class="num">0</span>,  <span class="cm">// akan diisi user</span>
+      ];
+    }
+    <span class="kw">if</span> (!<span class="kw">empty</span>(<span class="var">$batch</span>)) <span class="var">$this</span>->db->insert_batch(<span class="str">'stok_opname_detail'</span>, <span class="var">$batch</span>);
+
+    <span class="var">$this</span>-><span class="fn">flash</span>(<span class="str">'success'</span>, <span class="str">'Sesi opname dibuat: '</span>.<span class="var">$no</span>);
+    redirect(<span class="str">'stokopname/isi/'</span>.<span class="var">$opname_id</span>);
+  }
+
+  <span class="cm">/** Halaman isi stok fisik */</span>
+  <span class="kw">public function</span> <span class="fn">isi</span>(<span class="var">$opname_id</span>) {
+    <span class="var">$opname</span> = <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$opname_id</span>)->get(<span class="str">'stok_opname'</span>)->row();
+    <span class="kw">if</span> (!<span class="var">$opname</span> || <span class="var">$opname</span>->status === <span class="str">'selesai'</span>) { <span class="var">$this</span>-><span class="fn">flash</span>(<span class="str">'error'</span>,<span class="str">'Opname tidak valid!'</span>); redirect(<span class="str">'stokopname'</span>); <span class="kw">return</span>; }
+
+    <span class="var">$detail</span> = <span class="var">$this</span>->db->query(<span class="str">"
+      SELECT sod.*, p.nama, p.kode, p.satuan
+      FROM stok_opname_detail sod
+      JOIN produk p ON p.id = sod.produk_id
+      WHERE sod.opname_id = ?
+      ORDER BY p.nama
+    "</span>, [<span class="var">$opname_id</span>])->result();
+
+    <span class="var">$this</span>-><span class="fn">render</span>(<span class="str">'stok_opname/isi'</span>, [
+      <span class="str">'page_title'</span> => <span class="str">'Isi Opname: '</span>.<span class="var">$opname</span>->no_opname,
+      <span class="str">'opname'</span>     => <span class="var">$opname</span>,
+      <span class="str">'detail'</span>     => <span class="var">$detail</span>,
+    ]);
+  }
+
+  <span class="cm">/** Simpan stok fisik dari form */</span>
+  <span class="kw">public function</span> <span class="fn">simpan_fisik</span>(<span class="var">$opname_id</span>) {
+    <span class="var">$items</span> = <span class="var">$this</span>->input->post(<span class="str">'stok_fisik'</span>); <span class="cm">// array [detail_id => qty_fisik]</span>
+    <span class="kw">foreach</span> (<span class="var">$items</span> <span class="kw">as</span> <span class="var">$detail_id</span> => <span class="var">$qty_fisik</span>) {
+      <span class="var">$this</span>->db->where(<span class="str">'id'</span>, (int)<span class="var">$detail_id</span>)
+               ->update(<span class="str">'stok_opname_detail'</span>, [<span class="str">'stok_fisik'</span> => (int)<span class="var">$qty_fisik</span>]);
+    }
+    <span class="var">$this</span>-><span class="fn">flash</span>(<span class="str">'success'</span>, <span class="str">'Data stok fisik tersimpan.'</span>);
+    redirect(<span class="str">'stokopname/review/'</span>.<span class="var">$opname_id</span>);
+  }
+
+  <span class="cm">/** Review selisih sebelum finalisasi */</span>
+  <span class="kw">public function</span> <span class="fn">review</span>(<span class="var">$opname_id</span>) {
+    <span class="var">$detail</span> = <span class="var">$this</span>->db->query(<span class="str">"
+      SELECT sod.*, p.nama, p.kode, p.satuan, p.harga_jual
+      FROM stok_opname_detail sod
+      JOIN produk p ON p.id = sod.produk_id
+      WHERE sod.opname_id = ? AND sod.selisih != 0
+      ORDER BY ABS(sod.selisih) DESC
+    "</span>, [<span class="var">$opname_id</span>])->result();
+
+    <span class="var">$this</span>-><span class="fn">render</span>(<span class="str">'stok_opname/review'</span>, [
+      <span class="str">'page_title'</span> => <span class="str">'Review Selisih Opname'</span>,
+      <span class="str">'opname_id'</span>  => <span class="var">$opname_id</span>,
+      <span class="str">'detail'</span>     => <span class="var">$detail</span>,
+    ]);
+  }
+
+  <span class="cm">/** Finalisasi opname — apply semua adjustment ke stok_kartu */</span>
+  <span class="kw">public function</span> <span class="fn">finalisasi</span>(<span class="var">$opname_id</span>) {
+    <span class="var">$opname</span> = <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$opname_id</span>)->get(<span class="str">'stok_opname'</span>)->row();
+    <span class="var">$detail</span> = <span class="var">$this</span>->db->where([<span class="str">'opname_id'</span>=><span class="var">$opname_id</span>])
+                        ->where(<span class="str">'selisih !='</span>, <span class="num">0</span>)
+                        ->get(<span class="str">'stok_opname_detail'</span>)->result();
+
+    <span class="kw">foreach</span> (<span class="var">$detail</span> <span class="kw">as</span> <span class="var">$d</span>) {
+      <span class="var">$tipe</span> = <span class="var">$d</span>->selisih > <span class="num">0</span> ? <span class="str">'masuk'</span> : <span class="str">'keluar'</span>;
+      <span class="var">$qty</span>  = abs(<span class="var">$d</span>->selisih);
+      <span class="var">$this</span>->Stok_model->adjustment(
+        <span class="var">$d</span>->produk_id, <span class="var">$tipe</span>, <span class="var">$qty</span>,
+        <span class="str">'Opname: '</span>.<span class="var">$opname</span>->no_opname, <span class="var">$opname_id</span>
+      );
+    }
+
+    <span class="var">$this</span>->db->where(<span class="str">'id'</span>, <span class="var">$opname_id</span>)->update(<span class="str">'stok_opname'</span>, [<span class="str">'status'</span>=><span class="str">'selesai'</span>]);
+    <span class="var">$this</span>-><span class="fn">flash</span>(<span class="str">'success'</span>, <span class="str">'Opname selesai! '</span>.count(<span class="var">$detail</span>).<span class="str">' item di-adjustment.'</span>);
+    redirect(<span class="str">'stokopname'</span>);
+  }
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ALERT STOK -->
+<div class="section" id="alert">
+  <div class="sec-top">
+    <span class="sec-n">10.7</span>
+    <h2>⚠️ Widget Stok Menipis di Dashboard</h2>
+    <span class="badge">views/dashboard/index.php</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl html">Tambahkan ke views/dashboard/index.php</div>
+<pre><span class="cm">&lt;?php
+// Di Dashboard controller, tambahkan ke data:
+// 'stok_menipis' => $this->Stok_model->get_stok_menipis()
+?&gt;</span>
+
+<span class="cm">&lt;?php if (!empty($stok_menipis)): ?&gt;</span>
+<span class="tag">&lt;div class="row"&gt;
+  &lt;div class="col-12"&gt;
+    &lt;div class="card card-warning card-outline"&gt;
+      &lt;div class="card-header"&gt;
+        &lt;h3 class="card-title"&gt;
+          &lt;i class="fas fa-exclamation-triangle text-warning mr-2"&gt;&lt;/i&gt;
+          &lt;strong&gt;</span><span class="cm">&lt;?= count($stok_menipis) ?&gt;</span><span class="tag"> Produk Stok Menipis / Habis&lt;/strong&gt;
+        &lt;/h3&gt;
+        &lt;div class="card-tools"&gt;
+          &lt;a href="</span><span class="cm">&lt;?= site_url('kartustok/menipis') ?&gt;</span><span class="tag">" class="btn btn-sm btn-warning"&gt;
+            Lihat Semua &lt;i class="fas fa-arrow-right"&gt;&lt;/i&gt;
+          &lt;/a&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;div class="card-body p-0"&gt;
+        &lt;table class="table table-sm mb-0"&gt;
+          &lt;thead&gt;&lt;tr&gt;
+            &lt;th&gt;Kode&lt;/th&gt;&lt;th&gt;Produk&lt;/th&gt;
+            &lt;th class="text-center"&gt;Stok&lt;/th&gt;
+            &lt;th class="text-center"&gt;Minimum&lt;/th&gt;
+            &lt;th class="text-center"&gt;Kekurangan&lt;/th&gt;
+            &lt;th&gt;&lt;/th&gt;
+          &lt;/tr&gt;&lt;/thead&gt;
+          &lt;tbody&gt;</span>
+          <span class="cm">&lt;?php foreach (array_slice($stok_menipis, 0, 5) as $p): ?&gt;</span>
+          <span class="tag">  &lt;tr class="</span><span class="cm">&lt;?= $p-&gt;stok<=0 ? 'table-danger' : 'table-warning' ?&gt;</span><span class="tag">"
+               style="--bs-table-bg:transparent"&gt;
+              &lt;td&gt;&lt;code&gt;</span><span class="cm">&lt;?= $p-&gt;kode ?&gt;</span><span class="tag">&lt;/code&gt;&lt;/td&gt;
+              &lt;td&gt;</span><span class="cm">&lt;?= $p-&gt;nama ?&gt;</span><span class="tag">&lt;/td&gt;
+              &lt;td class="text-center"&gt;
+                &lt;span class="badge badge-</span><span class="cm">&lt;?= $p-&gt;stok<=0?'danger':'warning' ?&gt;</span><span class="tag">"&gt;
+                  </span><span class="cm">&lt;?= $p-&gt;stok.' '.$p-&gt;satuan ?&gt;</span>
+                <span class="tag">&lt;/span&gt;
+              &lt;/td&gt;
+              &lt;td class="text-center"&gt;</span><span class="cm">&lt;?= $p-&gt;stok_minimum ?&gt;</span><span class="tag">&lt;/td&gt;
+              &lt;td class="text-center text-danger font-weight-bold"&gt;
+                </span><span class="cm">&lt;?= max(0,$p-&gt;kekurangan) ?&gt;</span><span class="tag"> </span><span class="cm">&lt;?= $p-&gt;satuan ?&gt;</span>
+              <span class="tag">&lt;/td&gt;
+              &lt;td&gt;
+                &lt;a href="</span><span class="cm">&lt;?= site_url('kartustok/produk/'.$p-&gt;id) ?&gt;</span><span class="tag">"
+                   class="btn btn-xs btn-outline-secondary"&gt;
+                  &lt;i class="fas fa-chart-bar"&gt;&lt;/i&gt; Kartu
+                &lt;/a&gt;
+              &lt;/td&gt;
+            &lt;/tr&gt;</span>
+          <span class="cm">&lt;?php endforeach; ?&gt;</span>
+          <span class="tag">&lt;/tbody&gt;
+        &lt;/table&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/div&gt;</span>
+<span class="cm">&lt;?php endif; ?&gt;</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- CHECKLIST -->
+<div class="section" id="checklist">
+  <div class="sec-top">
+    <span class="sec-n">✅</span>
+    <h2>Checklist Phase 10</h2>
+    <span class="badge">20 item</span>
+  </div>
+  <div class="sec-body">
+    <table class="tbl">
+      <tr><th>#</th><th>Task</th></tr>
+      <tr><td>01</td><td>SQL: tabel stok_kartu, stok_batch, pembelian, pembelian_detail, stok_opname, stok_opname_detail dibuat</td></tr>
+      <tr><td>02</td><td>Kolom <code>stok_minimum</code> dan <code>hpp</code> berhasil ditambahkan ke tabel produk</td></tr>
+      <tr><td>03</td><td><code>Stok_model::stok_masuk()</code>: memasukkan data, batch FIFO terbuat, stok produk bertambah</td></tr>
+      <tr><td>04</td><td><code>Stok_model::stok_keluar()</code>: mengonsumsi batch dari yang terlama (FIFO), stok produk berkurang</td></tr>
+      <tr><td>05</td><td>FIFO terbukti: batch tertua dipakai duluan saat ada penjualan</td></tr>
+      <tr><td>06</td><td>Setiap masuk/keluar tercatat di tabel stok_kartu dengan saldo yang benar</td></tr>
+      <tr><td>07</td><td>HPP per unit dihitung dari harga batch yang dipakai</td></tr>
+      <tr><td>08</td><td>Pembelian: buat PO → terima barang → stok bertambah, batch FIFO terbuat</td></tr>
+      <tr><td>09</td><td>Penjualan (dari Phase 3) memanggil <code>stok_keluar()</code> otomatis untuk setiap item</td></tr>
+      <tr><td>10</td><td>Kartu stok: halaman menampilkan semua pergerakan produk dengan benar</td></tr>
+      <tr><td>11</td><td>Filter tanggal di kartu stok bekerja</td></tr>
+      <tr><td>12</td><td>Info batch FIFO tersedia tampil dengan qty sisa per batch</td></tr>
+      <tr><td>13</td><td>Export kartu stok ke Excel berhasil</td></tr>
+      <tr><td>14</td><td>Laporan nilai stok menampilkan HPP total vs nilai jual</td></tr>
+      <tr><td>15</td><td>Buat sesi opname → snapshot stok sistem tersimpan di stok_opname_detail</td></tr>
+      <tr><td>16</td><td>Input stok fisik di halaman isi opname → tersimpan ke DB</td></tr>
+      <tr><td>17</td><td>Halaman review: produk dengan selisih tampil, produk tanpa selisih disembunyikan</td></tr>
+      <tr><td>18</td><td>Finalisasi opname: stok produk ter-adjust sesuai selisih, tercatat di kartu stok</td></tr>
+      <tr><td>19</td><td>Widget stok menipis muncul di dashboard jika ada produk di bawah minimum</td></tr>
+      <tr><td>20</td><td>Alert notifikasi (WA + Telegram) terkirim saat stok turun ke bawah minimum</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="done-banner">
+  <div style="font-size:2.5rem;margin-bottom:.75rem">📦</div>
+  <h3>Phase 10 Selesai!</h3>
+  <p>
+    ✅ Metode FIFO: batch per pembelian, HPP otomatis dari batch tertua<br>
+    ✅ Kartu stok lengkap: riwayat semua pergerakan + info batch tersedia<br>
+    ✅ Modul pembelian: PO → terima barang → stok masuk otomatis<br>
+    ✅ Integrasi ke penjualan: setiap transaksi kurangi stok + catat FIFO<br>
+    ✅ Stok opname: buat sesi → input fisik → review selisih → finalisasi<br>
+    ✅ Widget dashboard + alert WA/Telegram saat stok menipis
+  </p>
+  <p style="margin-top:.5rem">Selanjutnya: <strong>Phase 11 — Settings Aplikasi · Multi-Bahasa · Dashboard Builder</strong></p>
+  <div class="next-btn">→ Phase 11: Settings · i18n · Dashboard</div>
+</div>
+
+</div>
+</body>
+</html>

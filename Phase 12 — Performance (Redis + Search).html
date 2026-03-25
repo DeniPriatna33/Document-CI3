@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 12 — Performance (Redis + Search)</title>
+
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --bg:#080c10;
+  --surface:#0d1117;
+  --surface2:#161b22;
+  --border:#21262d;
+  --accent:#58a6ff;
+  --accent2:#3fb950;
+  --text:#c9d1d9;
+  --muted:#484f58;
+}
+body{background:var(--bg);color:var(--text);font-family:'Outfit';margin:0;}
+nav{background:#0d1117;padding:10px;border-bottom:1px solid var(--border);}
+nav a{color:var(--muted);margin-right:15px;font-family:'JetBrains Mono';font-size:12px;text-decoration:none;}
+nav a:hover{color:var(--accent);}
+.hero{padding:60px 20px;max-width:1000px;margin:auto;}
+.hero h1{font-size:40px;font-weight:900;}
+.container{max-width:1000px;margin:auto;padding:20px;}
+.section{background:var(--surface);border:1px solid var(--border);border-radius:8px;margin-bottom:25px;}
+.section-top{padding:12px;background:var(--surface2);border-bottom:1px solid var(--border);}
+.section-body{padding:15px;}
+pre{background:#040608;padding:15px;border-radius:6px;overflow:auto;font-family:'JetBrains Mono';font-size:12px;}
+.badge{font-size:10px;border:1px solid var(--border);padding:2px 6px;margin-left:10px;}
+</style>
+</head>
+
+<body>
+
+<nav>
+<a href="#redis">Redis</a>
+<a href="#cache">Cache</a>
+<a href="#search">Search</a>
+<a href="#controller">Controller</a>
+<a href="#ajax">AJAX</a>
+</nav>
+
+<div class="hero">
+<h1>⚡ Phase 12 — Performance & Search</h1>
+<p>Optimasi sistem dengan Redis Cache & Full-Text Search</p>
+</div>
+
+<div class="container">
+
+<!-- ================= REDIS ================= -->
+<div class="section" id="redis">
+<div class="section-top">12.1 ⚡ Redis Setup <span class="badge">Cache</span></div>
+<div class="section-body">
+<pre>
+// application/config/cache.php
+$config['adapter'] = 'redis';
+$config['backup']  = 'file';
+
+// application/config/redis.php
+$config['socket_type'] = 'tcp';
+$config['host'] = '127.0.0.1';
+$config['port'] = 6379;
+</pre>
+</div>
+</div>
+
+<!-- ================= CACHE ================= -->
+<div class="section" id="cache">
+<div class="section-top">12.2 🚀 Cache Query <span class="badge">Model</span></div>
+<div class="section-body">
+<pre>
+class Produk_model extends CI_Model {
+
+ function get_all_cached(){
+   $cache_key = 'produk_all';
+
+   $data = $this->cache->get($cache_key);
+
+   if($data === FALSE){
+     $data = $this->db->get('produk')->result();
+     $this->cache->save($cache_key,$data,300); // 5 menit
+   }
+
+   return $data;
+ }
+
+}
+</pre>
+</div>
+</div>
+
+<!-- ================= SEARCH ================= -->
+<div class="section" id="search">
+<div class="section-top">12.3 🔍 Full-Text Search <span class="badge">MySQL</span></div>
+<div class="section-body">
+<pre>
+ALTER TABLE produk ADD FULLTEXT(nama,deskripsi);
+
+SELECT * FROM produk
+WHERE MATCH(nama,deskripsi)
+AGAINST('laptop' IN NATURAL LANGUAGE MODE);
+</pre>
+</div>
+</div>
+
+<!-- ================= MEILI ================= -->
+<div class="section">
+<div class="section-top">12.4 🔎 Meilisearch (Advanced)</div>
+<div class="section-body">
+<pre>
+// Install Meilisearch
+
+curl -L https://install.meilisearch.com | sh
+./meilisearch
+
+// Push data via API
+POST /indexes/produk/documents
+
+// Search
+GET /indexes/produk/search?q=laptop
+</pre>
+</div>
+</div>
+
+<!-- ================= CONTROLLER ================= -->
+<div class="section" id="controller">
+<div class="section-top">12.5 Controller Search <span class="badge">CI3</span></div>
+<div class="section-body">
+<pre>
+class Search extends CI_Controller {
+
+ function index(){
+   $q = $this->input->get('q');
+
+   $data = $this->db->query("
+     SELECT * FROM produk
+     WHERE MATCH(nama,deskripsi)
+     AGAINST('$q')
+   ")->result();
+
+   echo json_encode($data);
+ }
+
+}
+</pre>
+</div>
+</div>
+
+<!-- ================= AJAX ================= -->
+<div class="section" id="ajax">
+<div class="section-top">12.6 AJAX Search <span class="badge">jQuery</span></div>
+<div class="section-body">
+<pre>
+$('#search').keyup(function(){
+ let q = $(this).val();
+
+ $.get('search?q='+q,function(res){
+   console.log(res);
+ });
+});
+</pre>
+</div>
+</div>
+
+</div>
+
+</body>
+</html>

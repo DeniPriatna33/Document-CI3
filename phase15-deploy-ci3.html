@@ -1,0 +1,1255 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Phase 15 — Deploy & CI/CD</title>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:ital,wght@0,400;0,600;0,700;1,400&family=Syne:wght@400;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #060810;
+  --surface: #0b0e18;
+  --surface2: #101420;
+  --border: #181d2e;
+  --accent: #38bdf8;
+  --accent-dim: rgba(56,189,248,0.09);
+  --accent2: #4ade80;
+  --accent3: #fb923c;
+  --accent4: #f472b6;
+  --accent5: #facc15;
+  --accent6: #a78bfa;
+  --text: #c8d8e8;
+  --muted: #3a4a5e;
+  --code-bg: #030508;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;line-height:1.65;}
+
+nav{position:sticky;top:0;z-index:100;background:rgba(6,8,16,0.97);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);padding:.6rem 2rem;display:flex;align-items:center;gap:1rem;overflow-x:auto;}
+nav .logo{font-family:'JetBrains Mono',monospace;font-size:.65rem;font-weight:700;color:var(--accent);letter-spacing:2px;text-transform:uppercase;white-space:nowrap;border:1px solid rgba(56,189,248,.3);padding:.22rem .58rem;border-radius:3px;}
+nav a{font-family:'JetBrains Mono',monospace;font-size:.62rem;color:var(--muted);text-decoration:none;white-space:nowrap;transition:color .2s;}
+nav a:hover{color:var(--accent);}
+
+.hero{padding:4.5rem 2rem 3rem;max-width:1060px;margin:0 auto;position:relative;overflow:hidden;}
+.hero::after{content:'15';position:absolute;right:0;top:2rem;font-family:'Syne',sans-serif;font-size:11rem;font-weight:900;color:rgba(56,189,248,0.04);line-height:1;pointer-events:none;user-select:none;}
+.phase-tag{display:inline-flex;align-items:center;gap:.5rem;font-family:'JetBrains Mono',monospace;font-size:.65rem;letter-spacing:2px;text-transform:uppercase;color:var(--accent);border:1px solid rgba(56,189,248,.3);background:var(--accent-dim);padding:.26rem .72rem;border-radius:2px;margin-bottom:1.2rem;}
+h1{font-size:clamp(2rem,5vw,3rem);font-weight:900;line-height:1.1;margin-bottom:.8rem;}
+h1 em{font-style:normal;color:var(--accent);}
+.hero p{color:var(--muted);font-size:.95rem;max-width:600px;}
+
+.pb{display:flex;gap:.3rem;padding:0 2rem 2rem;max-width:1060px;margin:0 auto;}
+.pb-s{flex:1;height:4px;border-radius:2px;background:var(--border);}
+.pb-s.done{background:var(--accent2);}
+.pb-s.cur{background:linear-gradient(90deg,var(--accent) 70%,var(--border));}
+
+.container{max-width:1060px;margin:0 auto;padding:0 2rem 5rem;}
+
+/* Sub-phase headers */
+.sub-phase{display:flex;align-items:center;gap:.8rem;margin:2.5rem 0 1rem;padding:.75rem 1.1rem;background:var(--surface2);border:1px solid var(--border);border-radius:8px;}
+.sub-phase.sp-a{border-left:3px solid var(--accent);}
+.sub-phase.sp-b{border-left:3px solid var(--accent2);}
+.sub-phase.sp-c{border-left:3px solid var(--accent3);}
+.sub-phase.sp-d{border-left:3px solid var(--accent4);}
+.sub-phase.sp-e{border-left:3px solid var(--accent5);}
+.sub-phase.sp-f{border-left:3px solid var(--accent6);}
+.sp-badge{font-family:'JetBrains Mono',monospace;font-size:.63rem;font-weight:700;letter-spacing:1px;text-transform:uppercase;padding:.18rem .52rem;border-radius:3px;}
+.sp-a .sp-badge{background:rgba(56,189,248,.1);color:var(--accent);border:1px solid rgba(56,189,248,.25);}
+.sp-b .sp-badge{background:rgba(74,222,128,.1);color:var(--accent2);border:1px solid rgba(74,222,128,.25);}
+.sp-c .sp-badge{background:rgba(251,146,60,.1);color:var(--accent3);border:1px solid rgba(251,146,60,.25);}
+.sp-d .sp-badge{background:rgba(244,114,182,.1);color:var(--accent4);border:1px solid rgba(244,114,182,.25);}
+.sp-e .sp-badge{background:rgba(250,204,21,.1);color:var(--accent5);border:1px solid rgba(250,204,21,.25);}
+.sp-f .sp-badge{background:rgba(167,139,250,.1);color:var(--accent6);border:1px solid rgba(167,139,250,.25);}
+.sub-phase h2{font-size:1rem;font-weight:700;flex:1;}
+.sub-phase .sp-desc{font-size:.8rem;color:var(--muted);}
+
+.section{background:var(--surface);border:1px solid var(--border);border-radius:9px;margin-bottom:1.5rem;overflow:hidden;}
+.sec-top{display:flex;align-items:center;gap:.75rem;padding:.9rem 1.3rem;background:var(--surface2);border-bottom:1px solid var(--border);}
+.sec-n{font-family:'JetBrains Mono',monospace;font-size:.58rem;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--accent);background:var(--accent-dim);border:1px solid rgba(56,189,248,.2);padding:.14rem .44rem;border-radius:3px;}
+.sec-top h3{font-size:.92rem;font-weight:700;flex:1;}
+.sec-top .badge{font-family:'JetBrains Mono',monospace;font-size:.58rem;color:var(--muted);border:1px solid var(--border);padding:.14rem .4rem;border-radius:3px;}
+.sec-body{padding:1.4rem;}
+
+.file-block{margin-bottom:1.6rem;}
+.file-block:last-child{margin-bottom:0;}
+.file-lbl{display:flex;align-items:center;gap:.5rem;font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--accent3);margin-bottom:.4rem;}
+.file-lbl::before{content:'📄';font-size:.8rem;}
+.file-lbl.php::before{content:'🐘';}
+.file-lbl.sh::before{content:'⚙️';}
+.file-lbl.yml::before{content:'🤖';}
+.file-lbl.nginx::before{content:'🌐';}
+.file-lbl.conf::before{content:'🔧';}
+.file-lbl.env::before{content:'🔑';}
+.file-lbl.sql::before{content:'🗄️';}
+.file-lbl.cmd::before{content:'💻';}
+
+pre{background:var(--code-bg);border:1px solid var(--border);border-radius:7px;padding:1.1rem 1.3rem;font-family:'JetBrains Mono',monospace;font-size:.77rem;overflow-x:auto;line-height:1.85;}
+.kw{color:#7dd3fc;}.fn{color:#86efac;}.str{color:#fde68a;}.cm{color:#1e2a3a;font-style:italic;}.var{color:#fbbf24;}.num{color:#c4b5fd;}.cls{color:#f9a8d4;}.tag{color:#86efac;}.val{color:#fde68a;}.hl{display:block;background:rgba(56,189,248,.07);margin:0 -1.3rem;padding:0 1.3rem;border-left:2px solid var(--accent);}
+
+code{font-family:'JetBrains Mono',monospace;font-size:.8em;background:var(--surface2);border:1px solid var(--border);padding:.07rem .33rem;border-radius:3px;color:var(--accent);}
+
+.info-box{border-radius:6px;padding:.82rem 1rem;font-size:.84rem;margin:.75rem 0;display:flex;gap:.68rem;align-items:flex-start;}
+.info-box .icon{font-size:.92rem;flex-shrink:0;margin-top:1px;}
+.info-box.tip{background:rgba(74,222,128,.06);border:1px solid rgba(74,222,128,.2);color:#86efac;}
+.info-box.warn{background:rgba(250,204,21,.07);border:1px solid rgba(250,204,21,.25);color:#fef08a;}
+.info-box.info{background:rgba(56,189,248,.07);border:1px solid rgba(56,189,248,.2);color:#bae6fd;}
+.info-box.danger{background:rgba(248,113,113,.07);border:1px solid rgba(248,113,113,.2);color:#fca5a5;}
+
+.divider{border:none;border-top:1px solid var(--border);margin:1.2rem 0;}
+
+.b-c{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.58rem;padding:.09rem .36rem;border-radius:3px;background:rgba(56,189,248,.1);color:var(--accent);border:1px solid rgba(56,189,248,.25);margin-left:.4rem;}
+.b-g{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.58rem;padding:.09rem .36rem;border-radius:3px;background:rgba(74,222,128,.1);color:var(--accent2);border:1px solid rgba(74,222,128,.25);margin-left:.4rem;}
+.b-o{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.58rem;padding:.09rem .36rem;border-radius:3px;background:rgba(251,146,60,.1);color:var(--accent3);border:1px solid rgba(251,146,60,.25);margin-left:.4rem;}
+.b-p{display:inline-block;font-family:'JetBrains Mono',monospace;font-size:.58rem;padding:.09rem .36rem;border-radius:3px;background:rgba(167,139,250,.1);color:var(--accent6);border:1px solid rgba(167,139,250,.25);margin-left:.4rem;}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:1rem;}
+@media(max-width:700px){.grid2,.grid3{grid-template-columns:1fr;}}
+
+.mini-card{background:var(--surface2);border:1px solid var(--border);border-radius:7px;padding:1rem 1.1rem;}
+.mini-card .mc-icon{font-size:1.4rem;margin-bottom:.4rem;}
+.mini-card h4{font-size:.88rem;font-weight:700;margin-bottom:.3rem;}
+.mini-card p{font-size:.78rem;color:var(--muted);line-height:1.5;}
+
+/* Flow diagram */
+.flow{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap;margin:.75rem 0;padding:1rem;background:var(--surface2);border:1px solid var(--border);border-radius:7px;}
+.flow-step{font-family:'JetBrains Mono',monospace;font-size:.72rem;font-weight:700;padding:.3rem .7rem;border-radius:4px;white-space:nowrap;}
+.fs-blue{background:rgba(56,189,248,.12);color:var(--accent);border:1px solid rgba(56,189,248,.3);}
+.fs-green{background:rgba(74,222,128,.1);color:var(--accent2);border:1px solid rgba(74,222,128,.3);}
+.fs-orange{background:rgba(251,146,60,.1);color:var(--accent3);border:1px solid rgba(251,146,60,.3);}
+.fs-pink{background:rgba(244,114,182,.1);color:var(--accent4);border:1px solid rgba(244,114,182,.3);}
+.fs-yellow{background:rgba(250,204,21,.1);color:var(--accent5);border:1px solid rgba(250,204,21,.3);}
+.flow-arrow{color:var(--muted);font-size:1rem;}
+
+.tbl{width:100%;border-collapse:collapse;font-size:.82rem;}
+.tbl th{font-family:'JetBrains Mono',monospace;font-size:.6rem;text-transform:uppercase;letter-spacing:1px;color:var(--muted);text-align:left;padding:.42rem .7rem;border-bottom:1px solid var(--border);}
+.tbl td{padding:.52rem .7rem;border-bottom:1px solid rgba(24,29,46,.8);vertical-align:top;}
+.tbl tr:last-child td{border-bottom:none;}
+.tbl td:first-child{font-family:'JetBrains Mono',monospace;font-size:.72rem;color:var(--accent3);}
+
+.done-banner{text-align:center;padding:3rem 2rem;border:1px solid rgba(56,189,248,.2);border-radius:10px;background:rgba(56,189,248,.04);margin-top:2rem;}
+.done-banner h3{font-size:1.5rem;font-weight:900;color:var(--accent);margin-bottom:.5rem;}
+.done-banner p{color:var(--muted);font-size:.88rem;line-height:1.9;}
+.done-final{font-size:1rem;color:var(--text);font-weight:700;margin-top:1rem;}
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="logo">CI3 · Phase 15</span>
+  <a href="#overview">Overview</a>
+  <a href="#server">Setup VPS</a>
+  <a href="#nginx">Nginx + PHP</a>
+  <a href="#https">HTTPS SSL</a>
+  <a href="#env">Environment</a>
+  <a href="#htaccess">.htaccess</a>
+  <a href="#github">GitHub Actions</a>
+  <a href="#deploy-script">Deploy Script</a>
+  <a href="#backup">Backup DB</a>
+  <a href="#monitor">Monitoring</a>
+  <a href="#checklist">Checklist</a>
+</nav>
+
+<div class="hero">
+  <div class="phase-tag">▶ Phase 15 · DevOps</div>
+  <h1><em>Deploy &amp; CI/CD</em><br>VPS · HTTPS · GitHub Actions</h1>
+  <p>Setup server production Ubuntu VPS, konfigurasi Nginx + PHP-FPM, HTTPS dengan Let's Encrypt, environment variables, GitHub Actions untuk auto-deploy, dan backup database otomatis.</p>
+</div>
+
+<div class="pb">
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s done"></div><div class="pb-s done"></div>
+  <div class="pb-s cur"></div>
+</div>
+
+<div class="container">
+
+<!-- ===== OVERVIEW ===== -->
+<div class="section" id="overview">
+  <div class="sec-top">
+    <span class="sec-n">15.1</span>
+    <h3>🗺️ Arsitektur &amp; Alur Deploy</h3>
+    <span class="badge">Overview</span>
+  </div>
+  <div class="sec-body">
+
+    <div class="grid3">
+      <div class="mini-card">
+        <div class="mc-icon">🖥️</div>
+        <h4>VPS / Cloud Server</h4>
+        <p>Ubuntu 22.04 LTS. Nginx sebagai web server, PHP 8.1 FPM, MySQL 8.0. Minimal 1 vCPU, 2GB RAM untuk produksi ringan.</p>
+      </div>
+      <div class="mini-card">
+        <div class="mc-icon">🔒</div>
+        <h4>HTTPS SSL</h4>
+        <p>Let's Encrypt via Certbot. Auto-renewal setiap 90 hari via cron. Force redirect HTTP → HTTPS. HSTS header.</p>
+      </div>
+      <div class="mini-card">
+        <div class="mc-icon">🤖</div>
+        <h4>GitHub Actions</h4>
+        <p>Push ke branch <code>main</code> → trigger workflow → SSH ke server → git pull → composer install → reload Nginx. Zero-downtime.</p>
+      </div>
+    </div>
+
+    <div class="info-box info" style="margin-top:1rem">
+      <span class="icon">💡</span>
+      <div><strong>Alur lengkap CI/CD:</strong></div>
+    </div>
+
+    <div class="flow">
+      <span class="flow-step fs-blue">Developer push</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step fs-green">GitHub repo</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step fs-orange">Actions trigger</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step fs-pink">SSH ke VPS</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step fs-blue">git pull</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step fs-green">composer install</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step fs-yellow">nginx reload</span>
+      <span class="flow-arrow">→</span>
+      <span class="flow-step fs-green">✅ Live!</span>
+    </div>
+
+    <div class="info-box warn" style="margin-top:.5rem">
+      <span class="icon">⚠️</span>
+      <div><strong>Prasyarat:</strong> Sudah punya VPS (DigitalOcean / Vultr / Contabo / Biznet), domain yang sudah diarahkan ke IP VPS, dan akun GitHub. SSH key sudah dibuat.</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== 15A: SERVER SETUP ===== -->
+<div class="sub-phase sp-a" id="server">
+  <span class="sp-badge">15A</span>
+  <div>
+    <h2>🖥️ Setup VPS Ubuntu 22.04</h2>
+    <span class="sp-desc">Initial setup · User · Firewall · Stack LEMP</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-top">
+    <span class="sec-n">15.2</span>
+    <h3>⚙️ Initial Server Setup</h3>
+    <span class="badge">SSH · Ubuntu 22.04</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl cmd">1. Login pertama & update sistem</div>
+<pre><span class="cm"># Login sebagai root</span>
+ssh root@YOUR_SERVER_IP
+
+<span class="cm"># Update & upgrade semua package</span>
+apt update && apt upgrade -y
+
+<span class="cm"># Install tools dasar</span>
+apt install -y curl wget git unzip zip nano ufw fail2ban htop</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl cmd">2. Buat user deploy (jangan pakai root untuk deploy)</div>
+<pre><span class="cm"># Buat user baru</span>
+adduser deploy
+<span class="cm"># Masukkan password yang kuat</span>
+
+<span class="cm"># Tambahkan ke grup sudo</span>
+usermod -aG sudo deploy
+
+<span class="cm"># Tambah ke grup www-data (biar bisa akses file web)</span>
+usermod -aG www-data deploy
+
+<span class="cm"># Pindah ke user deploy untuk langkah selanjutnya</span>
+su - deploy</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl cmd">3. Setup SSH Key (untuk GitHub Actions)</div>
+<pre><span class="cm"># Di server: generate SSH key untuk deploy</span>
+ssh-keygen -t ed25519 -C "github-actions-deploy" -f ~/.ssh/github_actions
+
+<span class="cm"># Tambahkan public key ke authorized_keys</span>
+cat ~/.ssh/github_actions.pub >> ~/.ssh/authorized_keys
+chmod 600 ~/.ssh/authorized_keys
+
+<span class="cm"># Tampilkan private key — salin ke GitHub Secrets nanti</span>
+cat ~/.ssh/github_actions
+<span class="cm"># Salin semua output termasuk -----BEGIN...END----- ke GitHub Secret SSH_PRIVATE_KEY</span></pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl cmd">4. Setup Firewall UFW</div>
+<pre><span class="cm"># Izinkan port yang diperlukan</span>
+ufw allow OpenSSH          <span class="cm"># SSH port 22</span>
+ufw allow 'Nginx Full'     <span class="cm"># HTTP (80) + HTTPS (443)</span>
+ufw allow 3306/tcp         <span class="cm"># MySQL — hanya jika remote DB diperlukan</span>
+
+<span class="cm"># Aktifkan firewall</span>
+ufw enable
+ufw status</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl cmd">5. Install LEMP Stack (Nginx + MySQL + PHP)</div>
+<pre><span class="cm"># Install Nginx</span>
+apt install -y nginx
+
+<span class="cm"># Install PHP 8.1 + ekstensi yang dibutuhkan CI3</span>
+apt install -y php8.1-fpm php8.1-mysql php8.1-mbstring php8.1-xml \
+    php8.1-curl php8.1-zip php8.1-gd php8.1-intl php8.1-bcmath \
+    php8.1-imagick php8.1-opcache
+
+<span class="cm"># Install MySQL 8.0</span>
+apt install -y mysql-server
+mysql_secure_installation  <span class="cm"># ikuti wizard: set root password, hapus anonymous user</span>
+
+<span class="cm"># Install Composer</span>
+curl -sS https://getcomposer.org/installer | php
+mv composer.phar /usr/local/bin/composer
+chmod +x /usr/local/bin/composer
+
+<span class="cm"># Verifikasi semua terinstall</span>
+nginx -v && php8.1 -v && mysql --version && composer --version</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl cmd">6. Buat Database Production</div>
+<pre><span class="cm"># Masuk MySQL sebagai root</span>
+mysql -u root -p
+
+<span class="cm">-- Buat database & user khusus aplikasi (jangan pakai root!)</span>
+CREATE DATABASE db_myapp CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'myapp_user'@'localhost' IDENTIFIED BY 'StrongPassword123!';
+GRANT ALL PRIVILEGES ON db_myapp.* TO 'myapp_user'@'localhost';
+FLUSH PRIVILEGES;
+EXIT;
+
+<span class="cm"># Import SQL schema dari Phase 1-8</span>
+mysql -u myapp_user -p db_myapp < /tmp/db_myapp.sql</pre>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== 15B: NGINX + PHP ===== -->
+<div class="sub-phase sp-b" id="nginx">
+  <span class="sp-badge">15B</span>
+  <div>
+    <h2>🌐 Konfigurasi Nginx + PHP-FPM</h2>
+    <span class="sp-desc">Virtual host · PHP-FPM pool · Optimasi · Security headers</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-top">
+    <span class="sec-n">15.3</span>
+    <h3>🌐 Nginx Virtual Host Config</h3>
+    <span class="badge">/etc/nginx/sites-available/myapp</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl cmd">Clone project ke server</div>
+<pre><span class="cm"># Buat folder web</span>
+sudo mkdir -p /var/www/myapp
+sudo chown -R deploy:www-data /var/www/myapp
+sudo chmod -R 755 /var/www/myapp
+
+<span class="cm"># Clone dari GitHub (ganti dengan repo Anda)</span>
+cd /var/www
+git clone https://github.com/USERNAME/myapp.git myapp
+cd myapp
+
+<span class="cm"># Install dependencies</span>
+composer install --no-dev --optimize-autoloader
+
+<span class="cm"># Set permission folder uploads & logs</span>
+sudo chmod -R 775 application/logs
+sudo chmod -R 775 uploads
+sudo chown -R www-data:deploy uploads application/logs</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl nginx">/etc/nginx/sites-available/myapp <span class="b-g">BUAT BARU</span></div>
+<pre>server {
+    listen 80;
+    listen [::]:80;
+    server_name myapp.com www.myapp.com;
+
+    <span class="cm"># Redirect HTTP ke HTTPS (aktifkan setelah SSL terpasang)</span>
+    <span class="cm"># return 301 https://$server_name$request_uri;</span>
+
+    root /var/www/myapp;
+    index index.php index.html;
+
+    <span class="cm"># Log files</span>
+    access_log /var/log/nginx/myapp.access.log;
+    error_log  /var/log/nginx/myapp.error.log;
+
+    <span class="cm"># Charset</span>
+    charset utf-8;
+
+    <span class="cm"># Gzip compression</span>
+    gzip on;
+    gzip_types text/plain text/css application/json application/javascript text/xml application/xml;
+    gzip_min_length 256;
+
+    <span class="cm"># CI3: semua request ke index.php</span>
+    location / {
+        try_files $uri $uri/ /index.php?$query_string;
+    }
+
+    <span class="cm"># Process PHP via PHP-FPM</span>
+    location ~ \.php$ {
+        include snippets/fastcgi-php.conf;
+        fastcgi_pass unix:/var/run/php/php8.1-fpm.sock;
+        fastcgi_param SCRIPT_FILENAME $realpath_root$fastcgi_script_name;
+        include fastcgi_params;
+
+        <span class="cm"># Timeout untuk request yang panjang (export, generate PDF)</span>
+        fastcgi_read_timeout 300;
+        fastcgi_send_timeout 300;
+    }
+
+    <span class="cm"># Larang akses ke folder sensitif CI3</span>
+    location ~ ^/(application|system|vendor)/ {
+        deny all;
+        return 403;
+    }
+
+    <span class="cm"># Larang akses file tersembunyi (.env, .git, .htaccess)</span>
+    location ~ /\. {
+        deny all;
+        return 404;
+    }
+
+    <span class="cm"># Static files — cache 30 hari</span>
+    location ~* \.(css|js|png|jpg|jpeg|gif|ico|svg|woff|woff2|ttf|eot)$ {
+        expires 30d;
+        add_header Cache-Control "public, immutable";
+        access_log off;
+    }
+
+    <span class="cm"># Upload files — larang eksekusi PHP di folder uploads</span>
+    location /uploads/ {
+        location ~ \.php$ { deny all; }
+    }
+
+    <span class="cm"># Security headers</span>
+    add_header X-Frame-Options "SAMEORIGIN" always;
+    add_header X-Content-Type-Options "nosniff" always;
+    add_header X-XSS-Protection "1; mode=block" always;
+    add_header Referrer-Policy "strict-origin-when-cross-origin" always;
+
+    <span class="cm"># Sembunyikan versi Nginx</span>
+    server_tokens off;
+
+    <span class="cm"># Max upload size</span>
+    client_max_body_size 20M;
+}</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl cmd">Aktifkan site & test config</div>
+<pre><span class="cm"># Enable site</span>
+sudo ln -s /etc/nginx/sites-available/myapp /etc/nginx/sites-enabled/
+
+<span class="cm"># Hapus default site</span>
+sudo rm /etc/nginx/sites-enabled/default
+
+<span class="cm"># Test konfigurasi</span>
+sudo nginx -t
+
+<span class="cm"># Reload Nginx</span>
+sudo systemctl reload nginx
+
+<span class="cm"># Pastikan Nginx start otomatis setelah reboot</span>
+sudo systemctl enable nginx php8.1-fpm mysql</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl conf">PHP-FPM Tuning — /etc/php/8.1/fpm/php.ini</div>
+<pre><span class="cm"># Edit php.ini untuk production</span>
+sudo nano /etc/php/8.1/fpm/php.ini
+
+<span class="cm"># Ubah nilai berikut:</span>
+upload_max_filesize = 20M
+post_max_size       = 25M
+max_execution_time  = 300
+memory_limit        = 256M
+date.timezone       = Asia/Jakarta
+display_errors      = Off       <span class="cm"># WAJIB Off di production!</span>
+log_errors          = On
+error_log           = /var/log/php8.1-fpm.log
+
+<span class="cm"># OPcache — percepat PHP drastis</span>
+opcache.enable        = 1
+opcache.memory_consumption = 128
+opcache.max_accelerated_files = 10000
+opcache.validate_timestamps = 0  <span class="cm"># 0 = tidak cek perubahan file (production)</span>
+
+<span class="cm"># Restart PHP-FPM setelah edit</span>
+sudo systemctl restart php8.1-fpm</pre>
+    </div>
+
+  </div>
+</div>
+
+<!-- ===== 15C: HTTPS ===== -->
+<div class="sub-phase sp-c" id="https">
+  <span class="sp-badge">15C</span>
+  <div>
+    <h2>🔒 HTTPS dengan Let's Encrypt</h2>
+    <span class="sp-desc">Certbot · Auto-renewal · Force HTTPS · HSTS</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-top">
+    <span class="sec-n">15.4</span>
+    <h3>🔒 Install SSL Certificate (Gratis)</h3>
+    <span class="badge">Let's Encrypt · Certbot</span>
+  </div>
+  <div class="sec-body">
+    <div class="info-box info">
+      <span class="icon">ℹ️</span>
+      <div>Pastikan domain sudah mengarah ke IP server sebelum menjalankan certbot. Propagasi DNS bisa membutuhkan waktu hingga 24 jam, tapi biasanya cepat.</div>
+    </div>
+    <div class="file-block" style="margin-top:.8rem">
+      <div class="file-lbl cmd">Install Certbot & Generate Certificate</div>
+<pre><span class="cm"># Install Certbot</span>
+sudo apt install -y certbot python3-certbot-nginx
+
+<span class="cm"># Generate SSL certificate untuk domain</span>
+sudo certbot --nginx -d myapp.com -d www.myapp.com
+
+<span class="cm"># Certbot otomatis edit nginx config untuk HTTPS
+# Ikuti wizard: masukkan email, setujui ToS, pilih redirect</span>
+
+<span class="cm"># Test auto-renewal</span>
+sudo certbot renew --dry-run
+
+<span class="cm"># Cek cron renewal (sudah ada otomatis)</span>
+cat /etc/cron.d/certbot
+<span class="cm"># Biasanya: 0 */12 * * * root certbot -q renew</span></pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl nginx">Tambahkan ke nginx config setelah SSL — HSTS + Security</div>
+<pre>server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name myapp.com www.myapp.com;
+
+    <span class="cm"># SSL certs (Certbot isi otomatis)</span>
+    ssl_certificate     /etc/letsencrypt/live/myapp.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/myapp.com/privkey.pem;
+    include /etc/letsencrypt/options-ssl-nginx.conf;
+    ssl_dhparam /etc/letsencrypt/ssl-dhparams.pem;
+
+    <span class="cm"># HSTS — paksa HTTPS untuk 1 tahun</span>
+    add_header Strict-Transport-Security "max-age=31536000; includeSubDomains" always;
+
+    <span class="cm"># Content Security Policy (sesuaikan dengan CDN yang dipakai)</span>
+    add_header Content-Security-Policy "
+        default-src 'self';
+        script-src  'self' 'unsafe-inline' 'unsafe-eval' https://cdn.jsdelivr.net https://cdnjs.cloudflare.com;
+        style-src   'self' 'unsafe-inline' https://fonts.googleapis.com https://cdn.jsdelivr.net;
+        font-src    'self' https://fonts.gstatic.com;
+        img-src     'self' data: https:;
+    " always;
+
+    <span class="cm"># ... (isi sama dengan server block HTTP di atas) ...</span>
+}
+
+<span class="cm"># Redirect HTTP → HTTPS</span>
+server {
+    listen 80;
+    listen [::]:80;
+    server_name myapp.com www.myapp.com;
+    return 301 https://$server_name$request_uri;
+}</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 15D: ENV ===== -->
+<div class="sub-phase sp-d" id="env">
+  <span class="sp-badge">15D</span>
+  <div>
+    <h2>🔑 Environment Variables &amp; Config Production</h2>
+    <span class="sp-desc">Credential aman · .env pattern · CI3 config override</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-top">
+    <span class="sec-n">15.5</span>
+    <h3>🔑 Setup Environment CI3 untuk Production</h3>
+    <span class="badge">index.php · .env · config</span>
+  </div>
+  <div class="sec-body">
+    <div class="info-box danger">
+      <span class="icon">🚨</span>
+      <div>File <code>database.php</code>, <code>notification.php</code> JANGAN di-commit ke GitHub. Simpan di server langsung, atau gunakan environment variables.</div>
+    </div>
+
+    <div class="file-block" style="margin-top:.8rem">
+      <div class="file-lbl env">/var/www/myapp/.env <span class="b-g">BUAT DI SERVER</span></div>
+<pre><span class="cm"># File ini TIDAK di-commit ke GitHub (.gitignore wajib include ini)</span>
+
+APP_ENV=production
+APP_URL=https://myapp.com
+APP_KEY=your-32-char-random-encryption-key-here
+
+DB_HOST=localhost
+DB_NAME=db_myapp
+DB_USER=myapp_user
+DB_PASS=StrongPassword123!
+
+WA_TOKEN=your_fonnte_token
+MAIL_USER=yourmail@gmail.com
+MAIL_PASS=your_app_password
+TG_BOT_TOKEN=123456:ABC-DEF
+TG_CHAT_ID=-100xxxxxxxxx</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl php">application/config/database.php — Load dari .env</div>
+<pre><span class="cm"><?php
+// Baca file .env dari root project
+$env_file = FCPATH . '.env';
+if (file_exists($env_file)) {
+    $lines = file($env_file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
+    foreach ($lines as $line) {
+        if (strpos($line, '#') === 0) continue;
+        if (strpos($line, '=') === false) continue;
+        [$key, $val] = explode('=', $line, 2);
+        putenv(trim($key) . '=' . trim($val));
+    }
+}
+?></span>
+
+<span class="var">$db</span>[<span class="str">'default'</span>] = <span class="kw">array</span>(
+  <span class="str">'hostname'</span> => getenv(<span class="str">'DB_HOST'</span>) ?: <span class="str">'localhost'</span>,
+  <span class="str">'username'</span> => getenv(<span class="str">'DB_USER'</span>) ?: <span class="str">'root'</span>,
+  <span class="str">'password'</span> => getenv(<span class="str">'DB_PASS'</span>) ?: <span class="str">''</span>,
+  <span class="str">'database'</span> => getenv(<span class="str">'DB_NAME'</span>) ?: <span class="str">'db_myapp'</span>,
+  <span class="str">'dbdriver'</span> => <span class="str">'mysqli'</span>,
+  <span class="str">'char_set'</span> => <span class="str">'utf8mb4'</span>,
+  <span class="str">'dbcollat'</span> => <span class="str">'utf8mb4_unicode_ci'</span>,
+  <span class="str">'db_debug'</span> => (ENVIRONMENT !== <span class="str">'production'</span>), <span class="cm">// false di production</span>
+);</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl php">index.php — Set environment production</div>
+<pre><span class="cm">// Ganti baris define('ENVIRONMENT'...) di index.php</span>
+<span class="cm">// Deteksi otomatis dari .env atau server variable</span>
+
+<span class="kw">define</span>(<span class="str">'ENVIRONMENT'</span>, getenv(<span class="str">'APP_ENV'</span>) ?: <span class="str">'development'</span>);
+
+<span class="kw">switch</span> (ENVIRONMENT) {
+  <span class="kw">case</span> <span class="str">'development'</span>:
+    error_reporting(-<span class="num">1</span>);
+    ini_set(<span class="str">'display_errors'</span>, <span class="str">'1'</span>);
+    <span class="kw">break</span>;
+  <span class="kw">case</span> <span class="str">'production'</span>:
+    ini_set(<span class="str">'display_errors'</span>, <span class="str">'0'</span>); <span class="cm">// WAJIB! Sembunyikan error dari user</span>
+    error_reporting(E_ALL & ~E_NOTICE & ~E_DEPRECATED & ~E_STRICT);
+    <span class="kw">break</span>;
+}</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl php">application/config/config.php — Production settings</div>
+<pre><span class="cm">// base_url otomatis dari environment</span>
+<span class="var">$config</span>[<span class="str">'base_url'</span>]        = getenv(<span class="str">'APP_URL'</span>) ? getenv(<span class="str">'APP_URL'</span>).<span class="str">'/'</span> : <span class="str">'http://localhost/myapp/'</span>;
+<span class="var">$config</span>[<span class="str">'encryption_key'</span>]  = getenv(<span class="str">'APP_KEY'</span>) ?: <span class="str">'fallback-key-change-this'</span>;
+<span class="var">$config</span>[<span class="str">'index_page'</span>]      = <span class="str">''</span>;
+<span class="var">$config</span>[<span class="str">'sess_driver'</span>]     = <span class="str">'database'</span>;
+<span class="var">$config</span>[<span class="str">'sess_save_path'</span>]  = <span class="str">'ci_sessions'</span>;
+
+<span class="cm">// Cookie security untuk HTTPS</span>
+<span class="var">$config</span>[<span class="str">'cookie_secure'</span>]   = (ENVIRONMENT === <span class="str">'production'</span>); <span class="cm">// true di prod</span>
+<span class="var">$config</span>[<span class="str">'cookie_httponly'</span>] = <span class="kw">TRUE</span>;
+<span class="var">$config</span>[<span class="str">'cookie_samesite'</span>] = <span class="str">'Lax'</span>;
+
+<span class="cm">// CSRF Protection — aktifkan di production</span>
+<span class="var">$config</span>[<span class="str">'csrf_protection'</span>] = (ENVIRONMENT === <span class="str">'production'</span>);
+<span class="var">$config</span>[<span class="str">'csrf_token_name'</span>] = <span class="str">'csrf_token'</span>;
+<span class="var">$config</span>[<span class="str">'csrf_expire'</span>]     = <span class="num">7200</span>;</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl env">.gitignore — File yang TIDAK boleh ke GitHub</div>
+<pre><span class="cm"># Environment & credentials</span>
+.env
+application/config/database.php
+application/config/notification.php
+
+<span class="cm"># Dependencies (install ulang di server)</span>
+vendor/
+
+<span class="cm"># Upload user</span>
+uploads/*
+!uploads/.gitkeep
+
+<span class="cm"># Log files</span>
+application/logs/*.php
+application/logs/*.log
+!application/logs/index.html
+
+<span class="cm"># IDE & OS files</span>
+.vscode/
+.idea/
+*.DS_Store
+Thumbs.db
+
+<span class="cm"># Cache</span>
+application/cache/*
+!application/cache/index.html</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 15E: HTACCESS ===== -->
+<div class="sub-phase sp-e" id="htaccess">
+  <span class="sp-badge">15E</span>
+  <div>
+    <h2>🔧 .htaccess Production (Jika Shared Hosting)</h2>
+    <span class="sp-desc">Redirect HTTPS · Sembunyikan index.php · Security rules</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-top">
+    <span class="sec-n">15.6</span>
+    <h3>🔧 .htaccess Lengkap untuk Production</h3>
+    <span class="badge">Apache / Shared Hosting</span>
+  </div>
+  <div class="sec-body">
+    <div class="info-box tip">
+      <span class="icon">💡</span>
+      <div>Gunakan .htaccess ini jika hosting menggunakan Apache (shared hosting). Untuk VPS dengan Nginx, konfigurasi sudah di nginx.conf di atas.</div>
+    </div>
+    <div class="file-block" style="margin-top:.8rem">
+      <div class="file-lbl conf">.htaccess — di root project</div>
+<pre>Options -Indexes
+ServerSignature Off
+
+&lt;IfModule mod_rewrite.c&gt;
+    RewriteEngine On
+    RewriteBase /
+
+    <span class="cm"># Force HTTPS</span>
+    RewriteCond %{HTTPS} off
+    RewriteRule ^(.*)$ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
+
+    <span class="cm"># Redirect www ke non-www (atau sebaliknya)</span>
+    RewriteCond %{HTTP_HOST} ^www\.(.+)$ [NC]
+    RewriteRule ^ https://%1%{REQUEST_URI} [R=301,L]
+
+    <span class="cm"># Sembunyikan index.php dari URL</span>
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^(.*)$ index.php/$1 [L]
+
+    RewriteCond %{THE_REQUEST} ^[A-Z]{3,9}\ /.*index\.php
+    RewriteRule ^index\.php/(.*)$ /$1 [R=301,L]
+&lt;/IfModule&gt;
+
+<span class="cm"># Blokir akses ke folder sensitif</span>
+&lt;IfModule mod_rewrite.c&gt;
+    RewriteRule ^(application|system|vendor)/ - [F,L]
+&lt;/IfModule&gt;
+
+<span class="cm"># Blokir akses file tersembunyi</span>
+&lt;FilesMatch "^\.env|\.git|composer\.(json|lock)"&gt;
+    Order allow,deny
+    Deny from all
+&lt;/FilesMatch&gt;
+
+<span class="cm"># Security headers</span>
+&lt;IfModule mod_headers.c&gt;
+    Header always set X-Frame-Options "SAMEORIGIN"
+    Header always set X-Content-Type-Options "nosniff"
+    Header always set X-XSS-Protection "1; mode=block"
+    Header always set Referrer-Policy "strict-origin-when-cross-origin"
+    Header always set Strict-Transport-Security "max-age=31536000"
+&lt;/IfModule&gt;
+
+<span class="cm"># Gzip compression</span>
+&lt;IfModule mod_deflate.c&gt;
+    AddOutputFilterByType DEFLATE text/html text/plain text/css
+    AddOutputFilterByType DEFLATE application/javascript application/json
+&lt;/IfModule&gt;
+
+<span class="cm"># Browser caching static files</span>
+&lt;IfModule mod_expires.c&gt;
+    ExpiresActive On
+    ExpiresByType text/css              "access plus 30 days"
+    ExpiresByType application/javascript "access plus 30 days"
+    ExpiresByType image/png             "access plus 30 days"
+    ExpiresByType image/jpeg            "access plus 30 days"
+    ExpiresByType image/gif             "access plus 30 days"
+    ExpiresByType image/svg+xml        "access plus 30 days"
+    ExpiresByType font/woff2            "access plus 1 year"
+&lt;/IfModule&gt;
+
+<span class="cm"># Blokir eksekusi PHP di folder uploads</span>
+&lt;IfModule mod_rewrite.c&gt;
+    RewriteRule ^uploads/.*\.php$ - [F,L]
+&lt;/IfModule&gt;
+
+<span class="cm"># Upload size limit</span>
+php_value upload_max_filesize 20M
+php_value post_max_size 25M
+php_value max_execution_time 300</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ===== 15F: GITHUB ACTIONS ===== -->
+<div class="sub-phase sp-f" id="github">
+  <span class="sp-badge">15F</span>
+  <div>
+    <h2>🤖 GitHub Actions — Auto Deploy</h2>
+    <span class="sp-desc">Push to main → SSH deploy → composer → reload · Zero downtime</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-top">
+    <span class="sec-n">15.7</span>
+    <h3>🔐 Setup GitHub Secrets</h3>
+    <span class="badge">GitHub Repo Settings</span>
+  </div>
+  <div class="sec-body">
+    <div class="info-box info">
+      <span class="icon">ℹ️</span>
+      <div>Buka <strong>GitHub Repo → Settings → Secrets and variables → Actions → New repository secret</strong>. Tambahkan semua secret berikut:</div>
+    </div>
+    <table class="tbl" style="margin-top:.75rem">
+      <tr><th>Secret Name</th><th>Nilai</th><th>Keterangan</th></tr>
+      <tr><td>SSH_PRIVATE_KEY</td><td>isi dari <code>~/.ssh/github_actions</code></td><td>Private key untuk SSH ke server</td></tr>
+      <tr><td>SSH_HOST</td><td><code>123.456.789.000</code></td><td>IP address server</td></tr>
+      <tr><td>SSH_USER</td><td><code>deploy</code></td><td>Username di server</td></tr>
+      <tr><td>SSH_PORT</td><td><code>22</code></td><td>Port SSH (default 22)</td></tr>
+      <tr><td>DEPLOY_PATH</td><td><code>/var/www/myapp</code></td><td>Path project di server</td></tr>
+      <tr><td>SLACK_WEBHOOK</td><td>webhook URL</td><td>Notif deploy ke Slack (opsional)</td></tr>
+    </table>
+  </div>
+</div>
+
+<div class="section" id="github">
+  <div class="sec-top">
+    <span class="sec-n">15.8</span>
+    <h3>🤖 GitHub Actions Workflow</h3>
+    <span class="badge">.github/workflows/deploy.yml</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl yml">.github/workflows/deploy.yml <span class="b-g">BUAT BARU</span></div>
+<pre>name: Deploy to Production
+
+<span class="cm"># Trigger: hanya saat push ke branch main</span>
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  deploy:
+    name: 🚀 Deploy to VPS
+    runs-on: ubuntu-latest
+
+    steps:
+      <span class="cm"># 1. Checkout kode</span>
+      - name: 📥 Checkout code
+        uses: actions/checkout@v4
+
+      <span class="cm"># 2. Setup PHP</span>
+      - name: 🐘 Setup PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.1'
+          tools: composer:v2
+
+      <span class="cm"># 3. Cache Composer dependencies</span>
+      - name: 📦 Cache Composer
+        uses: actions/cache@v3
+        with:
+          path: vendor
+          key: composer-${{ hashFiles('composer.lock') }}
+          restore-keys: composer-
+
+      <span class="cm"># 4. Install dependencies</span>
+      - name: ⚙️ Install dependencies
+        run: composer install --no-dev --optimize-autoloader --no-interaction
+
+      <span class="cm"># 5. Deploy ke server via SSH</span>
+      - name: 🚢 Deploy to server
+        uses: appleboy/ssh-action@v1.0.0
+        with:
+          host:     ${{ secrets.SSH_HOST }}
+          username: ${{ secrets.SSH_USER }}
+          key:      ${{ secrets.SSH_PRIVATE_KEY }}
+          port:     ${{ secrets.SSH_PORT }}
+          script: |
+            set -e  # Stop jika ada error
+
+            echo "📂 Masuk ke direktori project..."
+            cd ${{ secrets.DEPLOY_PATH }}
+
+            echo "🔄 Pull kode terbaru..."
+            git fetch origin main
+            git reset --hard origin/main
+
+            echo "📦 Update Composer dependencies..."
+            composer install --no-dev --optimize-autoloader --no-interaction
+
+            echo "🔑 Set file permissions..."
+            chmod -R 775 application/logs
+            chmod -R 775 uploads
+            chown -R www-data:deploy uploads application/logs
+
+            echo "🗑️ Clear CI3 cache..."
+            rm -f application/cache/*.php
+
+            echo "🔄 Reload PHP-FPM (no downtime)..."
+            sudo systemctl reload php8.1-fpm
+
+            echo "✅ Deploy selesai! $(date)"
+
+      <span class="cm"># 6. Notifikasi berhasil (opsional)</span>
+      - name: 📢 Notify success
+        if: success()
+        run: |
+          echo "Deploy berhasil ke production!"
+          <span class="cm"># curl -X POST ${{ secrets.SLACK_WEBHOOK }} \</span>
+          <span class="cm">#   -H 'Content-type: application/json' \</span>
+          <span class="cm">#   --data '{"text":"✅ Deploy CI3 MyApp berhasil!"}'</span>
+
+      <span class="cm"># 7. Notifikasi gagal</span>
+      - name: 🚨 Notify failure
+        if: failure()
+        run: |
+          echo "Deploy GAGAL! Cek log GitHub Actions."</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ===== DEPLOY SCRIPT ===== -->
+<div class="section" id="deploy-script">
+  <div class="sec-top">
+    <span class="sec-n">15.9</span>
+    <h3>📜 Manual Deploy Script (Tanpa GitHub Actions)</h3>
+    <span class="badge">deploy.sh</span>
+  </div>
+  <div class="sec-body">
+    <div class="info-box tip">
+      <span class="icon">💡</span>
+      <div>Untuk deploy manual atau jika tidak memakai GitHub Actions. Jalankan dari lokal: <code>bash deploy.sh production</code></div>
+    </div>
+    <div class="file-block" style="margin-top:.8rem">
+      <div class="file-lbl sh">deploy.sh — di root project lokal</div>
+<pre><span class="fn">#!/bin/bash</span>
+<span class="kw">set</span> -e  <span class="cm"># Stop jika ada error</span>
+
+<span class="cm"># Konfigurasi</span>
+SERVER=<span class="str">"deploy@123.456.789.000"</span>
+PORT=<span class="str">"22"</span>
+REMOTE_PATH=<span class="str">"/var/www/myapp"</span>
+BRANCH=<span class="str">"main"</span>
+
+echo <span class="str">"🚀 Mulai deploy ke production..."</span>
+
+<span class="cm"># Pastikan semua perubahan sudah di-commit</span>
+<span class="kw">if</span> ! git diff-index --quiet HEAD --; <span class="kw">then</span>
+    echo <span class="str">"❌ Ada perubahan yang belum di-commit! Commit dulu."</span>
+    <span class="kw">exit</span> 1
+<span class="kw">fi</span>
+
+<span class="cm"># Push ke GitHub</span>
+echo <span class="str">"📤 Push ke GitHub..."</span>
+git push origin <span class="var">$BRANCH</span>
+
+<span class="cm"># Deploy ke server via SSH</span>
+echo <span class="str">"🔗 Koneksi ke server..."</span>
+ssh -p <span class="var">$PORT</span> <span class="var">$SERVER</span> <span class="kw"><<</span><span class="str">'ENDSSH'</span>
+    <span class="kw">set</span> -e
+    <span class="kw">cd</span> /var/www/myapp
+
+    echo <span class="str">"🔄 Pull kode terbaru..."</span>
+    git fetch origin main
+    git reset --hard origin/main
+
+    echo <span class="str">"📦 Composer install..."</span>
+    composer install --no-dev --optimize-autoloader --no-interaction
+
+    echo <span class="str">"🔑 Fix permissions..."</span>
+    chmod -R 775 application/logs uploads
+    chown -R www-data:deploy uploads application/logs
+
+    echo <span class="str">"🗑️ Clear cache..."</span>
+    rm -f application/cache/*.php
+
+    echo <span class="str">"🔄 Reload services..."</span>
+    sudo systemctl reload php8.1-fpm
+
+    echo <span class="str">"✅ Deploy selesai! $(date)"</span>
+<span class="str">ENDSSH</span>
+
+echo <span class="str">"🎉 Deploy production berhasil!"</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ===== BACKUP ===== -->
+<div class="sub-phase sp-b" id="backup">
+  <span class="sp-badge">15G</span>
+  <div>
+    <h2>💾 Backup Database &amp; Files Otomatis</h2>
+    <span class="sp-desc">Cron job · mysqldump · Kompresi · Rotasi backup lama</span>
+  </div>
+</div>
+
+<div class="section">
+  <div class="sec-top">
+    <span class="sec-n">15.10</span>
+    <h3>💾 Backup Script + Cron</h3>
+    <span class="badge">/home/deploy/scripts/</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl sh">/home/deploy/scripts/backup.sh</div>
+<pre><span class="fn">#!/bin/bash</span>
+
+<span class="cm"># Konfigurasi</span>
+DB_HOST=<span class="str">"localhost"</span>
+DB_USER=<span class="str">"myapp_user"</span>
+DB_PASS=<span class="str">"StrongPassword123!"</span>
+DB_NAME=<span class="str">"db_myapp"</span>
+BACKUP_DIR=<span class="str">"/home/deploy/backups"</span>
+APP_DIR=<span class="str">"/var/www/myapp"</span>
+DATE=<span class="kw">$(date +%Y%m%d_%H%M%S)</span>
+KEEP_DAYS=<span class="num">30</span>  <span class="cm"># Simpan backup 30 hari</span>
+
+<span class="cm"># Buat folder backup jika belum ada</span>
+mkdir -p <span class="var">$BACKUP_DIR</span>/db
+mkdir -p <span class="var">$BACKUP_DIR</span>/files
+
+echo <span class="str">"[$(date)] Mulai backup..."</span>
+
+<span class="cm"># 1. Backup Database</span>
+echo <span class="str">"📦 Backup database..."</span>
+mysqldump -h <span class="var">$DB_HOST</span> -u <span class="var">$DB_USER</span> -p<span class="var">$DB_PASS</span> \
+    --single-transaction \
+    --routines \
+    --triggers \
+    <span class="var">$DB_NAME</span> | gzip > <span class="var">$BACKUP_DIR</span>/db/db_<span class="var">$DATE</span>.sql.gz
+
+echo <span class="str">"✅ Database backup: db_$DATE.sql.gz"</span>
+
+<span class="cm"># 2. Backup folder uploads</span>
+echo <span class="str">"📁 Backup uploads..."</span>
+tar -czf <span class="var">$BACKUP_DIR</span>/files/uploads_<span class="var">$DATE</span>.tar.gz \
+    -C <span class="var">$APP_DIR</span> uploads
+
+echo <span class="str">"✅ Files backup: uploads_$DATE.tar.gz"</span>
+
+<span class="cm"># 3. Hapus backup lama (lebih dari KEEP_DAYS hari)</span>
+echo <span class="str">"🗑️ Hapus backup > $KEEP_DAYS hari..."</span>
+find <span class="var">$BACKUP_DIR</span>/db   -name "*.gz"     -mtime +<span class="var">$KEEP_DAYS</span> -delete
+find <span class="var">$BACKUP_DIR</span>/files -name "*.tar.gz" -mtime +<span class="var">$KEEP_DAYS</span> -delete
+
+<span class="cm"># 4. Cek ukuran folder backup</span>
+echo <span class="str">"📊 Ukuran backup: $(du -sh $BACKUP_DIR | cut -f1)"</span>
+echo <span class="str">"[$(date)] Backup selesai!"</span></pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl cmd">Setup cron otomatis setiap hari jam 02:00</div>
+<pre><span class="cm"># Edit crontab user deploy</span>
+crontab -e
+
+<span class="cm"># Tambahkan baris berikut:</span>
+<span class="cm"># Backup setiap hari jam 02:00 WIB</span>
+0 19 * * * /home/deploy/scripts/backup.sh >> /home/deploy/logs/backup.log 2>&1
+
+<span class="cm"># Reload PHP-FPM opcache setiap minggu (bersihkan cache lama)</span>
+0 3 * * 0 sudo systemctl reload php8.1-fpm >> /dev/null 2>&1
+
+<span class="cm"># Buat script executable</span>
+chmod +x /home/deploy/scripts/backup.sh
+
+<span class="cm"># Test manual</span>
+/home/deploy/scripts/backup.sh
+ls -lh ~/backups/db/  <span class="cm"># verifikasi file terbuat</span></pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl sh">Restore dari backup (saat darurat)</div>
+<pre><span class="cm"># Restore database dari backup tertentu</span>
+gunzip < /home/deploy/backups/db/db_20250321_020000.sql.gz | mysql -u myapp_user -p db_myapp
+
+<span class="cm"># Restore uploads</span>
+tar -xzf /home/deploy/backups/files/uploads_20250321_020000.tar.gz -C /var/www/myapp/
+
+<span class="cm"># Fix permissions setelah restore</span>
+sudo chown -R www-data:deploy /var/www/myapp/uploads
+sudo chmod -R 775 /var/www/myapp/uploads</pre>
+    </div>
+  </div>
+</div>
+
+<!-- ===== MONITORING ===== -->
+<div class="section" id="monitor">
+  <div class="sec-top">
+    <span class="sec-n">15.11</span>
+    <h3>📊 Monitoring &amp; Maintenance</h3>
+    <span class="badge">Server Health · Log · Performance</span>
+  </div>
+  <div class="sec-body">
+    <div class="file-block">
+      <div class="file-lbl cmd">Perintah monitoring harian yang berguna</div>
+<pre><span class="cm"># Cek status semua service</span>
+sudo systemctl status nginx php8.1-fpm mysql
+
+<span class="cm"># Cek log Nginx (error terbaru)</span>
+sudo tail -f /var/log/nginx/myapp.error.log
+
+<span class="cm"># Cek log PHP</span>
+sudo tail -f /var/log/php8.1-fpm.log
+
+<span class="cm"># Cek penggunaan disk</span>
+df -h
+
+<span class="cm"># Cek penggunaan memori & CPU</span>
+htop
+
+<span class="cm"># Cek koneksi aktif ke server</span>
+ss -tnp
+
+<span class="cm"># Cek MySQL slow queries</span>
+sudo mysqldumpslow /var/log/mysql/mysql-slow.log | head -20
+
+<span class="cm"># Test performa nginx config</span>
+sudo nginx -t && sudo nginx -s reload</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl php">application/controllers/HealthCheck.php — Endpoint status</div>
+<pre><span class="cm">// Endpoint: /health atau /api/health
+// Untuk monitoring uptime (UptimeRobot, Better Uptime, dll)</span>
+<span class="kw">class</span> <span class="cls">HealthCheck</span> <span class="kw">extends</span> CI_Controller {
+
+  <span class="kw">public function</span> <span class="fn">index</span>() {
+    <span class="var">$status</span> = [<span class="str">'status'</span> => <span class="str">'ok'</span>, <span class="str">'timestamp'</span> => time()];
+
+    <span class="cm">// Cek koneksi database</span>
+    <span class="kw">try</span> {
+      <span class="var">$this</span>->db->query(<span class="str">'SELECT 1'</span>);
+      <span class="var">$status</span>[<span class="str">'database'</span>] = <span class="str">'ok'</span>;
+    } <span class="kw">catch</span> (Exception <span class="var">$e</span>) {
+      <span class="var">$status</span>[<span class="str">'database'</span>] = <span class="str">'error'</span>;
+      <span class="var">$status</span>[<span class="str">'status'</span>]   = <span class="str">'degraded'</span>;
+    }
+
+    <span class="cm">// Cek folder uploads writable</span>
+    <span class="var">$status</span>[<span class="str">'uploads'</span>]  = is_writable(FCPATH.<span class="str">'uploads'</span>) ? <span class="str">'ok'</span> : <span class="str">'error'</span>;
+    <span class="var">$status</span>[<span class="str">'version'</span>]  = <span class="str">'1.0.0'</span>;
+    <span class="var">$status</span>[<span class="str">'env'</span>]      = ENVIRONMENT;
+
+    <span class="var">$http_code</span> = <span class="var">$status</span>[<span class="str">'status'</span>] === <span class="str">'ok'</span> ? <span class="num">200</span> : <span class="num">503</span>;
+    http_response_code(<span class="var">$http_code</span>);
+    <span class="var">$this</span>->output->set_content_type(<span class="str">'application/json'</span>)
+                  ->set_output(json_encode(<span class="var">$status</span>));
+  }
+}</pre>
+    </div>
+
+    <div class="file-block">
+      <div class="file-lbl cmd">Setup UptimeRobot (monitoring gratis)</div>
+<pre><span class="cm"># 1. Daftar di uptimerobot.com (gratis untuk 50 monitor)
+# 2. Add New Monitor → HTTP(s)
+# 3. URL: https://myapp.com/health
+# 4. Monitoring interval: 5 menit
+# 5. Alert contact: email / Telegram
+
+# Notif Telegram saat server down — tambah di Telegram.php
+# $this->telegram->send("🚨 SERVER DOWN! " . date('d/m/Y H:i'));</span></pre>
+    </div>
+  </div>
+</div>
+
+<!-- ===== CHECKLIST ===== -->
+<div class="section" id="checklist">
+  <div class="sec-top">
+    <span class="sec-n">✅</span>
+    <h3>Checklist Phase 15 — Deploy &amp; CI/CD</h3>
+    <span class="badge">25 item</span>
+  </div>
+  <div class="sec-body">
+    <table class="tbl">
+      <tr><th>#</th><th>Task</th></tr>
+      <tr><td>01</td><td>VPS Ubuntu 22.04 aktif, bisa di-SSH dengan user deploy</td></tr>
+      <tr><td>02</td><td>Firewall UFW aktif: hanya port 22, 80, 443 yang terbuka</td></tr>
+      <tr><td>03</td><td>Nginx, PHP 8.1 FPM, MySQL 8.0 terinstall dan berjalan</td></tr>
+      <tr><td>04</td><td>Composer terinstall global di server</td></tr>
+      <tr><td>05</td><td>Database <code>db_myapp</code> dan user <code>myapp_user</code> dibuat, SQL schema ter-import</td></tr>
+      <tr><td>06</td><td>Project di-clone ke <code>/var/www/myapp</code>, <code>composer install</code> berhasil</td></tr>
+      <tr><td>07</td><td>Nginx virtual host aktif, site bisa diakses via HTTP</td></tr>
+      <tr><td>08</td><td>Akses ke <code>/application</code>, <code>/system</code>, <code>/vendor</code> return 403</td></tr>
+      <tr><td>09</td><td>PHP display_errors = Off, OPcache aktif di production</td></tr>
+      <tr><td>10</td><td>Domain sudah mengarah ke IP server (A record)</td></tr>
+      <tr><td>11</td><td>SSL Let's Encrypt terpasang, <code>https://myapp.com</code> terbuka dengan gembok hijau</td></tr>
+      <tr><td>12</td><td>HTTP otomatis redirect ke HTTPS (status 301)</td></tr>
+      <tr><td>13</td><td>HSTS header aktif</td></tr>
+      <tr><td>14</td><td>File <code>.env</code> ada di server, berisi credential production yang benar</td></tr>
+      <tr><td>15</td><td>File <code>.env</code> dan <code>database.php</code> ada di <code>.gitignore</code></td></tr>
+      <tr><td>16</td><td>Folder <code>vendor/</code> ada di <code>.gitignore</code></td></tr>
+      <tr><td>17</td><td>GitHub Secrets: SSH_PRIVATE_KEY, SSH_HOST, SSH_USER, SSH_PORT, DEPLOY_PATH tersimpan</td></tr>
+      <tr><td>18</td><td>File <code>.github/workflows/deploy.yml</code> ada di repo</td></tr>
+      <tr><td>19</td><td>Push ke branch main → GitHub Actions triggered → deploy berhasil (cek tab Actions di GitHub)</td></tr>
+      <tr><td>20</td><td>Perubahan kode tampil di production dalam &lt;2 menit setelah push</td></tr>
+      <tr><td>21</td><td>Script backup.sh berjalan tanpa error, file .gz terbuat di server</td></tr>
+      <tr><td>22</td><td>Cron backup aktif (verifikasi dengan <code>crontab -l</code>)</td></tr>
+      <tr><td>23</td><td>Endpoint <code>/health</code> return JSON status 200</td></tr>
+      <tr><td>24</td><td>UptimeRobot atau monitoring tool aktif memantau endpoint</td></tr>
+      <tr><td>25</td><td>Test restore backup: restore DB dari file .sql.gz berhasil</td></tr>
+    </table>
+  </div>
+</div>
+
+<!-- DONE BANNER -->
+<div class="done-banner">
+  <div style="font-size:3rem;margin-bottom:.8rem">🏆</div>
+  <h3>Phase 15 Selesai — Aplikasi Siap Production!</h3>
+  <p>
+    ✅ VPS Ubuntu 22.04 + LEMP Stack &nbsp;·&nbsp; ✅ Nginx Virtual Host + Security Headers<br>
+    ✅ HTTPS Let's Encrypt + HSTS &nbsp;·&nbsp; ✅ Environment Variables aman<br>
+    ✅ .htaccess production-grade &nbsp;·&nbsp; ✅ GitHub Actions CI/CD auto-deploy<br>
+    ✅ Backup DB + Files otomatis setiap hari &nbsp;·&nbsp; ✅ Health check endpoint + Monitoring
+  </p>
+  <div class="done-final" style="margin-top:1.5rem;padding:1rem;background:rgba(56,189,248,.06);border:1px solid rgba(56,189,248,.2);border-radius:8px;">
+    🎊 <strong>Semua 15 Phase Blueprint CI3 Selesai!</strong><br>
+    <span style="font-size:.88rem;font-weight:400;color:var(--muted)">
+      Phase 1–8 sudah dibuat &nbsp;·&nbsp;
+      Phase 9–14 bisa dikerjakan sesuai kebutuhan &nbsp;·&nbsp;
+      Phase 15 (Deploy) ✅
+    </span>
+  </div>
+</div>
+
+</div>
+</body>
+</html>
